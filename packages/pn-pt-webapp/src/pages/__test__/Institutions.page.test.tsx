@@ -56,6 +56,44 @@ describe('Institutions page', () => {
     expect(rows[1]).toHaveTextContent('table.delegation-status.revoked');
   });
 
+  it('wraps long institution names within their table cell', async () => {
+    const longName = 'syntheticinstitutionname'.repeat(10);
+    getInstitutionsSpy.mockImplementationOnce((params) => {
+      const response = getInstitutionsResponse(params);
+      return Promise.resolve({
+        ...response,
+        items: response.items.map((institution, index) =>
+          index === 0 ? { ...institution, institutionName: longName } : institution
+        ),
+      });
+    });
+
+    await renderPage();
+
+    const name = await screen.findByText(longName);
+    expect(name.parentElement).toHaveStyle({
+      whiteSpace: 'normal',
+      wordBreak: 'break-word',
+    });
+  });
+
+  it('preserves consecutive spaces in institution names', async () => {
+    const institutionName = 'Ente Fittizio   01';
+    getInstitutionsSpy.mockImplementationOnce((params) => {
+      const response = getInstitutionsResponse(params);
+      return Promise.resolve({
+        ...response,
+        items: [{ ...response.items[0], institutionName }],
+      });
+    });
+
+    await renderPage();
+
+    const name = screen.getByText('Ente Fittizio 01');
+    expect(name.textContent).toBe(institutionName);
+    expect(name).toHaveStyle({ whiteSpace: 'pre-wrap' });
+  });
+
   it('shows the skeleton rows while the institutions are loading', async () => {
     let resolveRequest: () => void = () => {};
     getInstitutionsSpy.mockImplementationOnce(
@@ -72,9 +110,11 @@ describe('Institutions page', () => {
     expect(screen.queryByText('table.empty.title')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('loading');
     expect(screen.getByTestId('institutionsList')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByTestId('institutionsSearch')).not.toBeInTheDocument();
 
     await act(async () => resolveRequest());
 
+    expect(screen.getByTestId('institutionsSearch')).toBeInTheDocument();
     expect(screen.queryByTestId('institutionsSkeletonRowDesktop')).not.toBeInTheDocument();
     expect(screen.getAllByTestId('institutionsBodyRowDesktop')).toHaveLength(10);
     expect(screen.getByTestId('pageSelector')).toBeInTheDocument();
@@ -82,7 +122,15 @@ describe('Institutions page', () => {
   });
 
   it('shows the error state and retries when the api fails', async () => {
-    getInstitutionsSpy.mockRejectedValueOnce({ response: { status: 500, data: {} } });
+    let resolveRetry: () => void = () => {};
+    getInstitutionsSpy
+      .mockRejectedValueOnce({ response: { status: 500, data: {} } })
+      .mockImplementationOnce(
+        (params) =>
+          new Promise((resolve) => {
+            resolveRetry = () => resolve(getInstitutionsResponse(params));
+          })
+      );
     await act(async () =>
       render(
         <>
@@ -95,11 +143,102 @@ describe('Institutions page', () => {
     const apiError = await screen.findByTestId('institutionsApiError');
     expect(apiError).toHaveTextContent('table.error.title');
     expect(screen.queryByTestId('institutionsList')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('institutionsSearch')).not.toBeInTheDocument();
 
     fireEvent.click(within(apiError).getByRole('button', { name: 'table.error.action' }));
+    expect(await screen.findAllByTestId('institutionsSkeletonRowDesktop')).toHaveLength(10);
+    expect(screen.queryByTestId('institutionsApiError')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('institutionsSearch')).not.toBeInTheDocument();
+
+    await act(async () => resolveRetry());
     expect(await screen.findAllByTestId('institutionsBodyRowDesktop')).toHaveLength(10);
     expect(screen.queryByTestId('institutionsApiError')).not.toBeInTheDocument();
+    expect(screen.getByTestId('institutionsSearch')).toBeInTheDocument();
     expect(getInstitutionsSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the search visible when a search fails after the first load', async () => {
+    await act(async () =>
+      render(
+        <>
+          <ResponseEventDispatcher />
+          <AppResponseMessage />
+          <Home />
+        </>
+      )
+    );
+    getInstitutionsSpy.mockRejectedValueOnce({ response: { status: 500, data: {} } });
+    fireEvent.change(screen.getByRole('textbox', { name: /search.label/ }), {
+      target: { value: 'Fittizio 02' },
+    });
+    fireEvent.click(screen.getByTestId('searchButton'));
+
+    expect(await screen.findByTestId('institutionsApiError')).toBeInTheDocument();
+    expect(screen.getByTestId('institutionsSearch')).toBeInTheDocument();
+  });
+
+  it('hides the search while loading and on error when changing page without a search', async () => {
+    let rejectRequest: () => void = () => {};
+    await act(async () =>
+      render(
+        <>
+          <ResponseEventDispatcher />
+          <AppResponseMessage />
+          <Home />
+        </>
+      )
+    );
+    getInstitutionsSpy.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          rejectRequest = () => reject({ response: { status: 500, data: {} } });
+        })
+    );
+    fireEvent.click(
+      within(await screen.findByTestId('pageSelector')).getByRole('button', { name: /2/ })
+    );
+
+    expect(await screen.findAllByTestId('institutionsSkeletonRowDesktop')).toHaveLength(10);
+    expect(screen.queryByTestId('institutionsSearch')).not.toBeInTheDocument();
+
+    await act(async () => rejectRequest());
+    expect(await screen.findByTestId('institutionsApiError')).toBeInTheDocument();
+    expect(screen.queryByTestId('institutionsSearch')).not.toBeInTheDocument();
+  });
+
+  it('keeps the search visible while loading and on error when changing page after a search', async () => {
+    let rejectRequest: () => void = () => {};
+    await act(async () =>
+      render(
+        <>
+          <ResponseEventDispatcher />
+          <AppResponseMessage />
+          <Home />
+        </>
+      )
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: /search.label/ }), {
+      target: { value: 'Ente' },
+    });
+    fireEvent.click(screen.getByTestId('searchButton'));
+    await waitFor(() => expect(getInstitutionsSpy).toHaveBeenCalledTimes(2));
+
+    getInstitutionsSpy.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          rejectRequest = () => reject({ response: { status: 500, data: {} } });
+        })
+    );
+    fireEvent.click(
+      within(await screen.findByTestId('pageSelector')).getByRole('button', { name: /2/ })
+    );
+
+    expect(await screen.findAllByTestId('institutionsSkeletonRowDesktop')).toHaveLength(10);
+    expect(screen.getByTestId('institutionsSearch')).toBeInTheDocument();
+
+    await act(async () => rejectRequest());
+    expect(await screen.findByTestId('institutionsApiError')).toBeInTheDocument();
+    expect(screen.getByTestId('institutionsSearch')).toBeInTheDocument();
   });
 
   it('removes the filter when searching with an empty value', async () => {
@@ -146,6 +285,38 @@ describe('Institutions page', () => {
     expect(await screen.findByText('search.min-length')).toBeInTheDocument();
     expect(getInstitutionsSpy).toHaveBeenCalledTimes(1);
     expect(screen.getAllByTestId('institutionsBodyRowDesktop')).toHaveLength(10);
+  });
+
+  it.each([
+    ['only spaces', '   '],
+    ['leading spaces', '  Ente'],
+    ['trailing spaces', 'Ente  '],
+  ])('shows a validation error when searching with %s', async (_, value) => {
+    await renderPage();
+    fireEvent.change(screen.getByRole('textbox', { name: /search.label/ }), {
+      target: { value },
+    });
+    fireEvent.click(screen.getByTestId('searchButton'));
+    expect(await screen.findByText('search.no-spaces-at-edges')).toBeInTheDocument();
+    expect(screen.queryByText('search.min-length')).not.toBeInTheDocument();
+    expect(getInstitutionsSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('searches with spaces inside the value', async () => {
+    await renderPage();
+    fireEvent.change(screen.getByRole('textbox', { name: /search.label/ }), {
+      target: { value: 'Ente  Fittizio' },
+    });
+    fireEvent.click(screen.getByTestId('searchButton'));
+    await waitFor(() => {
+      expect(getInstitutionsSpy).toHaveBeenCalledTimes(2);
+      expect(getInstitutionsSpy).toHaveBeenLastCalledWith({
+        search: 'Ente  Fittizio',
+        limit: 10,
+        lastKey: undefined,
+      });
+    });
+    expect(screen.queryByText('search.no-spaces-at-edges')).not.toBeInTheDocument();
   });
 
   it('shows a validation error when searching with more than 250 characters', async () => {

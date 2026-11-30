@@ -213,7 +213,7 @@
       "prepare-analog-domicile-failure-ZZZ-description": "Aucune adresse valide n’a été trouvée pour préparer une autre tentative d’envoi - raison non précisée.",
       "prepare-analog-domicile-failure-ZZZ-description-multirecipient": "Aucune adresse valide n’a été trouvée pour le destinataire {{name}} {{taxId}} afin de préparer une autre tentative d’envoi - raison non précisée.",
       "radd": {
-        "description": "Le destinataire, ou la personne déléguée, a retiré une copie papier des documents notifiés auprès d'un opérateur habilité à leur remise.",
+        "description": "Le destinataire, ou la personne déléguée, a retiré une copie papier des documents notifiés auprès d'un opérateur habilité à leur remise. Pour plus d'informations, <0>consulte les modalités de finalisation</0>.",
         "title": "pour détérioration de l’enveloppe"
       },
       "registered-letter": "Lettre recommandée",
@@ -230,8 +230,8 @@
       "send-analog-domicile-890": "Envoi par recommandé 890",
       "send-analog-domicile-890-description": "L’envoi de la notification à l’adresse {{address}} par lettre recommandée 890 a commencé.",
       "send-analog-domicile-890-description-multirecipient": "L’envoi de la notification à {{name}} {{taxId}} à l’adresse {{address}} par lettre recommandée 890 a commencé.",
-      "send-analog-domicile-890-group-label": "Envoi par lettre recommandée (loi n° 890/82)",
-      "send-analog-domicile-890-second-attempt-group-label": "Deuxième envoi par lettre recommandée (loi n° 890/82)",
+      "send-analog-domicile-890-group-label": "Envoi par lettre recommandée conformément à la loi n° 890/1982",
+      "send-analog-domicile-890-second-attempt-group-label": "Deuxième envoi par lettre recommandée conformément à la loi n° 890/1982",
       "send-analog-domicile-ar": "Envoi par lettre recommandée A/R",
       "send-analog-domicile-ar-description": "L’envoi de la notification à l’adresse {{address}}  par lettre recommandée A/R a commencé.",
       "send-analog-domicile-ar-description-multirecipient": "L’envoi de la notification à {{name}} {{taxId}} à l’adresse {{address}} par lettre recommandée A/R a commencé.",
