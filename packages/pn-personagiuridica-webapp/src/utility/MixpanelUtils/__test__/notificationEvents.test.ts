@@ -5,6 +5,7 @@ import {
   EventDowntimeType,
   EventPropertyType,
   InformalNotificationStatus,
+  NotificationCommunicationType,
   NotificationDocumentType,
   PaymentAttachmentSName,
 } from '@pagopa-pn/pn-commons';
@@ -49,7 +50,7 @@ const notificationListPayload = {
 describe('notificationTrackingConfigs', () => {
   it('should build SEND_PG_NOTIFICATION_DETAIL event - legal notification', () => {
     const result = notificationTrackingConfigs[PGEventsType.SEND_PG_NOTIFICATION_DETAIL]({
-      notificationType: 'LEGAL',
+      notificationType: NotificationCommunicationType.LEGAL,
       downtimeEvents: [],
       mandateId: undefined,
       notificationStatus: notificationToFe.notificationStatus,
@@ -84,7 +85,7 @@ describe('notificationTrackingConfigs', () => {
 
   it('should build SEND_PG_NOTIFICATION_DETAIL event - informal notification', () => {
     const eventData = {
-      notificationType: 'INFORMAL' as const,
+      notificationType: NotificationCommunicationType.INFORMAL as const,
       notificationStatus: InformalNotificationStatus.ACCEPTED,
       paymentCount: 1,
       timeline: [],
@@ -136,7 +137,7 @@ describe('notificationTrackingConfigs', () => {
     const result = notificationTrackingConfigs[
       PGEventsType.SEND_PG_NOTIFICATION_DOWNLOAD_ATTACHMENT
     ]({
-      notificationType: 'LEGAL',
+      notificationType: NotificationCommunicationType.LEGAL,
       documentType: NotificationDocumentType.ATTACHMENT,
     });
 
@@ -154,7 +155,7 @@ describe('notificationTrackingConfigs', () => {
     const result = notificationTrackingConfigs[
       PGEventsType.SEND_PG_NOTIFICATION_DOWNLOAD_ATTACHMENT
     ]({
-      notificationType: 'INFORMAL',
+      notificationType: NotificationCommunicationType.INFORMAL,
       documentType: PaymentAttachmentSName.PAGOPA,
     });
 
@@ -186,7 +187,7 @@ describe('notificationTrackingConfigs', () => {
 
   it('should build SEND_PG_START_PAYMENT event - legal', () => {
     const result = notificationTrackingConfigs[PGEventsType.SEND_PG_START_PAYMENT]({
-      notificationType: 'LEGAL',
+      notificationType: NotificationCommunicationType.LEGAL,
     });
 
     expect(result).toStrictEqual({
@@ -201,7 +202,7 @@ describe('notificationTrackingConfigs', () => {
 
   it('should build SEND_PG_START_PAYMENT event - informal', () => {
     const result = notificationTrackingConfigs[PGEventsType.SEND_PG_START_PAYMENT]({
-      notificationType: 'INFORMAL',
+      notificationType: NotificationCommunicationType.INFORMAL,
     });
 
     expect(result).toStrictEqual({

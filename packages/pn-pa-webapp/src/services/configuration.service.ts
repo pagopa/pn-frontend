@@ -29,6 +29,9 @@ export interface PaConfiguration {
   ACCESSIBILITY_LINK: string;
   SERCQ_SERVICE_STATEMENT_LINK: string;
   STATISTICS_MAINTENANCE_DATES?: string;
+  IS_NEW_TIMELINE_ENABLED: boolean;
+  IS_NEW_TIMELINE_COPY_ENABLED: boolean;
+  PARTNER_PORTAL_URL: string;
 }
 
 function statisticsMaintenanceDatesValidator(value: string): ValidationResult<string> {
@@ -91,6 +94,9 @@ class PaConfigurationValidator extends Validator<PaConfiguration> {
     this.ruleFor('STATISTICS_MAINTENANCE_DATES')
       .isString()
       .customValidator(statisticsMaintenanceDatesValidator);
+    this.ruleFor('IS_NEW_TIMELINE_ENABLED').isBoolean();
+    this.ruleFor('IS_NEW_TIMELINE_COPY_ENABLED').isBoolean();
+    this.ruleFor('PARTNER_PORTAL_URL').isString().isRequired().matches(dataRegex.htmlPageUrl);
   }
 }
 

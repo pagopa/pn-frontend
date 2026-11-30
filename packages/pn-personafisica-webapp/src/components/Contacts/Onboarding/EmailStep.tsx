@@ -3,9 +3,9 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as yup from 'yup';
 
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
 import { Stack, Typography } from '@mui/material';
-import { EventAction, appStateActions } from '@pagopa-pn/pn-commons';
+import { A11yMessage, EventAction, appStateActions, useEventEmitter } from '@pagopa-pn/pn-commons';
 
 import { OnboardingAvailableFlows } from '../../../models/Onboarding';
 import { PFEventsType } from '../../../models/PFEventsType';
@@ -28,6 +28,7 @@ type Props = {
 const EmailStep: React.FC<Props> = ({ value, alreadySet, onChange, onVerified }) => {
   const { t } = useTranslation(['recapiti', 'common']);
   const dispatch = useAppDispatch();
+  const { publishEvent } = useEventEmitter<A11yMessage>('a11y-message');
 
   const [codeDialogOpen, setCodeDialogOpen] = useState(false);
 
@@ -156,6 +157,9 @@ const EmailStep: React.FC<Props> = ({ value, alreadySet, onChange, onVerified })
     const normalizedValue = normalizeContactValue(formik.values.email);
 
     if (!normalizedValue || errors.email) {
+      if (errors.email) {
+        publishEvent({ message: errors.email });
+      }
       return;
     }
 
@@ -164,7 +168,7 @@ const EmailStep: React.FC<Props> = ({ value, alreadySet, onChange, onVerified })
     // eslint-disable-next-line functional/immutable-data
     currentValueRef.current = normalizedValue;
     await handleCodeVerification();
-  }, [formik, handleCodeVerification, trackDigitalDomicile]);
+  }, [formik, handleCodeVerification, publishEvent, trackDigitalDomicile]);
 
   const handleSubmitEmailEdit = useCallback(
     (newValue: string) => {
@@ -218,7 +222,7 @@ const EmailStep: React.FC<Props> = ({ value, alreadySet, onChange, onVerified })
           showLabelOnEdit
           slots={{
             label: () => <></>,
-            leadingEditIcon: MailOutlineIcon,
+            leadingEditIcon: MailOutlineRoundedIcon,
           }}
           slotsProps={{
             textField: {
@@ -227,7 +231,6 @@ const EmailStep: React.FC<Props> = ({ value, alreadySet, onChange, onVerified })
             button: {
               sx: {
                 height: '43px',
-                fontWeight: 700,
                 flexBasis: { xs: 'unset', lg: '25%' },
               },
             },
@@ -255,7 +258,7 @@ const EmailStep: React.FC<Props> = ({ value, alreadySet, onChange, onVerified })
           onChange={handleEmailFieldChange}
           onBlur={formik.handleBlur}
           onSubmit={handleVerifyEmail}
-          prefix={<MailOutlineIcon fontSize="small" color="disabled" />}
+          prefix={<MailOutlineRoundedIcon fontSize="small" color="disabled" />}
         />
       );
     }
@@ -266,7 +269,7 @@ const EmailStep: React.FC<Props> = ({ value, alreadySet, onChange, onVerified })
           mode="view"
           label={t('onboarding.digital-domicile.email.label')}
           value={value ?? currentValueRef.current}
-          icon={<MailOutlineIcon color="disabled" fontSize="small" aria-hidden="true" />}
+          icon={<MailOutlineRoundedIcon color="disabled" fontSize="small" aria-hidden="true" />}
         />
       );
     }

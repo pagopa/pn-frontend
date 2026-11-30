@@ -2,7 +2,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { vi } from 'vitest';
 
 import { ThemeProvider } from '@mui/material';
-import { theme } from '@pagopa/mui-italia';
+import { themeNext } from '@pagopa/mui-italia';
 
 import App from '../App';
 import { currentStatusDTO } from '../__mocks__/AppStatus.mock';
@@ -18,13 +18,15 @@ import { RenderResult, act, fireEvent, getByText, render, screen, waitFor } from
 
 vi.mock('../pages/Notifiche.page', () => ({ default: () => <div>Generic Page</div> }));
 
-const unmockedFetch = global.fetch;
+const unmockedFetch = globalThis.fetch;
 
-const Component = () => (
-  <ThemeProvider theme={theme}>
-    <App />
-  </ThemeProvider>
-);
+const Component = () => {
+  return (
+    <ThemeProvider theme={themeNext}>
+      <App />
+    </ThemeProvider>
+  );
+};
 
 const reduxInitialState = {
   userState: {
@@ -56,7 +58,7 @@ describe('App', () => {
     mockAuth = new MockAdapter(authClient);
     // FooterPreLogin (mui-italia) component calls an api to fetch selfcare products list.
     // this causes an error, so we mock to avoid it
-    global.fetch = () =>
+    globalThis.fetch = () =>
       Promise.resolve({
         json: () => Promise.resolve([]),
       }) as Promise<Response>;
@@ -75,12 +77,13 @@ describe('App', () => {
     mock.reset();
     mockAuth.reset();
     vi.clearAllMocks();
+    vi.restoreAllMocks();
   });
 
   afterAll(() => {
     mock.restore();
     mockAuth.restore();
-    global.fetch = unmockedFetch;
+    globalThis.fetch = unmockedFetch;
     vi.unstubAllGlobals();
   });
 

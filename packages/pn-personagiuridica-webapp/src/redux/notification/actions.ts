@@ -5,6 +5,7 @@ import {
   NotificationDetail,
   NotificationDocumentRequest,
   NotificationDocumentResponse,
+  NotificationTimelineResponse,
   PaymentAttachment,
   PaymentAttachmentSName,
   PaymentDetails,
@@ -29,10 +30,11 @@ import {
 import { PaymentsApiFactory } from '../../generated-client/payments';
 import { NotificationDetailForRecipient } from '../../models/NotificationDetail';
 import { parseNotificationDetailForRecipient } from '../../utility/notification.utility';
-import { RootState, store } from '../store';
+import { RootState } from '../store';
 
 export enum NOTIFICATION_ACTIONS {
   GET_RECEIVED_NOTIFICATION = 'getReceivedNotification',
+  GET_RECEIVED_NOTIFICATION_TIMELINE = 'getReceivedNotificationTimeline',
   GET_RECEIVED_NOTIFICATION_DOCUMENT = 'getReceivedNotificationDocument',
   GET_RECEIVED_NOTIFICATION_PAYMENT = 'getReceivedNotificationPayment',
   GET_RECEIVED_NOTIFICATION_PAYMENT_INFO = 'getReceivedNotificationPaymentInfo',
@@ -58,6 +60,31 @@ export const getReceivedNotification = createAsyncThunk<
         params.mandateId
       );
       return parseNotificationDetailForRecipient(response.data as NotificationDetail);
+    } catch (e: any) {
+      return rejectWithValue(parseError(e));
+    }
+  }
+);
+
+export const getReceivedNotificationTimeline = createAsyncThunk<
+  NotificationTimelineResponse,
+  { iun: string; mandateId?: string }
+>(
+  NOTIFICATION_ACTIONS.GET_RECEIVED_NOTIFICATION_TIMELINE,
+  async (params: { iun: string; mandateId?: string }, { rejectWithValue }) => {
+    try {
+      const notificationReceivedApiFactory = NotificationReceivedApiFactory(
+        undefined,
+        undefined,
+        apiClient
+      );
+
+      const response = await notificationReceivedApiFactory.getReceivedNotificationTimelineV1(
+        params.iun,
+        params.mandateId
+      );
+
+      return response.data as NotificationTimelineResponse;
     } catch (e: any) {
       return rejectWithValue(parseError(e));
     }
@@ -203,14 +230,15 @@ export const getReceivedNotificationPaymentInfo = createAsyncThunk<
 
 export const getReceivedNotificationPaymentUrl = createAsyncThunk<
   { checkoutUrl: string },
-  { paymentNotice: PaymentNotice; returnUrl: string },
+  { paymentNotice: PaymentNotice; returnUrl: string; iun?: string },
   { state: RootState }
 >(
   NOTIFICATION_ACTIONS.GET_RECEIVED_NOTIFICATION_PAYMENT_URL,
-  async (params: { paymentNotice: PaymentNotice; returnUrl: string }, { rejectWithValue }) => {
+  async ({ iun, ...params }, { rejectWithValue, getState }) => {
     try {
       const paymentsApiFactory = PaymentsApiFactory(undefined, undefined, apiClient);
-      const iun = store.getState().notificationState.notification.iun;
+      const notificationIun = iun ?? getState().notificationState.notification.iun;
+
       setPaymentCache(
         {
           currentPayment: {
@@ -218,7 +246,7 @@ export const getReceivedNotificationPaymentUrl = createAsyncThunk<
             creditorTaxId: params.paymentNotice.fiscalCode,
           },
         },
-        iun
+        notificationIun
       );
       const response = await paymentsApiFactory.paymentsCartV1(params);
       return response.data;

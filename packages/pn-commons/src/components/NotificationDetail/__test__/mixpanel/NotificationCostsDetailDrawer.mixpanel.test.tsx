@@ -8,7 +8,9 @@ import NotificationCostsDetailDrawer from '../../NotificationCostsDetailDrawer';
 const costDetailsAssistanceLink = 'https://www.example.com/';
 
 describe('NotificationCostsDetailDrawer - Mixpanel events', () => {
-  let handleTrackEventFn: ReturnType<typeof vi.fn>;
+  let handleTrackEventFn: ReturnType<
+    typeof vi.fn<(event: EventPaymentRecipientType, param?: object) => void>
+  >;
 
   beforeAll(() => {
     initLocalizationForTest();
@@ -69,7 +71,7 @@ describe('NotificationCostsDetailDrawer - Mixpanel events', () => {
     fireEvent.click(getByTestId('cost-details-drawer-assistance-link'));
     expect(handleTrackEventFn).toHaveBeenCalledWith(
       EventPaymentRecipientType.SEND_TAP_EXTERNAL_LINK,
-      { link: costDetailsAssistanceLink }
+      { link: costDetailsAssistanceLink, notification_type: 'notifica' }
     );
   });
 });

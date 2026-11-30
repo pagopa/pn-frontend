@@ -3,10 +3,10 @@
 /* eslint-disable complexity */
 import { isObject } from 'lodash-es';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
-import { Box, Stack } from '@mui/material';
+import { Box, Link, Stack } from '@mui/material';
 import {
   AbstractPaper,
   AccessDenied,
@@ -15,9 +15,11 @@ import {
   AppResponse,
   AppRouteParams,
   DeliveryOutcomeType,
+  EventNotificationTypes,
   EventPaymentRecipientType,
   GetDowntimeHistoryParams,
-  IllusQuestion,
+  LegalFactId,
+  LegalFactType,
   NotificationDetailBilingualFacsimileDocuments,
   NotificationDetailDocuments,
   NotificationDetailOtherDocument,
@@ -31,11 +33,11 @@ import {
   PagoPaIntegrationMode,
   PaymentAttachmentSName,
   PaymentDetails,
-  PnBreadcrumb,
   StatusHistoryParser,
   appStateActions,
   downloadDocument,
   getPaymentCache,
+  getPerfectionLink,
   useErrors,
   useIsCancelled,
 } from '@pagopa-pn/pn-commons';
@@ -44,7 +46,13 @@ import {
   EventDeliveryFlowType,
   EventDeliveryModeType,
 } from '@pagopa-pn/pn-commons/src/models/MixpanelEvents';
-import { MIAlert, MIPaper } from '@pagopa/mui-italia';
+import {
+  IllusMIQuestion,
+  MIAlert,
+  MIBreadcrumbItem,
+  MIBreadcrumbs,
+  MIPaper,
+} from '@pagopa/mui-italia';
 
 import NotificationDetailOnboardingPrompt from '../components/Contacts/Onboarding/NotificationDetailOnboardingPrompt';
 import DomicileBanner from '../components/DomicileBanner/DomicileBanner';
@@ -95,11 +103,13 @@ const NotificationDetail: React.FC = () => {
     DOWNTIME_EXAMPLE_LINK,
     NOTIFICATION_COST_DETAILS_ASSISTANCE_LINK,
     NOTIFICATION_CANCELLED_HELP_LINK,
+    NOTIFICATION_PERFECTION_LINK,
     FACSIMILE_EN,
     FACSIMILE_FR,
     FACSIMILE_DE,
     FACSIMILE_SL,
     SELFCARE_CDN_URL,
+    IS_NEW_TIMELINE_COPY_ENABLED,
   } = getConfiguration();
   const navigate = useNavigate();
 
@@ -119,6 +129,9 @@ const NotificationDetail: React.FC = () => {
   const isCancelled = useIsCancelled({ notification });
   const isCancelledOrCancelling = isCancelled.cancelled || isCancelled.cancellationInProgress;
   const currentRecipient = notification?.currentRecipient;
+  const delegator = delegatorsFromStore.find(
+    (delegation) => delegation.mandateId === mandateId
+  )?.delegator;
 
   const userPayments = useAppSelector((state: RootState) => state.notificationState.paymentsData);
   const paymentTpp = useAppSelector((state: RootState) => state.generalInfoState.paymentTpp);
@@ -161,13 +174,13 @@ const NotificationDetail: React.FC = () => {
     notification.notificationCostDetails,
   ]);
 
-  const showInfoMessageIfRetryAfterOrDownload = (response: {
+  const showWarningIfRetryAfterOrDownload = (response: {
     url: string;
     retryAfter?: number | undefined;
   }) => {
     if (response.retryAfter) {
       dispatch(
-        appStateActions.addInfo({
+        appStateActions.addWarning({
           title: '',
           message: t(`detail.document-not-available`, {
             ns: 'notifiche',
@@ -197,7 +210,7 @@ const NotificationDetail: React.FC = () => {
         })
       )
         .unwrap()
-        .then(showInfoMessageIfRetryAfterOrDownload)
+        .then(showWarningIfRetryAfterOrDownload)
         .catch(() => {});
       PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_DOWNLOAD_RECEIPT_NOTICE);
     } else {
@@ -211,9 +224,11 @@ const NotificationDetail: React.FC = () => {
         })
       )
         .unwrap()
-        .then(showInfoMessageIfRetryAfterOrDownload)
+        .then(showWarningIfRetryAfterOrDownload)
         .catch(() => {});
-      PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_DOWNLOAD_ATTACHMENT);
+      PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_DOWNLOAD_ATTACHMENT, {
+        notification_type: EventNotificationTypes.NOTIFICATION,
+      });
     }
   };
 
@@ -229,7 +244,10 @@ const NotificationDetail: React.FC = () => {
 
   const onPayClick = (noticeCode?: string, creditorTaxId?: string, amount?: number) => {
     if (noticeCode && creditorTaxId && amount && notification.senderDenomination) {
-      PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_START_PAYMENT, { psp: 'pagopa' });
+      PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_START_PAYMENT, {
+        psp: 'pagopa',
+        notification_type: EventNotificationTypes.NOTIFICATION,
+      });
       dispatch(
         getReceivedNotificationPaymentUrl({
           paymentNotice: {
@@ -258,7 +276,10 @@ const NotificationDetail: React.FC = () => {
     amount?: number
   ) => {
     if (noticeCode && creditorTaxId && retrievalId) {
-      PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_START_PAYMENT, { psp: tppName });
+      PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_START_PAYMENT, {
+        psp: tppName,
+        notification_type: EventNotificationTypes.NOTIFICATION,
+      });
       dispatch(
         getReceivedNotificationPaymentTppUrl({
           noticeCode,
@@ -405,7 +426,7 @@ const NotificationDetail: React.FC = () => {
     if (!isCancelled.cancelled || !isCancelled.cancellationInProgress) {
       dispatch(getDowntimeLegalFact(legalFactId))
         .unwrap()
-        .then(showInfoMessageIfRetryAfterOrDownload)
+        .then(showWarningIfRetryAfterOrDownload)
         .catch((e) => console.log(e));
     }
   }, []);
@@ -418,24 +439,29 @@ const NotificationDetail: React.FC = () => {
   const properBreadcrumb = useMemo(() => {
     const backRoute = mandateId ? routes.GET_NOTIFICHE_DELEGATO_PATH(mandateId) : routes.NOTIFICHE;
 
-    const delegatorName = delegatorsFromStore.find(
-      (delegation) => delegation.mandateId === mandateId
-    )?.delegator?.displayName;
-
-    const breadcrumbLabel = delegatorName
-      ? t('menu.notifiche-delegato', { delegator: delegatorName })
+    const breadcrumbLabel = delegator?.displayName
+      ? t('menu.notifiche-delegato', { delegator: delegator.displayName })
       : t('menu.notifiche-utente', { ns: 'common' });
 
     return (
-      <PnBreadcrumb
-        showBackAction={!rapidAccessSource}
-        linkRoute={backRoute}
-        linkLabel={
-          mandateId || delegatorsFromStore.length > 0 ? breadcrumbLabel : t('menu.notifiche')
+      <MIBreadcrumbs
+        backButtonLabel={
+          rapidAccessSource ? t('menu.notifiche') : t('button.indietro', { ns: 'common' })
         }
-        currentLocationLabel={notification.subject ?? ''}
-        goBackAction={() => navigate(backRoute)}
-      />
+        backButtonAction={() => navigate(backRoute)}
+      >
+        <MIBreadcrumbItem
+          label={
+            mandateId || delegatorsFromStore.length > 0 ? breadcrumbLabel : t('menu.notifiche')
+          }
+          onClick={() => navigate(backRoute)}
+          data-testid="breadcrumb-root-button"
+        />
+        <MIBreadcrumbItem
+          label={notification.subject || t('menu.fallback-notification', { ns: 'common' })}
+          current
+        />
+      </MIBreadcrumbs>
     );
   }, [rapidAccessSource, i18n.language, notification.subject, delegatorsFromStore, mandateId]);
 
@@ -497,6 +523,20 @@ const NotificationDetail: React.FC = () => {
     return 'not_set';
   };
 
+  const perfectionLink = useMemo(
+    () =>
+      getPerfectionLink(
+        NOTIFICATION_PERFECTION_LINK,
+        notification.notificationStatusHistory,
+        notification.recipients,
+        currentUser.fiscal_number,
+        delegator
+          ? { displayName: delegator?.displayName, fiscalCode: delegator.fiscalCode }
+          : undefined
+      ),
+    [notification.notificationStatusHistory]
+  );
+
   useEffect(() => {
     if (downtimesReady && pageReady && !isUserForbidden) {
       PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_NOTIFICATION_DETAIL, {
@@ -510,6 +550,7 @@ const NotificationDetail: React.FC = () => {
         notificationStatusHistory: notification.notificationStatusHistory,
         flow: getFlowType(),
         delivery_mode: getDeliveryMode(),
+        notification_type: EventNotificationTypes.NOTIFICATION,
       });
 
       PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_NOTIFICATIONS_COUNT, {
@@ -526,7 +567,7 @@ const NotificationDetail: React.FC = () => {
     const i18nKey = currentUser.source?.retrievalId ? 'from-tpp' : 'from-qrcode';
     return (
       <AccessDenied
-        icon={<IllusQuestion />}
+        icon={<IllusMIQuestion />}
         message={t(`${i18nKey}.not-found`, { ns: 'notifiche' })}
         subtitle={t(`${i18nKey}.not-found-subtitle`, { ns: 'notifiche' })}
         isLogged={true}
@@ -558,6 +599,47 @@ const NotificationDetail: React.FC = () => {
     return mandateId
       ? navigate(routes.GET_DETTAGLIO_NOTIFICA_DELEGATO_TIMELINE_PATH(id, mandateId))
       : navigate(routes.GET_DETTAGLIO_NOTIFICA_TIMELINE_PATH(id));
+  };
+
+  const legalFactDownloadHandler = (legalFact: LegalFactId) => {
+    if (legalFact.category !== LegalFactType.NOTIFICATION_CANCELLED && isCancelledOrCancelling) {
+      if (IS_NEW_TIMELINE_COPY_ENABLED) {
+        dispatch(
+          appStateActions.addWarning({
+            title: '',
+            message: t('detail.document-unavailable', { ns: 'notifiche' }),
+          })
+        );
+      }
+      return;
+    }
+
+    const isAAR = legalFact.category === NotificationDocumentType.AAR;
+    const documentType = isAAR ? NotificationDocumentType.AAR : NotificationDocumentType.LEGAL_FACT;
+    const documentId = isAAR
+      ? legalFact.key
+      : legalFact.key.substring(legalFact.key.lastIndexOf('/') + 1);
+
+    dispatch(
+      getReceivedNotificationDocument({
+        iun: notification.iun,
+        documentType,
+        documentId,
+        mandateId,
+      })
+    )
+      .unwrap()
+      .then(showWarningIfRetryAfterOrDownload)
+      .catch(() => {});
+
+    if (!isAAR) {
+      PFEventStrategyFactory.triggerEvent(
+        PFEventsType.SEND_DOWNLOAD_CERTIFICATE_OPPOSABLE_TO_THIRD_PARTIES,
+        {
+          source: 'dettaglio_notifica',
+        }
+      );
+    }
   };
 
   return (
@@ -608,6 +690,8 @@ const NotificationDetail: React.FC = () => {
                     iun={notification.iun}
                     abstract={notification.abstract}
                     selfcareCdnUrl={SELFCARE_CDN_URL}
+                    isDelegate={!!mandateId}
+                    recipient={currentRecipient}
                   />
                   {banner}
                   {pecUnreachableAlert}
@@ -639,7 +723,20 @@ const NotificationDetail: React.FC = () => {
                         sx={{ mb: 3, mt: 2 }}
                         title={t('detail.timeline.radd.title', { ns: 'notifiche' })}
                       >
-                        {t('detail.timeline.radd.description', { ns: 'notifiche' })}
+                        <Trans
+                          ns="notifiche"
+                          i18nKey="detail.timeline.radd.description"
+                          components={[
+                            <Link
+                              key="perfection-link"
+                              href={perfectionLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              color="inherit"
+                              data-testid="raddAlertLink"
+                            />,
+                          ]}
+                        />
                       </MIAlert>
                     )}
                   </MIPaper>
@@ -692,11 +789,19 @@ const NotificationDetail: React.FC = () => {
                     recipients={notification.recipients}
                     isParty={false}
                     onTimelineClick={handleGoToTimeline}
+                    clickHandler={legalFactDownloadHandler}
+                    isNewTimelineCopyEnabled={IS_NEW_TIMELINE_COPY_ENABLED}
+                    perfectionLink={perfectionLink}
+                    mandateId={mandateId}
+                    delegator={
+                      delegator
+                        ? { displayName: delegator?.displayName, fiscalCode: delegator.fiscalCode }
+                        : undefined
+                    }
+                    userTaxId={currentUser.fiscal_number}
                   />
                 )}
                 <NotificationDetailSection
-                  isDelegate={!!mandateId}
-                  recipient={currentRecipient}
                   documents={notification.otherDocuments ?? []}
                   clickHandler={documentDowloadHandler}
                   isCancelled={isCancelled.cancellationInTimeline}

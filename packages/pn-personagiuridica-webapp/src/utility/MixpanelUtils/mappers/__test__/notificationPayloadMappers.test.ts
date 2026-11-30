@@ -4,6 +4,7 @@ import type { LegalFactId } from '@pagopa-pn/pn-commons';
 import {
   EventDowntimeType,
   InformalNotificationStatus,
+  NotificationCommunicationType,
   NotificationDocumentType,
   NotificationStatus,
   PaymentAttachmentSName,
@@ -70,7 +71,7 @@ describe('notificationPayloadMappers', () => {
       notifications: [
         {
           ...notificationsDTO.resultsPage[0],
-          communicationType: 'INFORMAL',
+          communicationType: NotificationCommunicationType.INFORMAL,
           notificationStatus: InformalNotificationStatus.COMPLETED_REACHED,
           communicationOutcomes: {
             viewed: true,
@@ -80,7 +81,7 @@ describe('notificationPayloadMappers', () => {
         },
         {
           ...notificationsDTO.resultsPage[0],
-          communicationType: 'INFORMAL',
+          communicationType: NotificationCommunicationType.INFORMAL,
           notificationStatus: InformalNotificationStatus.COMPLETED_UNREACHED,
           communicationOutcomes: {
             viewed: false,
@@ -90,7 +91,7 @@ describe('notificationPayloadMappers', () => {
         },
         {
           ...notificationsDTO.resultsPage[0],
-          communicationType: 'LEGAL',
+          communicationType: NotificationCommunicationType.LEGAL,
           notificationStatus: NotificationStatus.VIEWED,
           isNewNotification: false,
         },
@@ -121,7 +122,7 @@ describe('notificationPayloadMappers', () => {
 
   it('should map legal notification detail data to event payload', () => {
     const payload = mapNotificationDetailToEventPayload({
-      notificationType: 'LEGAL',
+      notificationType: NotificationCommunicationType.LEGAL,
       downtimeEvents: [],
       mandateId: undefined,
       notificationStatus: notificationToFe.notificationStatus,
@@ -155,7 +156,7 @@ describe('notificationPayloadMappers', () => {
     vi.setSystemTime(new Date(firstOpeningAt));
 
     const payload = mapNotificationDetailToEventPayload({
-      notificationType: 'INFORMAL',
+      notificationType: NotificationCommunicationType.INFORMAL,
       notificationStatus: InformalNotificationStatus.ACCEPTED,
       paymentCount: 1,
       timeline: [
@@ -185,7 +186,7 @@ describe('notificationPayloadMappers', () => {
 
   it('should map informal notification detail data after first opening', () => {
     const payload = mapNotificationDetailToEventPayload({
-      notificationType: 'INFORMAL',
+      notificationType: NotificationCommunicationType.INFORMAL,
       notificationStatus: InformalNotificationStatus.ACCEPTED,
       paymentCount: 1,
       timeline: [
@@ -219,7 +220,7 @@ describe('notificationPayloadMappers', () => {
 
   it('should map legal notification attachment to download payload', () => {
     const payload = mapNotificationAttachmentToDocumentDownloadPayload({
-      notificationType: 'LEGAL',
+      notificationType: NotificationCommunicationType.LEGAL,
       documentType: NotificationDocumentType.ATTACHMENT,
     });
 
@@ -231,7 +232,7 @@ describe('notificationPayloadMappers', () => {
 
   it('should map legal notification AAR to download payload', () => {
     const payload = mapNotificationAttachmentToDocumentDownloadPayload({
-      notificationType: 'LEGAL',
+      notificationType: NotificationCommunicationType.LEGAL,
       documentType: NotificationDocumentType.AAR,
     });
 
@@ -243,7 +244,7 @@ describe('notificationPayloadMappers', () => {
 
   it('should map legal notification payment attachment to download payload', () => {
     const payload = mapNotificationAttachmentToDocumentDownloadPayload({
-      notificationType: 'LEGAL',
+      notificationType: NotificationCommunicationType.LEGAL,
       documentType: PaymentAttachmentSName.F24,
     });
 
@@ -255,7 +256,7 @@ describe('notificationPayloadMappers', () => {
 
   it('should map informal notification attachment to download payload', () => {
     const payload = mapNotificationAttachmentToDocumentDownloadPayload({
-      notificationType: 'INFORMAL',
+      notificationType: NotificationCommunicationType.INFORMAL,
       documentType: NotificationDocumentType.ATTACHMENT,
     });
 
@@ -267,7 +268,7 @@ describe('notificationPayloadMappers', () => {
 
   it('should map informal notification payment attachment to download payload', () => {
     const payload = mapNotificationAttachmentToDocumentDownloadPayload({
-      notificationType: 'INFORMAL',
+      notificationType: NotificationCommunicationType.INFORMAL,
       documentType: PaymentAttachmentSName.PAGOPA,
     });
 
@@ -292,7 +293,7 @@ describe('notificationPayloadMappers', () => {
   it('should map legal notification start payment to event payload', () => {
     expect(
       mapStartPaymentToEventPayload({
-        notificationType: 'LEGAL',
+        notificationType: NotificationCommunicationType.LEGAL,
       })
     ).toStrictEqual({
       notification_type: MIXPANEL_NOTIFICATION_TYPE_MAP.LEGAL,
@@ -303,7 +304,7 @@ describe('notificationPayloadMappers', () => {
   it('should map informal notification start payment to event payload', () => {
     expect(
       mapStartPaymentToEventPayload({
-        notificationType: 'INFORMAL',
+        notificationType: NotificationCommunicationType.INFORMAL,
       })
     ).toStrictEqual({
       notification_type: MIXPANEL_NOTIFICATION_TYPE_MAP.INFORMAL,
