@@ -5,15 +5,41 @@ import { Row } from '@pagopa-pn/pn-commons';
 import { testAutocomplete } from '@pagopa-pn/pn-commons/src/test-utils';
 import userEvent from '@testing-library/user-event';
 
-import { mandatesByDelegate } from '../../../__mocks__/Delegations.mock';
+import { mandatesByDelegate, mandatesByDelegator } from '../../../__mocks__/Delegations.mock';
 import { render, screen, waitFor, within } from '../../../__test__/test-utils';
 import { apiClient } from '../../../api/apiClients';
-import { DelegationColumnData, DelegationStatus } from '../../../models/Deleghe';
+import {
+  Delegate,
+  DelegationColumnData,
+  DelegationStatus,
+  Delegator,
+} from '../../../models/Deleghe';
+import { GroupStatus, Groups } from '../../../models/groups';
 import { AcceptButton, Menu, OrganizationsList } from '../DelegationsElements';
 
 const actionCbk = vi.fn();
 
-describe('DelegationElements', async () => {
+type DelegationsPreloadedStateOptions = {
+  groups?: Array<Groups>;
+  delegators?: Array<Delegator>;
+  delegates?: Array<Delegate>;
+};
+
+const buildDelegationsPreloadedState = ({
+  groups = [],
+  delegators = [],
+  delegates = [],
+}: DelegationsPreloadedStateOptions = {}) => ({
+  delegationsState: {
+    groups,
+    delegations: {
+      delegators,
+      delegates,
+    },
+  },
+});
+
+describe('DelegationElements', () => {
   let mock: MockAdapter;
 
   beforeAll(() => {
@@ -30,7 +56,9 @@ describe('DelegationElements', async () => {
   });
 
   it('renders the Menu closed', () => {
-    const { queryByTestId, getByTestId } = render(<Menu menuType="delegates" id="111" />);
+    const { queryByTestId, getByTestId } = render(<Menu menuType="delegates" id="111" />, {
+      preloadedState: buildDelegationsPreloadedState(),
+    });
     const menuIcon = getByTestId('delegationMenuIcon');
     const closedMenu = queryByTestId('delegationMenu');
     expect(menuIcon).not.toBeNull();
@@ -38,7 +66,9 @@ describe('DelegationElements', async () => {
   });
 
   it('opens the delegate Menu', async () => {
-    const { queryByTestId, getByTestId } = render(<Menu menuType="delegates" id="111" />);
+    const { queryByTestId, getByTestId } = render(<Menu menuType="delegates" id="111" />, {
+      preloadedState: buildDelegationsPreloadedState(),
+    });
     const menuIcon = getByTestId('delegationMenuIcon');
     const closedMenu = queryByTestId('delegationMenu');
     expect(closedMenu).toBeNull();
@@ -49,7 +79,9 @@ describe('DelegationElements', async () => {
   });
 
   it('opens the delegator Menu', async () => {
-    const { queryByTestId, getByTestId } = render(<Menu menuType="delegators" id="111" />);
+    const { queryByTestId, getByTestId } = render(<Menu menuType="delegators" id="111" />, {
+      preloadedState: buildDelegationsPreloadedState(),
+    });
     const menuIcon = getByTestId('delegationMenuIcon');
     const closedMenu = queryByTestId('delegationMenu');
     expect(closedMenu).toBeNull();
@@ -65,30 +97,30 @@ describe('DelegationElements', async () => {
 
   it('renders the OrganizationList with one organization', () => {
     const { container } = render(
-      <OrganizationsList organizations={['Bollate', 'Comune di Milano', 'Comune di Palermo']} />
+      <OrganizationsList organizations={['Ente Test', 'Comune di Test 2', 'Comune di Test 1']} />
     );
     expect(container).toHaveTextContent(/deleghe.table.notificationsFrom/i);
-    expect(container).toHaveTextContent(/Bollate/i);
-    expect(container).toHaveTextContent(/Comune di Milano/i);
-    expect(container).toHaveTextContent(/Comune di Palermo/i);
+    expect(container).toHaveTextContent(/Ente Test/i);
+    expect(container).toHaveTextContent(/Comune di Test 2/i);
+    expect(container).toHaveTextContent(/Comune di Test 1/i);
   });
 
   it('renders the OrganizationList with multiple organizations and visibleItems set to 3', async () => {
     const { container, getByTestId } = render(
       <OrganizationsList
-        organizations={['Bollate', 'Milano', 'Abbiategrasso', 'Malpensa']}
+        organizations={['Ente Test Alfa', 'Ente Test Beta', 'Ente Test Gamma', 'Ente Test Delta']}
         visibleItems={3}
       />
     );
     const organizationsList = getByTestId('custom-tooltip-indicator');
     expect(container).toHaveTextContent(/deleghe.table.notificationsFrom/i);
-    expect(container).toHaveTextContent(/Bollate/i);
-    expect(container).toHaveTextContent(/Milano/i);
-    expect(container).toHaveTextContent(/Abbiategrasso/i);
+    expect(container).toHaveTextContent(/Ente Test/i);
+    expect(container).toHaveTextContent(/Ente Test Beta/i);
+    expect(container).toHaveTextContent(/Ente Test Gamma/i);
     expect(container).toHaveTextContent(/\+1/i);
-    expect(container).not.toHaveTextContent(/Malpesa/i);
+    expect(container).not.toHaveTextContent(/Ente Test Delta/i);
     await userEvent.hover(organizationsList);
-    await waitFor(() => expect(screen.getByText(/Malpensa/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Ente Test Delta/i)).toBeInTheDocument());
   });
 
   it('renders the AcceptButton - open the modal', async () => {
@@ -119,21 +151,18 @@ describe('DelegationElements', async () => {
 
   it('renders the AcceptButton - accept the delegation', async () => {
     const groups = [
-      { id: 'group-1', name: 'Group 1', status: 'ACTIVE' },
-      { id: 'group-2', name: 'Group 2', status: 'ACTIVE' },
+      { id: 'group-1', name: 'Group 1', status: GroupStatus.ACTIVE },
+      { id: 'group-2', name: 'Group 2', status: GroupStatus.ACTIVE },
     ];
     mock.onPatch(`/bff/v1/mandate/4/accept`).reply(204);
     const { container, getByTestId } = render(
       <AcceptButton id="4" name="test" onAccept={actionCbk} />,
       {
-        preloadedState: {
-          delegationsState: {
-            groups,
-            delegations: {
-              delegators: mandatesByDelegate,
-            },
-          },
-        },
+        preloadedState: buildDelegationsPreloadedState({
+          groups,
+          delegators: mandatesByDelegate,
+          delegates: mandatesByDelegator,
+        }),
       }
     );
     expect(container).toHaveTextContent(/deleghe.accept/i);
@@ -177,8 +206,13 @@ describe('DelegationElements', async () => {
       <Menu
         menuType="delegates"
         id="111"
-        row={{ id: 'row-id', name: 'Mario Rossi', verificationCode } as Row<DelegationColumnData>}
-      />
+        row={
+          { id: 'row-id', name: 'Utente Test Uno', verificationCode } as Row<DelegationColumnData>
+        }
+      />,
+      {
+        preloadedState: buildDelegationsPreloadedState(),
+      }
     );
     const menuIcon = getByTestId('delegationMenuIcon');
 
@@ -203,9 +237,12 @@ describe('DelegationElements', async () => {
       <Menu
         menuType="delegates"
         id="111"
-        row={{ id: 'row-id', name: 'Mario Rossi' } as Row<DelegationColumnData>}
+        row={{ id: 'row-id', name: 'Utente Test Uno' } as Row<DelegationColumnData>}
         onAction={actionCbk}
-      />
+      />,
+      {
+        preloadedState: buildDelegationsPreloadedState(),
+      }
     );
     const menuIcon = getByTestId('delegationMenuIcon');
     await userEvent.click(menuIcon);
@@ -228,8 +265,11 @@ describe('DelegationElements', async () => {
       <Menu
         menuType="delegates"
         id="111"
-        row={{ id: 'row-id', name: 'Mario Rossi' } as Row<DelegationColumnData>}
-      />
+        row={{ id: 'row-id', name: 'Utente Test Uno' } as Row<DelegationColumnData>}
+      />,
+      {
+        preloadedState: buildDelegationsPreloadedState(),
+      }
     );
     const menuIcon = getByTestId('delegationMenuIcon');
     await userEvent.click(menuIcon);
@@ -250,8 +290,11 @@ describe('DelegationElements', async () => {
       <Menu
         menuType="delegators"
         id="111"
-        row={{ id: 'row-id', name: 'Mario Rossi' } as Row<DelegationColumnData>}
-      />
+        row={{ id: 'row-id', name: 'Utente Test Uno' } as Row<DelegationColumnData>}
+      />,
+      {
+        preloadedState: buildDelegationsPreloadedState(),
+      }
     );
     const menuIcon = getByTestId('delegationMenuIcon');
     await userEvent.click(menuIcon);
@@ -276,11 +319,14 @@ describe('DelegationElements', async () => {
         row={
           {
             id: 'row-id',
-            name: 'Mario Rossi',
+            name: 'Utente Test Uno',
             status: DelegationStatus.ACTIVE,
           } as Row<DelegationColumnData>
         }
-      />
+      />,
+      {
+        preloadedState: buildDelegationsPreloadedState(),
+      }
     );
     const menuIcon = getByTestId('delegationMenuIcon');
     await userEvent.click(menuIcon);
@@ -291,29 +337,32 @@ describe('DelegationElements', async () => {
 
   it('shows the update button and modal - delegator', async () => {
     const groups = [
-      { id: 'group-1', name: 'Group 1' },
-      { id: 'group-2', name: 'Group 2' },
-      { id: 'group-3', name: 'Group 3' },
+      { id: 'group-1', name: 'Group 1', status: GroupStatus.ACTIVE },
+      { id: 'group-2', name: 'Group 2', status: GroupStatus.ACTIVE },
+      { id: 'group-3', name: 'Group 3', status: GroupStatus.ACTIVE },
     ];
     const { getByTestId } = render(
       <Menu
         menuType="delegators"
         id="111"
-        row={
-          {
-            id: 'row-id',
-            name: 'Mario Rossi',
-            status: DelegationStatus.ACTIVE,
-            groups: [groups[1]],
-          } as Row<DelegationColumnData>
-        }
+        row={{
+          id: 'row-id',
+          name: 'Utente Test Uno',
+          status: DelegationStatus.ACTIVE,
+          startDate: '2024-01-01',
+          endDate: '2024-12-31',
+          visibilityIds: [],
+          verificationCode: '12345',
+          groups: [groups[1]],
+          menu: '',
+        }}
       />,
       {
-        preloadedState: {
-          delegationsState: {
-            groups,
-          },
-        },
+        preloadedState: buildDelegationsPreloadedState({
+          groups,
+          delegators: mandatesByDelegate,
+          delegates: mandatesByDelegator,
+        }),
       }
     );
     const menuIcon = getByTestId('delegationMenuIcon');
@@ -333,9 +382,9 @@ describe('DelegationElements', async () => {
 
   it('update groups - delegator', async () => {
     const groups = [
-      { id: 'group-1', name: 'Group 1', status: 'ACTIVE' },
-      { id: 'group-2', name: 'Group 2', status: 'ACTIVE' },
-      { id: 'group-3', name: 'Group 3', status: 'ACTIVE' },
+      { id: 'group-1', name: 'Group 1', status: GroupStatus.ACTIVE },
+      { id: 'group-2', name: 'Group 2', status: GroupStatus.ACTIVE },
+      { id: 'group-3', name: 'Group 3', status: GroupStatus.ACTIVE },
     ];
     mock.onPatch(`/bff/v1/mandate/4/update`).reply(204);
     const { getByTestId } = render(
@@ -345,7 +394,7 @@ describe('DelegationElements', async () => {
         row={
           {
             id: 'row-id',
-            name: 'Mario Rossi',
+            name: 'Utente Test Uno',
             status: DelegationStatus.ACTIVE,
             groups: [groups[1]] as Array<{ id: string; name: string }>,
           } as Row<DelegationColumnData>
@@ -353,14 +402,11 @@ describe('DelegationElements', async () => {
         onAction={actionCbk}
       />,
       {
-        preloadedState: {
-          delegationsState: {
-            groups,
-            delegations: {
-              delegators: mandatesByDelegate,
-            },
-          },
-        },
+        preloadedState: buildDelegationsPreloadedState({
+          groups,
+          delegators: mandatesByDelegate,
+          delegates: mandatesByDelegator,
+        }),
       }
     );
     const menuIcon = getByTestId('delegationMenuIcon');

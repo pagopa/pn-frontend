@@ -64,18 +64,18 @@ async function testApiKeyChangeStatus(
   });
 }
 
-describe('ApiKeys Page', async () => {
+describe('ApiKeys Page', () => {
   let result: RenderResult;
   let mock: MockAdapter;
   const original = globalThis.ResizeObserver;
 
   beforeAll(() => {
     mock = new MockAdapter(apiClient);
-    globalThis.ResizeObserver = vi.fn().mockImplementation(() => ({
-      observe: vi.fn(),
-      unobserve: vi.fn(),
-      disconnect: vi.fn(),
-    }));
+    globalThis.ResizeObserver = class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    };
   });
 
   afterEach(() => {

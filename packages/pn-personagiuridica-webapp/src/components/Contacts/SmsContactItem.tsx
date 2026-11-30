@@ -1,23 +1,17 @@
 import { JSXElementConstructor, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
-import {
-  Box,
-  Button,
-  ButtonProps,
-  Chip,
-  TextFieldProps,
-  Typography,
-  TypographyProps,
-} from '@mui/material';
+import PowerSettingsNewRoundedIcon from '@mui/icons-material/PowerSettingsNewRounded';
+import { Box, TextFieldProps, Typography, TypographyProps } from '@mui/material';
 import { PnInfoCard, appStateActions } from '@pagopa-pn/pn-commons';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { MIButton, MIButtonProps, MIChip } from '@pagopa/mui-italia';
 
+import { PGEventsType } from '../../models/PGEventsType';
 import { AddressType, ChannelType, SaveDigitalAddressParams } from '../../models/contacts';
 import { createOrUpdateAddress, deleteAddress } from '../../redux/contact/actions';
 import { contactsSelectors } from '../../redux/contact/reducers';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import PGEventStrategyFactory from '../../utility/MixpanelUtils/PGEventStrategyFactory';
 import { contactAlreadyExists, internationalPhonePrefix } from '../../utility/contacts.utility';
 import ContactCodeDialog from './ContactCodeDialog';
 import DeleteDialog from './DeleteDialog';
@@ -39,7 +33,7 @@ type SmsElemProps = {
   };
   slotsProps?: {
     textField?: Partial<TextFieldProps>;
-    button?: Partial<ButtonProps>;
+    button?: Partial<MIButtonProps>;
   };
 };
 
@@ -49,7 +43,7 @@ type SmsItemProps = {
   };
   slotsProps?: {
     textField?: Partial<TextFieldProps>;
-    button?: Partial<ButtonProps>;
+    button?: Partial<MIButtonProps>;
   };
 };
 
@@ -103,6 +97,10 @@ const SmsContactElem: React.FC<SmsElemProps> = ({ onCancelInsert, slotsProps, sl
         }
 
         // contact has already been verified
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_SMS_UX_SUCCESS);
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_SMS, {
+          value: true,
+        });
         // show success message
         dispatch(
           appStateActions.addSuccess({
@@ -208,6 +206,10 @@ const SmsContactItem: React.FC<SmsItemProps> = ({ slotsProps, slots }) => {
     )
       .unwrap()
       .then(() => {
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_REMOVE_SMS_UX_SUCCESS);
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_SMS, {
+          value: false,
+        });
         dispatch(
           appStateActions.addSuccess({
             title: '',
@@ -225,7 +227,7 @@ const SmsContactItem: React.FC<SmsItemProps> = ({ slotsProps, slots }) => {
     if (defaultSERCQ_SENDAddress && !hasCourtesyAddresses) {
       return 'warning';
     }
-    return 'default';
+    return 'neutral';
   };
 
   const getRemoveModalTitle = () => {
@@ -265,19 +267,17 @@ const SmsContactItem: React.FC<SmsItemProps> = ({ slotsProps, slots }) => {
   const getActions = () =>
     isActive
       ? [
-          <Button
-            data-testid="disable-sms"
-            key="disable"
-            variant="naked"
-            color="error"
-            startIcon={<PowerSettingsNewIcon />}
-            onClick={() => {
+          {
+            key: 'disable',
+            label: t('button.disable'),
+            icon: <PowerSettingsNewRoundedIcon />,
+            destructive: true,
+            testId: 'disable-sms',
+            onClick: () => {
+              PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_REMOVE_SMS_START);
               setModalOpen(ModalType.DELETE);
-            }}
-            sx={{ p: '10px 16px' }}
-          >
-            {t('button.disable')}
-          </Button>,
+            },
+          },
         ]
       : undefined;
 
@@ -286,6 +286,8 @@ const SmsContactItem: React.FC<SmsItemProps> = ({ slotsProps, slots }) => {
       <PnInfoCard
         title={
           <Typography
+            component="span"
+            display="block"
             variant="h6"
             fontSize={{ xs: '22px', lg: '24px' }}
             fontWeight={700}
@@ -296,15 +298,13 @@ const SmsContactItem: React.FC<SmsItemProps> = ({ slotsProps, slots }) => {
           </Typography>
         }
         subtitle={
-          <Chip
+          <MIChip
             label={t(`status.${isActive ? 'active' : 'inactive'}`, { ns: 'recapiti' })}
             color={getChipColor()}
-            size="small"
             sx={{ mb: 2 }}
           />
         }
         actions={getActions()}
-        expanded={isActive}
         data-testid="smsContact"
       >
         <SmsContactElem slotsProps={slotsProps} />
@@ -357,13 +357,16 @@ const SmsContactItem: React.FC<SmsItemProps> = ({ slotsProps, slots }) => {
           <Typography variant="body1" fontWeight={600} fontSize="16px" mb={1}>
             {t('courtesy-contacts.email-sms-updates', { ns: 'recapiti' })}
           </Typography>
-          <ButtonNaked
-            color="primary"
+          <MIButton
+            variant="text"
             sx={{ fontSize: '16px' }}
-            onClick={() => setInsertMode(true)}
+            onClick={() => {
+              PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_SMS_START);
+              setInsertMode(true);
+            }}
           >
             {t('courtesy-contacts.email-sms-add', { ns: 'recapiti' })}
-          </ButtonNaked>
+          </MIButton>
         </>
       )}
     </Box>

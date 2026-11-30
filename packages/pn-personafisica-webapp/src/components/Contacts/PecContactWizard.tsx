@@ -5,8 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 
 import {
-  Alert,
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -14,8 +12,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { EventAction, IllusHourglass, PnWizard, PnWizardStep } from '@pagopa-pn/pn-commons';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { EventAction, PnWizard, PnWizardStep } from '@pagopa-pn/pn-commons';
+import { IllusMIHourglass, MIAlert, MIButton } from '@pagopa/mui-italia';
 
 import { PFEventsType } from '../../models/PFEventsType';
 import { AddressType, ChannelType, SaveDigitalAddressParams } from '../../models/contacts';
@@ -134,6 +132,8 @@ const PecContactWizard: React.FC<Props> = ({
   const handleCloseCodeModal = () => {
     PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_ADD_SERCQ_SEND_PEC_OTP_BACK);
     setOpenCodeModal(false);
+    void formik.setFieldValue('pec', '', false);
+    void formik.setFieldTouched('pec', false, false);
   };
 
   const handleSubmitForm = async () => {
@@ -185,17 +185,16 @@ const PecContactWizard: React.FC<Props> = ({
           exitButton: () => <></>,
           nextButton: () => <></>,
           prevButton: () => (
-            <ButtonNaked
+            <MIButton
+              variant="text"
               onClick={handlePreviousBtnClick}
-              color="primary"
-              size="medium"
               data-testid="prev-button"
               sx={{ mt: { xs: 2, lg: 0 } }}
             >
               {t('button.indietro', { ns: 'common' })}
-            </ButtonNaked>
+            </MIButton>
           ),
-          feedbackIcon: IllusHourglass,
+          feedbackIcon: IllusMIHourglass,
         }}
         slotsProps={{
           container: {
@@ -228,9 +227,9 @@ const PecContactWizard: React.FC<Props> = ({
           </Typography>
 
           {defaultSERCQ_SENDAddress && (
-            <Alert severity="info" sx={{ mb: 3 }} data-testid="sercq-info-alert">
+            <MIAlert severity="info" sx={{ mb: 3 }} data-testid="sercq-info-alert">
               {t('legal-contacts.pec-contact-wizard.sercq-info-alert')}
-            </Alert>
+            </MIAlert>
           )}
 
           <Typography
@@ -266,7 +265,7 @@ const PecContactWizard: React.FC<Props> = ({
                 <Checkbox
                   sx={
                     formik.touched.disclaimer && formik.errors.disclaimer
-                      ? { color: 'error.dark' }
+                      ? { color: 'error.main' }
                       : { color: 'text.secondary' }
                   }
                   name="disclaimer"
@@ -289,16 +288,15 @@ const PecContactWizard: React.FC<Props> = ({
               </FormHelperText>
             )}
           </FormControl>
-          <Button
+          <MIButton
             fullWidth
             variant="contained"
-            color="primary"
             onClick={handleSubmitForm}
             sx={{ mt: 3 }}
             data-testid="next-button"
           >
             {t(buttonTextLabel, { ns: 'recapiti' })}
-          </Button>
+          </MIButton>
         </PnWizardStep>
       </PnWizard>
 

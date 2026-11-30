@@ -888,8 +888,8 @@ export const recipients: Array<NotificationDetailRecipient> = [
   } as NotificationDetailRecipient,
   {
     recipientType: RecipientType.PF,
-    taxId: 'LVLDAA85T50G702B',
-    denomination: 'Ada Lovelace',
+    taxId: 'TSTUTN00A07A001G',
+    denomination: 'Utente Test Otto',
     physicalAddress: {
       at: '',
       address: 'VIATORINO 15',
@@ -908,6 +908,7 @@ export const notificationDTO: NotificationDetail = {
   abstract: 'PAGAMENTO RATA IMU',
   subject: 'Pagamento rata IMU',
   recipients,
+  filedAt: '2023-08-23T07:38:49.601270863Z',
   documents: [
     {
       digests: {
@@ -922,11 +923,12 @@ export const notificationDTO: NotificationDetail = {
       docIdx: '0',
     },
   ],
-  senderDenomination: 'Comune di Palermo',
+  senderDenomination: 'Comune di Test 1',
   group: '6467344676f10c7617353c90',
   iun: 'DAPQ-LWQV-DKQH-202308-A-1',
   sentAt: '2023-08-23T07:38:49.601270863Z',
   documentsAvailable: true,
+  aarDocumentAvailable: true,
   notificationStatus: NotificationStatus.VIEWED,
   notificationStatusHistory,
   timeline,
@@ -997,6 +999,36 @@ export const raddNotificationDTO: NotificationDetail = {
       eventTimestamp: '2022-06-21T11:44:28Z',
     },
   },
+};
+
+export const bilingualNotification: NotificationDetail = {
+  abstract: 'Testa notifica bilingue',
+  additionalLanguages: ['EN'],
+  subject: 'Testa notifica bilingue',
+  recipients,
+  filedAt: '2023-08-23T07:38:49.601270863Z',
+  documents: [
+    {
+      digests: {
+        sha256: '7f3Nr8Yhkv4tH40iOrtMr4Y9fPR0vmCCt9BIwvH8fxs=',
+      },
+      contentType: 'application/pdf',
+      ref: {
+        key: 'PN_NOTIFICATION_ATTACHMENTS-c433d019acaa485288974021237beb8e.pdf',
+        versionToken: 'l0pwhTshqzIIdVKnCqiV1BlQBZA_LC7r',
+      },
+      title: 'RATA SCADUTA IMU',
+      docIdx: '0',
+    },
+  ],
+  senderDenomination: 'Comune di Test 1',
+  group: '6467344676f10c7617353c90',
+  iun: 'DAPQ-LWQV-DKQH-202308-A-1',
+  sentAt: '2023-08-23T07:38:49.601270863Z',
+  aarDocumentAvailable: true,
+  notificationStatus: NotificationStatus.VIEWED,
+  notificationStatusHistory,
+  timeline,
 };
 
 export const paymentsData: PaymentsData = {

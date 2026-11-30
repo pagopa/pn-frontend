@@ -3,6 +3,428 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.27.0](https://github.com/pagopa/pn-frontend/compare/v2.26.2...v2.27.0) (2026-10-14)
+
+### Bug Fixes
+
+* align share capital formatting in footer ([73e0b31](https://github.com/pagopa/pn-frontend/commit/73e0b310f4c2da910e7ebac9b4f4377428686e6c))
+
+## [2.26.2](https://github.com/pagopa/pn-frontend/compare/v2.26.2-RC.0...v2.26.2) (2026-10-13)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+## [2.26.2-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.26.1...v2.26.2-RC.0) (2026-10-06)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+# [2.27.0-RC.1](https://github.com/pagopa/pn-frontend/compare/v2.27.0-RC.0...v2.27.0-RC.1) (2026-10-02)
+
+### Bug Fixes
+
+* **PN-21705:** empty state message in detail campaign communications ([#2102](https://github.com/pagopa/pn-frontend/issues/2102)) ([1e8eea8](https://github.com/pagopa/pn-frontend/commit/1e8eea8b3917dc0e229ffee0fb1af129bc9ae73b))
+
+
+# [2.27.0-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.26.1...v2.27.0-RC.0) (2026-09-29)
+
+### Bug Fixes
+
+* **A2-5901:** update component prop in title component ([#2046](https://github.com/pagopa/pn-frontend/issues/2046)) ([df49272](https://github.com/pagopa/pn-frontend/commit/df49272bb73ea91b35049ddee3174662c4134472))
+* **PF-PG:** add timeout in FilterNotifications.test as in PA ([#2072](https://github.com/pagopa/pn-frontend/issues/2072)) ([8387d34](https://github.com/pagopa/pn-frontend/commit/8387d34e853b04a28a9a6b6962d25341310153a1))
+* **PN-19850:** update content with delegator name ([#2041](https://github.com/pagopa/pn-frontend/issues/2041)) ([40a299f](https://github.com/pagopa/pn-frontend/commit/40a299fe744e9ee0271864e325db4005c1371806))
+* **PN-20762:** reset pagination when switching to delegated notifications ([#2025](https://github.com/pagopa/pn-frontend/issues/2025)) ([794bfdd](https://github.com/pagopa/pn-frontend/commit/794bfdd90d1921b01efee090e724ac47a6d6b013))
+* **PN-20830:** preserve notification filters on viewport resize ([#2024](https://github.com/pagopa/pn-frontend/issues/2024)) ([26a3aeb](https://github.com/pagopa/pn-frontend/commit/26a3aeb2669ca272f997f3d88437d63ef2502782))
+* **PN-20855:** prevent ToS and Privacy links from toggling acceptance switch ([#2021](https://github.com/pagopa/pn-frontend/issues/2021)) ([da11c62](https://github.com/pagopa/pn-frontend/commit/da11c62cd0bd5eb1ae87551af56a448299d9cd4d))
+* **PN-21009:** fixed documents not available box in ComBo detail ([#2076](https://github.com/pagopa/pn-frontend/issues/2076)) ([436426f](https://github.com/pagopa/pn-frontend/commit/436426fbb9708c5c510892bf624425332a074de3))
+* **PN-21492:** fix legal issues ([#2059](https://github.com/pagopa/pn-frontend/issues/2059)) ([15f5cd6](https://github.com/pagopa/pn-frontend/commit/15f5cd619bdc7462edb21a3ed328108cc4645ba1))
+
+### Features
+
+* **PN-19280:** add legalfact inline with the description of the timeline event ([#2056](https://github.com/pagopa/pn-frontend/issues/2056)) ([aee42b4](https://github.com/pagopa/pn-frontend/commit/aee42b496a196200fb6492ff9650e6433de71313))
+* **PN-19280:** i18n overlay backend for the reworked timeline copy ([#2038](https://github.com/pagopa/pn-frontend/issues/2038)) ([47a6c65](https://github.com/pagopa/pn-frontend/commit/47a6c65a4a6c0ae39421a57f6c1b63c282349c3c))
+* **PN-20236:** add campaigns list to PA ([#2049](https://github.com/pagopa/pn-frontend/issues/2049)) ([7d67bd0](https://github.com/pagopa/pn-frontend/commit/7d67bd04c87f3b8f4d96d285ffbb8a259a551576))
+* **PN-20238:** Add ComBo detail to PA ([#2068](https://github.com/pagopa/pn-frontend/issues/2068)) ([a6f549c](https://github.com/pagopa/pn-frontend/commit/a6f549cb60dcae12b90dd58ff713b55d7a877e31))
+* **PN-20352:** delivered status label ([#2078](https://github.com/pagopa/pn-frontend/issues/2078)) ([ca0e619](https://github.com/pagopa/pn-frontend/commit/ca0e619ea9362fdf0009f51dd4a58592d0af9d6c))
+* **PN-20352:** pass the PEC address to the schedule digital workflow description ([#2065](https://github.com/pagopa/pn-frontend/issues/2065)) ([ce88bfa](https://github.com/pagopa/pn-frontend/commit/ce88bfa322e04182cf132ef86b25a4db3601a585))
+* **PN-20352:** remove v2 pa pg ([#2079](https://github.com/pagopa/pn-frontend/issues/2079)) ([8954ebf](https://github.com/pagopa/pn-frontend/commit/8954ebf1b820673657e6519b7b17e68a027f718a))
+* **PN-21259:** added disclaimer to support form ([#2073](https://github.com/pagopa/pn-frontend/issues/2073)) ([28708f6](https://github.com/pagopa/pn-frontend/commit/28708f682a4ea1c264059f3fe2afc024a54850e0))
+* **PN-21592:** added new localization for deliveryFailureCause M10 ([#2074](https://github.com/pagopa/pn-frontend/issues/2074)) ([064727f](https://github.com/pagopa/pn-frontend/commit/064727fe1559434139b8929cb06cff8a0384afc5))
+
+
+## [2.26.1](https://github.com/pagopa/pn-frontend/compare/v2.26.1-RC.0...v2.26.1) (2026-09-21)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+## [2.26.1-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.26.0...v2.26.1-RC.0) (2026-09-18)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+## [2.25.1](https://fbianchicodermine-GitHub/pagopa/pn-frontend/compare/v2.25.1-RC.0...v2.25.1) (2026-09-16)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+## [2.25.1-RC.0](https://fbianchicodermine-GitHub/pagopa/pn-frontend/compare/v2.25.0...v2.25.1-RC.0) (2026-09-15)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+# [2.26.0-RC.6](https://github.com/pagopa/pn-frontend/compare/v2.26.0-RC.5...v2.26.0-RC.6) (2026-09-14)
+
+### Bug Fixes
+
+* **PN-21493:** adjusted timeline layout ([#2048](https://github.com/pagopa/pn-frontend/issues/2048)) ([c1aa0cf](https://github.com/pagopa/pn-frontend/commit/c1aa0cf60ccf91a360b815abfb4d439a80c20df9))
+
+
+# [2.26.0-RC.3](https://github.com/pagopa/pn-frontend/compare/v2.26.0-RC.2...v2.26.0-RC.3) (2026-09-09)
+
+### Bug Fixes
+
+* **PN-21381:** update content in reworked label ([#2039](https://github.com/pagopa/pn-frontend/issues/2039)) ([6ef37ad](https://github.com/pagopa/pn-frontend/commit/6ef37adb252fa73e21bc9099fb9702dcbb6c0af0))
+
+### Features
+
+* **PN-20767:** fix colors and add alerts ([#2032](https://github.com/pagopa/pn-frontend/issues/2032)) ([1d7f570](https://github.com/pagopa/pn-frontend/commit/1d7f570438ddcae07272a56a88dfc0f86a55e3ad))
+
+
+# [2.26.0-RC.1](https://github.com/pagopa/pn-frontend/compare/v2.26.0-RC.0...v2.26.0-RC.1) (2026-09-04)
+
+### Bug Fixes
+
+* **PN-21374, PN-21339:** show recipient label on multi recipient notifications and fix background color of timeline page ([#2030](https://github.com/pagopa/pn-frontend/issues/2030)) ([cf2fdbc](https://github.com/pagopa/pn-frontend/commit/cf2fdbca3593bba169de9a9950e854c76d1b4842))
+
+### Features
+
+* **PN-20767:** add new illustrations ([#2029](https://github.com/pagopa/pn-frontend/issues/2029)) ([41cda9c](https://github.com/pagopa/pn-frontend/commit/41cda9cb7eb01142445da6103e1d4a0caf242c05))
+* **PN-21141:** add MIBreadcrumbs on portals ([#2015](https://github.com/pagopa/pn-frontend/issues/2015)) ([0dc70c7](https://github.com/pagopa/pn-frontend/commit/0dc70c7297e063cdf302ff970d5314b060dc9918))
+
+
+# [2.26.0-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.25.0...v2.26.0-RC.0) (2026-09-01)
+
+### Bug Fixes
+
+* **PN-20885, PN-20959:** mobile layout and menu drawer ([#2002](https://github.com/pagopa/pn-frontend/issues/2002)) ([0c3b95f](https://github.com/pagopa/pn-frontend/commit/0c3b95f3189a49a7425602ac9ddee8137187d2e6))
+* **PN-20960:** fix back label from detail ([#2006](https://github.com/pagopa/pn-frontend/issues/2006)) ([cc8e49a](https://github.com/pagopa/pn-frontend/commit/cc8e49a13960adfa8db68cdcd732e861e23bc97b))
+* **PN-20966:** resize column in desktop notifications table ([#2003](https://github.com/pagopa/pn-frontend/issues/2003)) ([7e7cd32](https://github.com/pagopa/pn-frontend/commit/7e7cd3210d2aaf1008d38fad7e501cc67ed520c5))
+* **PN-20974:** update format in static section ([#2009](https://github.com/pagopa/pn-frontend/issues/2009)) ([01bc734](https://github.com/pagopa/pn-frontend/commit/01bc734da05f0c7e5a9897c2c1560031d0cdfc47))
+* **PN-21142:** add dot to DL ([41c0717](https://github.com/pagopa/pn-frontend/commit/41c0717015bbcfd299b5573ac59de551064547b5))
+* **PN-21196:** add clear icon in communication type field ([#2007](https://github.com/pagopa/pn-frontend/issues/2007)) ([548f816](https://github.com/pagopa/pn-frontend/commit/548f81643a3b6b37bb039fb9e3e2df47beabf169))
+
+### Features
+
+* **PN-20350:** PA - Rework timeline layout ([#1963](https://github.com/pagopa/pn-frontend/issues/1963)) ([f5a61ac](https://github.com/pagopa/pn-frontend/commit/f5a61acd07898191beef208320216f0cb8f86c05))
+* **PN-20351:** PF/PG - Rework timeline layout ([#2004](https://github.com/pagopa/pn-frontend/issues/2004)) ([a71c245](https://github.com/pagopa/pn-frontend/commit/a71c2453b8829753273fc044ef90261e0f4c7e14))
+* **PN-20357:** PG - Add Mixpanel tracking for ComBo notifications ([#1995](https://github.com/pagopa/pn-frontend/issues/1995)) ([eb07fb8](https://github.com/pagopa/pn-frontend/commit/eb07fb8d57cecb05b50117b5a25bd67d7828fe22))
+* **PN-20778:** use aarDocumentAvailable for AAR download availability ([#2008](https://github.com/pagopa/pn-frontend/issues/2008)) ([7650e43](https://github.com/pagopa/pn-frontend/commit/7650e437463e7ca292d7fedbb6c29d2f703b795a))
+
+
+# [2.25.0](https://github.com/pagopa/pn-frontend/compare/v2.24.2...v2.25.0) (2026-08-06)
+
+
+
+# [2.25.0-RC.5](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.4...v2.25.0-RC.5) (2026-08-05)
+
+
+### Bug Fixes
+
+* **PN-21019:** redirects to the notifications list when clicking the breadcrumb on the timeline page ([#1989](https://github.com/pagopa/pn-frontend/issues/1989)) ([70ee2d3](https://github.com/pagopa/pn-frontend/commit/70ee2d376ddcb6dea275b0e50b6a0896044a9d9a))
+* **PN-21037:** add link to informal notification and update cancelled content ([#1988](https://github.com/pagopa/pn-frontend/issues/1988)) ([b17d12d](https://github.com/pagopa/pn-frontend/commit/b17d12d059a9cb46e6805b8922d7c47f5d9669b7))
+
+
+
+# [2.25.0-RC.4](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.3...v2.25.0-RC.4) (2026-08-05)
+
+
+### Bug Fixes
+
+* **PN-21027:** cancel button full width on mobile devices ([#1984](https://github.com/pagopa/pn-frontend/issues/1984)) ([e547048](https://github.com/pagopa/pn-frontend/commit/e547048929ad99f80f23385828f9ec2a335e2d91))
+
+
+
+# [2.25.0-RC.3](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.2...v2.25.0-RC.3) (2026-08-04)
+
+
+### Bug Fixes
+
+* **PN-20931:** preserve PG unread notifications indicator after refresh ([#1980](https://github.com/pagopa/pn-frontend/issues/1980)) ([57804fd](https://github.com/pagopa/pn-frontend/commit/57804fddd5bfbd0127b829eeab19a90385b183f1))
+* **PN-20933:** PG - added missed localization for not available tag ([#1978](https://github.com/pagopa/pn-frontend/issues/1978)) ([8884762](https://github.com/pagopa/pn-frontend/commit/88847622dc1984b50379e509e57ed11079a79673))
+* **PN-20934:** fix logo link ([#1982](https://github.com/pagopa/pn-frontend/issues/1982)) ([be32592](https://github.com/pagopa/pn-frontend/commit/be325926e35111329be27dbe05fa983089295ba5))
+* **PN-20934:** update logo and spaces in Abstract Paper ([#1983](https://github.com/pagopa/pn-frontend/issues/1983)) ([6d8c50e](https://github.com/pagopa/pn-frontend/commit/6d8c50e4058eb97542b4ff1f7f4ea81245d82618))
+
+
+
+# [2.25.0-RC.2](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.1...v2.25.0-RC.2) (2026-07-30)
+
+
+### Bug Fixes
+
+* **PN-20748:** update content and tag ([#1970](https://github.com/pagopa/pn-frontend/issues/1970)) ([5447854](https://github.com/pagopa/pn-frontend/commit/54478544a9512e6a19e615e08d5712cf947eb0aa))
+* **PN-20848:** Add missing static sections to PF informal notification details ([#1969](https://github.com/pagopa/pn-frontend/issues/1969)) ([d5debf5](https://github.com/pagopa/pn-frontend/commit/d5debf5f35e5ec0f011e6fe3d17af0c7f6176f51))
+* **PN-20900:** fix notification list loading flow and empty states ([#1973](https://github.com/pagopa/pn-frontend/issues/1973)) ([f16d1bc](https://github.com/pagopa/pn-frontend/commit/f16d1bc65d1e26bd2ede2b08493ef5a052309b87))
+
+
+
+# [2.25.0-RC.1](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.0...v2.25.0-RC.1) (2026-07-27)
+
+
+
+# [2.25.0-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.24.1...v2.25.0-RC.0) (2026-07-24)
+
+
+### Bug Fixes
+
+* **A2-2339:** improve mobile contact accordion a11y ([#1930](https://github.com/pagopa/pn-frontend/issues/1930)) ([937d4da](https://github.com/pagopa/pn-frontend/commit/937d4da0c0e14b0cba1689e4255869d134aa349f))
+* **PN-20130:** use children instead of description on MIAlert  ([#1934](https://github.com/pagopa/pn-frontend/issues/1934)) ([2350d4f](https://github.com/pagopa/pn-frontend/commit/2350d4f16c3f1d615af5074e034783d1aeebb37d))
+* **PN-20241:** moved domicile banner below title and update pn-bff commitId ([#1959](https://github.com/pagopa/pn-frontend/issues/1959)) ([01d39de](https://github.com/pagopa/pn-frontend/commit/01d39de912e16c0cdec0eea5638bc9f727526890))
+* **PN-20241:** update empty states UI for recipient users ([#1942](https://github.com/pagopa/pn-frontend/issues/1942)) ([7c9011a](https://github.com/pagopa/pn-frontend/commit/7c9011ad5b394d49f7fa14872f39d8c954e6145c))
+* **PN-20242:** adjust AbstractPaper top margin for informal notifications ([#1961](https://github.com/pagopa/pn-frontend/issues/1961)) ([6f12a21](https://github.com/pagopa/pn-frontend/commit/6f12a218e9912d4ebe3e85e58b83424c84003ab7))
+* **PN-20243:** use filedAt instead of sentAt date and resolve some typescript errors ([#1951](https://github.com/pagopa/pn-frontend/issues/1951)) ([851189b](https://github.com/pagopa/pn-frontend/commit/851189bb041acbe3b18e3872e42e383e0112e65d))
+
+
+### Features
+
+* **PN-20241:** add new notifications badge on side menu ([#1944](https://github.com/pagopa/pn-frontend/issues/1944)) ([620c3df](https://github.com/pagopa/pn-frontend/commit/620c3df8eac6c2a6df8b9860f7e44f07405b8452))
+* **PN-20241:** implement filter by notification type ([#1956](https://github.com/pagopa/pn-frontend/issues/1956)) ([08818c5](https://github.com/pagopa/pn-frontend/commit/08818c5a13b83ff1bfdb0f894ec8f298b8307b20))
+* **PN-20241:** update notification list for recipient users ([#1936](https://github.com/pagopa/pn-frontend/issues/1936)) ([186b0e0](https://github.com/pagopa/pn-frontend/commit/186b0e05b7842c88acd6f7f23e45ccce234526f4))
+* **PN-20242:** improve sender contacts rendering for PF and PG ([#1960](https://github.com/pagopa/pn-frontend/issues/1960)) ([682dd31](https://github.com/pagopa/pn-frontend/commit/682dd31c594c13dc82a1f60164a2223c5b87f0dc))
+* **PN-20243:** implemented MIBoxedModule ([#1955](https://github.com/pagopa/pn-frontend/issues/1955)) ([e7860c7](https://github.com/pagopa/pn-frontend/commit/e7860c7288fdfff889ed69d99f0335a1580f4ded))
+* **PN-20243:** PF - rework legal notification detail ([#1928](https://github.com/pagopa/pn-frontend/issues/1928)) ([f854760](https://github.com/pagopa/pn-frontend/commit/f854760b6cd6d3c741f79ec57fe8ba58445040bf))
+* **PN-20698:** PG - rework notification detail page ([#1954](https://github.com/pagopa/pn-frontend/issues/1954)) ([46a2697](https://github.com/pagopa/pn-frontend/commit/46a26979d1363883c957fde87c75294e875eee20))
+* **PN-20748:** [legal-PF/PG] update content ([#1957](https://github.com/pagopa/pn-frontend/issues/1957)) ([a883f44](https://github.com/pagopa/pn-frontend/commit/a883f44728071349e355eefff833801e98c15855))
+
+
+
+
+
+# [2.25.0-RC.5](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.4...v2.25.0-RC.5) (2026-08-05)
+
+
+### Bug Fixes
+
+* **PN-21019:** redirects to the notifications list when clicking the breadcrumb on the timeline page ([#1989](https://github.com/pagopa/pn-frontend/issues/1989)) ([70ee2d3](https://github.com/pagopa/pn-frontend/commit/70ee2d376ddcb6dea275b0e50b6a0896044a9d9a))
+* **PN-21037:** add link to informal notification and update cancelled content ([#1988](https://github.com/pagopa/pn-frontend/issues/1988)) ([b17d12d](https://github.com/pagopa/pn-frontend/commit/b17d12d059a9cb46e6805b8922d7c47f5d9669b7))
+
+
+
+
+
+# [2.25.0-RC.4](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.3...v2.25.0-RC.4) (2026-08-05)
+
+
+### Bug Fixes
+
+* **PN-21027:** cancel button full width on mobile devices ([#1984](https://github.com/pagopa/pn-frontend/issues/1984)) ([e547048](https://github.com/pagopa/pn-frontend/commit/e547048929ad99f80f23385828f9ec2a335e2d91))
+
+
+
+
+
+# [2.25.0-RC.3](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.2...v2.25.0-RC.3) (2026-08-04)
+
+
+### Bug Fixes
+
+* **PN-20931:** preserve PG unread notifications indicator after refresh ([#1980](https://github.com/pagopa/pn-frontend/issues/1980)) ([57804fd](https://github.com/pagopa/pn-frontend/commit/57804fddd5bfbd0127b829eeab19a90385b183f1))
+* **PN-20933:** PG - added missed localization for not available tag ([#1978](https://github.com/pagopa/pn-frontend/issues/1978)) ([8884762](https://github.com/pagopa/pn-frontend/commit/88847622dc1984b50379e509e57ed11079a79673))
+* **PN-20934:** fix logo link ([#1982](https://github.com/pagopa/pn-frontend/issues/1982)) ([be32592](https://github.com/pagopa/pn-frontend/commit/be325926e35111329be27dbe05fa983089295ba5))
+* **PN-20934:** update logo and spaces in Abstract Paper ([#1983](https://github.com/pagopa/pn-frontend/issues/1983)) ([6d8c50e](https://github.com/pagopa/pn-frontend/commit/6d8c50e4058eb97542b4ff1f7f4ea81245d82618))
+
+
+
+
+
+# [2.25.0-RC.2](https://fbianchicodermine-github/pagopa/pn-frontend/compare/v2.25.0-RC.1...v2.25.0-RC.2) (2026-07-30)
+
+
+### Bug Fixes
+
+* **PN-20748:** update content and tag ([#1970](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1970)) ([5447854](https://fbianchicodermine-github/pagopa/pn-frontend/commit/54478544a9512e6a19e615e08d5712cf947eb0aa))
+* **PN-20848:** Add missing static sections to PF informal notification details ([#1969](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1969)) ([d5debf5](https://fbianchicodermine-github/pagopa/pn-frontend/commit/d5debf5f35e5ec0f011e6fe3d17af0c7f6176f51))
+* **PN-20900:** fix notification list loading flow and empty states ([#1973](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1973)) ([f16d1bc](https://fbianchicodermine-github/pagopa/pn-frontend/commit/f16d1bc65d1e26bd2ede2b08493ef5a052309b87))
+
+
+
+
+
+## [2.25.0-RC.1](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.0...v2.25.1-RC.0) (2026-07-27)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+# [2.25.0-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.24.1...v2.25.0) (2026-07-24)
+
+
+### Bug Fixes
+
+* **A2-2339:** improve mobile contact accordion a11y ([#1930](https://github.com/pagopa/pn-frontend/issues/1930)) ([937d4da](https://github.com/pagopa/pn-frontend/commit/937d4da0c0e14b0cba1689e4255869d134aa349f))
+* **PN-20130:** use children instead of description on MIAlert  ([#1934](https://github.com/pagopa/pn-frontend/issues/1934)) ([2350d4f](https://github.com/pagopa/pn-frontend/commit/2350d4f16c3f1d615af5074e034783d1aeebb37d))
+* **PN-20241:** moved domicile banner below title and update pn-bff commitId ([#1959](https://github.com/pagopa/pn-frontend/issues/1959)) ([01d39de](https://github.com/pagopa/pn-frontend/commit/01d39de912e16c0cdec0eea5638bc9f727526890))
+* **PN-20241:** update empty states UI for recipient users ([#1942](https://github.com/pagopa/pn-frontend/issues/1942)) ([7c9011a](https://github.com/pagopa/pn-frontend/commit/7c9011ad5b394d49f7fa14872f39d8c954e6145c))
+* **PN-20242:** adjust AbstractPaper top margin for informal notifications ([#1961](https://github.com/pagopa/pn-frontend/issues/1961)) ([6f12a21](https://github.com/pagopa/pn-frontend/commit/6f12a218e9912d4ebe3e85e58b83424c84003ab7))
+* **PN-20243:** use filedAt instead of sentAt date and resolve some typescript errors ([#1951](https://github.com/pagopa/pn-frontend/issues/1951)) ([851189b](https://github.com/pagopa/pn-frontend/commit/851189bb041acbe3b18e3872e42e383e0112e65d))
+
+
+### Features
+
+* **PN-20241:** add new notifications badge on side menu ([#1944](https://github.com/pagopa/pn-frontend/issues/1944)) ([620c3df](https://github.com/pagopa/pn-frontend/commit/620c3df8eac6c2a6df8b9860f7e44f07405b8452))
+* **PN-20241:** implement filter by notification type ([#1956](https://github.com/pagopa/pn-frontend/issues/1956)) ([08818c5](https://github.com/pagopa/pn-frontend/commit/08818c5a13b83ff1bfdb0f894ec8f298b8307b20))
+* **PN-20241:** update notification list for recipient users ([#1936](https://github.com/pagopa/pn-frontend/issues/1936)) ([186b0e0](https://github.com/pagopa/pn-frontend/commit/186b0e05b7842c88acd6f7f23e45ccce234526f4))
+* **PN-20242:** improve sender contacts rendering for PF and PG ([#1960](https://github.com/pagopa/pn-frontend/issues/1960)) ([682dd31](https://github.com/pagopa/pn-frontend/commit/682dd31c594c13dc82a1f60164a2223c5b87f0dc))
+* **PN-20243:** implemented MIBoxedModule ([#1955](https://github.com/pagopa/pn-frontend/issues/1955)) ([e7860c7](https://github.com/pagopa/pn-frontend/commit/e7860c7288fdfff889ed69d99f0335a1580f4ded))
+* **PN-20243:** PF - rework legal notification detail ([#1928](https://github.com/pagopa/pn-frontend/issues/1928)) ([f854760](https://github.com/pagopa/pn-frontend/commit/f854760b6cd6d3c741f79ec57fe8ba58445040bf))
+* **PN-20698:** PG - rework notification detail page ([#1954](https://github.com/pagopa/pn-frontend/issues/1954)) ([46a2697](https://github.com/pagopa/pn-frontend/commit/46a26979d1363883c957fde87c75294e875eee20))
+* **PN-20748:** [legal-PF/PG] update content ([#1957](https://github.com/pagopa/pn-frontend/issues/1957)) ([a883f44](https://github.com/pagopa/pn-frontend/commit/a883f44728071349e355eefff833801e98c15855))
+
+
+
+
+
+## [2.24.2](https://github.com/pagopa/pn-frontend/compare/v2.24.2-RC.0...v2.24.2) (2026-08-06)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+## [2.24.2-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.24.1...v2.24.2-RC.0) (2026-08-06)
+
+
+### Features
+
+* **PN-20886:** implemented statistics maintenance alert ([#1990](https://github.com/pagopa/pn-frontend/issues/1990)) ([4760e5e](https://github.com/pagopa/pn-frontend/commit/4760e5e72daa91d636e2f9e28b9094df45bb1114))
+
+
+
+
+
+## [2.24.1](https://fbianchicodermine-github/pagopa/pn-frontend/compare/v2.24.1-RC.0...v2.24.1) (2026-07-08)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+## [2.24.1-RC.0](https://fbianchicodermine-github/pagopa/pn-frontend/compare/v2.24.0...v2.24.1-RC.0) (2026-07-07)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+# [2.24.0](https://github.com/pagopa/pn-frontend/compare/v2.24.0-RC.4...v2.24.0) (2026-06-22)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp
+
+
+
+
+
+# [2.24.0-RC.4](https://github.com/pagopa/pn-frontend/compare/v2.24.0-RC.3...v2.24.0-RC.4) (2026-06-19)
+
+
+### Features
+
+* **PN-19761:** add missing properties to notification status tracking counts ([#1931](https://github.com/pagopa/pn-frontend/issues/1931)) ([8aa0d32](https://github.com/pagopa/pn-frontend/commit/8aa0d325fa385c3bcab559f1a532a6ae475ff06a))
+
+
+
+
+
+# [2.24.0-RC.3](https://github.com/pagopa/pn-frontend/compare/v2.24.0-RC.2...v2.24.0-RC.3) (2026-06-17)
+
+
+### Bug Fixes
+
+* **PN-15746:** clear PEC field on OTP modal close ([#1929](https://github.com/pagopa/pn-frontend/issues/1929)) ([1def9b9](https://github.com/pagopa/pn-frontend/commit/1def9b94ce9fbb7e326f92cba01f553b9acdc3ee))
+
+
+
+
+
+# [2.24.0-RC.2](https://github.com/pagopa/pn-frontend/compare/v2.24.0-RC.1...v2.24.0-RC.2) (2026-06-16)
+
+
+### Bug Fixes
+
+* **PN-20200:** remove EN as default ([#1923](https://github.com/pagopa/pn-frontend/issues/1923)) ([b807c0b](https://github.com/pagopa/pn-frontend/commit/b807c0b47aecd1138529884f43e7485e2a38ce13))
+
+
+### Features
+
+* **PN-19761:** refine PG notification and API key tracking ([#1925](https://github.com/pagopa/pn-frontend/issues/1925)) ([537b6e3](https://github.com/pagopa/pn-frontend/commit/537b6e3e3ef6f3bddaceb9787b1865ac406e0008))
+
+
+
+
+
+# [2.24.0-RC.1](https://github.com/pagopa/pn-frontend/compare/v2.24.0-RC.0...v2.24.0-RC.1) (2026-06-09)
+
+
+### Features
+
+* **PN-19310:** migrate alerts to MIAlert ([#1914](https://github.com/pagopa/pn-frontend/issues/1914)) ([3ca9b6f](https://github.com/pagopa/pn-frontend/commit/3ca9b6f48a6570581834b3137c6ea68525a1ca6a))
+
+
+
+
+
+# [2.24.0-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.23.0...v2.24.0-RC.0) (2026-06-08)
+
+
+### Bug Fixes
+
+* **A2-2350:** add aria-description and fix pg version ([#1913](https://github.com/pagopa/pn-frontend/issues/1913)) ([4df8c13](https://github.com/pagopa/pn-frontend/commit/4df8c1305d93493811a750b5d97cccee5657a21c))
+* **PN-15746:** reset email field on OTP cancel for PF and PG ([#1845](https://github.com/pagopa/pn-frontend/issues/1845)) ([b4546e1](https://github.com/pagopa/pn-frontend/commit/b4546e1c6380d6034591fc52df02ae7620883140))
+* **PN-18983:** required fields accessibility on new delegation flow ([#1904](https://github.com/pagopa/pn-frontend/issues/1904)) ([3444103](https://github.com/pagopa/pn-frontend/commit/34441031cc88175410da1c832c7323be2f1b12bf))
+* **PN-19857:** remove checkbox from SERCQ activation and fix copy ([#1889](https://github.com/pagopa/pn-frontend/issues/1889)) ([4e00291](https://github.com/pagopa/pn-frontend/commit/4e00291ffe44a807240b236ba6c1614cea50573a))
+* **PN-19990:** fix content copy for reworked timeline ([#1915](https://github.com/pagopa/pn-frontend/issues/1915)) ([bcfe94e](https://github.com/pagopa/pn-frontend/commit/bcfe94eda8c598b27d9c141ca172b20f541426a9))
+* **PN-20014:** update translations of MISpidSelectOIDialog and track mixpanel event of unavailable IDP ([#1919](https://github.com/pagopa/pn-frontend/issues/1919)) ([ef9ada9](https://github.com/pagopa/pn-frontend/commit/ef9ada9aa9d1033d1250e6851435943269ffcc0d))
+* reduce to lowcase the content in timeline  ([#1917](https://github.com/pagopa/pn-frontend/issues/1917)) ([ae0c566](https://github.com/pagopa/pn-frontend/commit/ae0c56673f7fb2b5c69e2f3d5f4c3ca590867bf9))
+
+
+### Features
+
+* **PN-19099:** use MUI Italia code input and add copy action ([#1899](https://github.com/pagopa/pn-frontend/issues/1899)) ([eab71f3](https://github.com/pagopa/pn-frontend/commit/eab71f303b27ae4d3d9a210a2771885abb7bf84e))
+* **PN-19759:** Add Mixpanel functional tracking foundation ([#1893](https://github.com/pagopa/pn-frontend/issues/1893)) ([2d1b877](https://github.com/pagopa/pn-frontend/commit/2d1b8777c6476b48323cf147123fec586663099b))
+* **PN-19761:** mixpanel event tracking (PG) ([#1910](https://github.com/pagopa/pn-frontend/issues/1910)) ([f36328a](https://github.com/pagopa/pn-frontend/commit/f36328a05ab4ffdc5824935b7a351e6a12b77cb0))
+* **PN-19762:** Add UTM support to PG login flow ([#1878](https://github.com/pagopa/pn-frontend/issues/1878)) ([87ae862](https://github.com/pagopa/pn-frontend/commit/87ae8622b4a2adbb8e9e86f7dd0c20b5b416335e))
+* **PN-19856:** implement section for fac-simile document ([#1895](https://github.com/pagopa/pn-frontend/issues/1895)) ([22b5dc7](https://github.com/pagopa/pn-frontend/commit/22b5dc7b013f020e18e8b74e21a7a809601a359c))
+* **PN-19905:** add new header to set language for createOrUpdateAddress action ([#1888](https://github.com/pagopa/pn-frontend/issues/1888)) ([0a8e431](https://github.com/pagopa/pn-frontend/commit/0a8e4310034a805f972632e866022425a0793eb6))
+* **PN-19967:** update PG OneTrust cookie banner assets ([#1908](https://github.com/pagopa/pn-frontend/issues/1908)) ([b62ddea](https://github.com/pagopa/pn-frontend/commit/b62ddeae31857092d6b3c38eed80e585cfeaa64f))
+* **PN-19993:** implement mixpanel event for bilinguism ([#1918](https://github.com/pagopa/pn-frontend/issues/1918)) ([386e7ca](https://github.com/pagopa/pn-frontend/commit/386e7ca47849b5e8fef7537c615d48f9532fb772))
+* **PN-20014:** import new MISpidSelectOIDialog component from mui-italia ([#1902](https://github.com/pagopa/pn-frontend/issues/1902)) ([4f97aa7](https://github.com/pagopa/pn-frontend/commit/4f97aa79508f529b49e7b67eb66b24f938895433))
+
+
+
+
+
 # [2.23.0](https://github.com/pagopa/pn-frontend/compare/v2.23.0-RC.4...v2.23.0) (2026-05-06)
 
 **Note:** Version bump only for package @pagopa-pn/pn-personagiuridica-webapp

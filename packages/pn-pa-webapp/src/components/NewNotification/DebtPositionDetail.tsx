@@ -4,9 +4,8 @@ import { ChangeEvent, ForwardedRef, forwardRef, useImperativeHandle, useMemo } f
 import { Trans, useTranslation } from 'react-i18next';
 import * as yup from 'yup';
 
-import EuroIcon from '@mui/icons-material/Euro';
+import EuroRoundedIcon from '@mui/icons-material/EuroRounded';
 import {
-  Alert,
   FormControlLabel,
   InputAdornment,
   Link,
@@ -20,6 +19,7 @@ import {
   useFormControl,
 } from '@mui/material';
 import { CustomDropdown, useIsMobile } from '@pagopa-pn/pn-commons';
+import { MIAlert } from '@pagopa/mui-italia';
 
 import {
   NewNotification,
@@ -482,7 +482,7 @@ const DebtPositionDetail: React.FC<Props> = ({
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end" sx={{ width: '21px' }}>
-                          <EuroIcon />
+                          <EuroRoundedIcon />
                         </InputAdornment>
                       ),
                     }}
@@ -533,9 +533,10 @@ const DebtPositionDetail: React.FC<Props> = ({
                   ]}
                 />
               </Typography>
-              <Alert severity={'warning'} sx={{ mb: 3, mt: 2 }} data-testid="pagoPaIntModeAlert">
+              <MIAlert severity="warning" data-testid="pagoPaIntModeAlert" sx={{ mb: 3, mt: 2 }}>
                 {t('alert', { ns: 'notifiche' })}
-              </Alert>
+              </MIAlert>
+
               <RadioGroup
                 aria-labelledby="pagopaIntMode"
                 name="pagoPaIntMode"

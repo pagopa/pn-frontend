@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useDispatch } from 'react-redux';
 import * as yup from 'yup';
 
+import FilterIcon from '@mui/icons-material/FilterAltOutlined';
 import { Box, DialogActions, DialogContent, Grid } from '@mui/material';
 import {
   CustomMobileDialog,
@@ -22,10 +23,12 @@ import {
   useIsMobile,
 } from '@pagopa-pn/pn-commons';
 
+import { PFEventsType } from '../../models/PFEventsType';
 import { setNotificationFilters } from '../../redux/dashboard/reducers';
 import { Delegator } from '../../redux/delegation/types';
 import { useAppSelector } from '../../redux/hooks';
 import { RootState } from '../../redux/store';
+import PFEventStrategyFactory from '../../utility/MixpanelUtils/PFEventStrategyFactory';
 import FilterNotificationsFormActions from './FilterNotificationsFormActions';
 import FilterNotificationsFormBody from './FilterNotificationsFormBody';
 
@@ -46,13 +49,30 @@ function validateDate(startDate: Date | undefined, endDate: Date | undefined) {
   return isBefore(startDate, endDate) || isEqualDate(startDate, endDate);
 }
 
-const initialEmptyValues = { startDate: undefined, endDate: undefined, iunMatch: '' };
+// TODO: confirm Mixpanel filter taxonomy and separator with CX.
+// The tracking value must contain only active filter types, never user-entered values.
+const getTrackingFilter = (values: FormikValues): string =>
+  [
+    values.communicationType ? 'communicationType' : undefined,
+    values.iunMatch ? 'iun' : undefined,
+    values.startDate || values.endDate ? 'date' : undefined,
+  ]
+    .filter(Boolean)
+    .join('-');
+
+const initialEmptyValues = {
+  startDate: undefined,
+  endDate: undefined,
+  communicationType: '',
+  iunMatch: '',
+};
 
 const initialValues = (
   filters: GetNotificationsParams,
   emptyValues: {
     startDate: Date | undefined;
     endDate: Date | undefined;
+    communicationType: string;
     iunMatch: string;
     mandateId: string | undefined;
   }
@@ -63,6 +83,7 @@ const initialValues = (
   return {
     startDate: filters.startDate ? new Date(filters.startDate) : undefined,
     endDate: filters.endDate ? new Date(filters.endDate) : undefined,
+    communicationType: getValidValue(filters.communicationType),
     iunMatch: getValidValue(filters.iunMatch),
   };
 };
@@ -77,6 +98,7 @@ const FilterNotifications = forwardRef(({ showFilters, currentDelegator }: Props
   const emptyValues = {
     startDate: undefined,
     endDate: undefined,
+    communicationType: '' as const,
     iunMatch: '',
     mandateId: currentDelegator?.mandateId,
   };
@@ -144,9 +166,16 @@ const FilterNotifications = forwardRef(({ showFilters, currentDelegator }: Props
       const currentFilters = {
         startDate: values.startDate,
         endDate: values.endDate,
+        communicationType: values.communicationType,
         iunMatch: values.iunMatch,
         mandateId: currentDelegator?.mandateId,
       };
+
+      PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_NOTIFICATION_SEARCH, {
+        filter: getTrackingFilter(values),
+        delegate: currentDelegator != null,
+      });
+
       if (isEqual(prevFilters, currentFilters)) {
         return;
       }
@@ -182,6 +211,7 @@ const FilterNotifications = forwardRef(({ showFilters, currentDelegator }: Props
     return <></>;
   }
   const isInitialSearch = isEqual(formik.values, initialEmptyValues);
+  const showRemoveFilters = isFilterApplied(filtersCount);
   return isMobile ? (
     <CustomMobileDialog>
       <CustomMobileDialogToggle
@@ -194,18 +224,22 @@ const FilterNotifications = forwardRef(({ showFilters, currentDelegator }: Props
         }}
         hasCounterBadge
         bagdeCount={filtersCount}
+        startIcon={<FilterIcon fontSize="small" />}
       >
         {t('button.filtra')}
       </CustomMobileDialogToggle>
       <CustomMobileDialogContent title={t('button.filtra')} ref={dialogRef}>
         <form onSubmit={formik.handleSubmit} data-testid="filter-form">
           <DialogContent>
-            <FilterNotificationsFormBody formikInstance={formik} />
+            <FilterNotificationsFormBody
+              formikInstance={formik}
+              showCommunicationType={!currentDelegator}
+            />
           </DialogContent>
           <DialogActions>
             <FilterNotificationsFormActions
               cleanFilters={cleanFilters}
-              filtersApplied={isFilterApplied(filtersCount)}
+              filtersApplied={showRemoveFilters}
               isInitialSearch={isInitialSearch}
               isInDialog
             />
@@ -215,7 +249,7 @@ const FilterNotifications = forwardRef(({ showFilters, currentDelegator }: Props
     </CustomMobileDialog>
   ) : (
     <form onSubmit={formik.handleSubmit} data-testid="filter-form">
-      <Box sx={{ flexGrow: 1, mt: 3 }}>
+      <Box sx={{ flexGrow: 1, my: 3 }}>
         <Grid
           container
           spacing={1}
@@ -224,10 +258,13 @@ const FilterNotifications = forwardRef(({ showFilters, currentDelegator }: Props
             alignItems: 'flex',
           }}
         >
-          <FilterNotificationsFormBody formikInstance={formik} />
+          <FilterNotificationsFormBody
+            formikInstance={formik}
+            showCommunicationType={!currentDelegator}
+          />
           <FilterNotificationsFormActions
             cleanFilters={cleanFilters}
-            filtersApplied={isFilterApplied(filtersCount)}
+            filtersApplied={showRemoveFilters}
             isInitialSearch={isInitialSearch}
           />
         </Grid>

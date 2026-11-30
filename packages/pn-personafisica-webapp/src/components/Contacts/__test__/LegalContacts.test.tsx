@@ -17,16 +17,12 @@ const defaultPecAddress = digitalLegalAddresses.find(
 );
 const assignFn = vi.fn();
 
-describe('LegalContacts Component', async () => {
+describe('LegalContacts Component', () => {
   let mock: MockAdapter;
-  const originalLocation = globalThis.location;
 
   beforeAll(() => {
     mock = new MockAdapter(apiClient);
-    Object.defineProperty(globalThis, 'location', {
-      configurable: true,
-      value: { assign: assignFn },
-    });
+    vi.stubGlobal('location', { assign: assignFn });
   });
 
   afterEach(() => {
@@ -36,7 +32,7 @@ describe('LegalContacts Component', async () => {
 
   afterAll(() => {
     mock.restore();
-    Object.defineProperty(globalThis, 'location', { configurable: true, value: originalLocation });
+    vi.unstubAllGlobals();
   });
 
   it('renders component - PEC enabled', async () => {
@@ -105,7 +101,7 @@ describe('LegalContacts Component', async () => {
   });
 
   it('renders component - no contacts', async () => {
-    const { container, getByRole, getByTestId } = render(<LegalContacts />, {
+    const { container, getByRole, getByTitle } = render(<LegalContacts />, {
       preloadedState: { contactsState: { digitalAddresses: [] } },
     });
 
@@ -113,11 +109,11 @@ describe('LegalContacts Component', async () => {
     expect(container).toHaveTextContent('status.inactive');
     expect(container).toHaveTextContent('legal-contacts.sercq-send-info-advantages');
 
-    const digitalNotificationsIcon = getByTestId('LaptopChromebookIcon');
+    const digitalNotificationsIcon = getByTitle('MIDesktop');
     expect(digitalNotificationsIcon).toBeInTheDocument();
-    const savingsIcon = getByTestId('SavingsIcon');
+    const savingsIcon = getByTitle('MISavingMoney');
     expect(savingsIcon).toBeInTheDocument();
-    const allInOnePlaceIcon = getByTestId('TouchAppIcon');
+    const allInOnePlaceIcon = getByTitle('MIEmailValidation');
     expect(allInOnePlaceIcon).toBeInTheDocument();
     const startButton = getByRole('button', { name: 'button.start' });
     expect(startButton).toBeInTheDocument();
@@ -133,7 +129,7 @@ describe('LegalContacts Component', async () => {
     // check contacts
     const pecValidationItem = getByTestId('default_pecContact');
     expect(pecValidationItem).toBeInTheDocument();
-    const closeIcon = getByTestId('CloseIcon');
+    const closeIcon = getByTestId('CloseRoundedIcon');
     expect(closeIcon).toBeInTheDocument();
     const cancelValidationButton = getByText('legal-contacts.cancel-pec-validation');
     expect(cancelValidationButton).toBeInTheDocument();
@@ -151,7 +147,7 @@ describe('LegalContacts Component', async () => {
     // check contacts
     const pecValidationItem = getByTestId('default_pecContact');
     expect(pecValidationItem).toBeInTheDocument();
-    const closeIcon = getByTestId('CloseIcon');
+    const closeIcon = getByTestId('CloseRoundedIcon');
     expect(closeIcon).toBeInTheDocument();
     const cancelValidationButton = getByText('legal-contacts.cancel-pec-validation');
     expect(cancelValidationButton).toBeInTheDocument();

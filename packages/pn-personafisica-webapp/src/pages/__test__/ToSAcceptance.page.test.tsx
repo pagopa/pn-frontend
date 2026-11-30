@@ -28,16 +28,12 @@ const privacyConsent: ConsentUser = {
   consentVersion: 'mocked-version-1',
 };
 
-describe('test Terms of Service page', async () => {
-  const original = globalThis.open;
+describe('test Terms of Service page', () => {
   let mock: MockAdapter;
 
   beforeAll(() => {
     mock = new MockAdapter(apiClient);
-    Object.defineProperty(globalThis, 'open', {
-      configurable: true,
-      value: mockOpenFn,
-    });
+    vi.stubGlobal('open', mockOpenFn);
   });
 
   afterEach(() => {
@@ -47,7 +43,7 @@ describe('test Terms of Service page', async () => {
 
   afterAll(() => {
     mock.restore();
-    Object.defineProperty(globalThis, 'open', { configurable: true, value: original });
+    vi.unstubAllGlobals();
   });
 
   it('checks the texts in the page - First ToS acceptance', () => {
@@ -116,6 +112,28 @@ describe('test Terms of Service page', async () => {
       expect(mock.history.put).toHaveLength(1);
       expect(mock.history.put[0].url).toBe('/bff/v2/tos-privacy');
     });
+  });
+
+  it('does not toggle the acceptance switch when clicking ToS and Privacy links', () => {
+    const { getByRole, getByTestId } = render(
+      <ToSAcceptance tosConsent={tosConsent} privacyConsent={privacyConsent} />
+    );
+    const switchElement = getByRole('checkbox');
+    const privacyLink = getByTestId('privacy-link');
+    const tosLink = getByTestId('terms-and-conditions');
+
+    fireEvent.click(privacyLink);
+    expect(switchElement).not.toBeChecked();
+    fireEvent.click(tosLink);
+    expect(switchElement).not.toBeChecked();
+
+    fireEvent.click(switchElement);
+    expect(switchElement).toBeChecked();
+
+    fireEvent.click(privacyLink);
+    expect(switchElement).toBeChecked();
+    fireEvent.click(tosLink);
+    expect(switchElement).toBeChecked();
   });
 
   it('navigate to dashboard if tos and privacy are accepted', async () => {

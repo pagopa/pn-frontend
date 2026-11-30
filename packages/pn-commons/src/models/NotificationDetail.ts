@@ -1,5 +1,3 @@
-import { ReactNode } from 'react';
-
 import { NotificationStatus } from './NotificationStatus';
 
 export const NotificationFeePolicy = {
@@ -23,17 +21,22 @@ export type PagoPaIntegrationMode =
 export interface NotificationDetail {
   subject: string;
   abstract?: string;
+  paProtocolNumber?: string;
   recipients: Array<NotificationDetailRecipient>;
   documents: Array<NotificationDetailDocument>;
   cancelledIun?: string;
   senderDenomination?: string;
+  senderPaId?: string;
   paymentExpirationDate?: string;
   group?: string;
   notificationFeePolicy?: NotificationFeePolicy | '';
   pagoPaIntMode?: PagoPaIntegrationMode | '';
+  additionalLanguages?: Array<string>;
   iun: string;
   sentAt: string;
   documentsAvailable?: boolean;
+  aarDocumentAvailable: boolean;
+  filedAt: string;
   notificationStatus: NotificationStatus;
   notificationStatusHistory: Array<NotificationStatusHistory>;
   timeline: Array<INotificationDetailTimeline>;
@@ -72,6 +75,7 @@ export type NotificationDetailTimelineDetails =
   | SendDigitalDetails
   | SendPaperDetails
   | PaidDetails
+  | NotificationViewedDetails
   // PN-1647
   | NotHandledDetails;
 
@@ -95,6 +99,7 @@ export interface INotificationDetailTimeline {
   hidden?: boolean;
   index?: number;
   reworkedStatus?: ReworkedStatus;
+  eventTimestamp?: string;
 }
 
 export enum ResponseStatus {
@@ -148,6 +153,22 @@ export interface SendDigitalDetails extends BaseDetails {
   digitalAddress?: DigitalAddress;
   responseStatus?: ResponseStatus;
   deliveryDetailCode?: string;
+}
+
+export interface DelegateInfo {
+  internalId?: string;
+  taxId?: string;
+  operatorUuid?: string;
+  mandateId?: string;
+  denomination?: string;
+  delegateType?: RecipientType;
+}
+
+export interface NotificationViewedDetails extends BaseDetails {
+  notificationCost?: number;
+  raddType?: string;
+  raddTransactionId?: string;
+  delegateInfo?: DelegateInfo;
 }
 
 export interface PaidDetails extends BaseDetails {
@@ -225,6 +246,15 @@ export interface NotificationDetailPayment {
   f24?: F24PaymentDetails;
 }
 
+export type NotificationPayment = {
+  pagoPa?: {
+    creditorTaxId: string;
+    noticeCode: string;
+    attachment?: Attachment;
+  };
+  f24?: F24PaymentDetails;
+};
+
 export interface PaymentNotice {
   noticeNumber: string;
   fiscalCode: string;
@@ -295,6 +325,10 @@ export enum TimelineCategory {
   NOTIFICATION_RADD_RETRIEVED = 'NOTIFICATION_RADD_RETRIEVED',
   // PN-16970
   NOTIFICATION_TIMELINE_REWORKED = 'NOTIFICATION_TIMELINE_REWORKED',
+  // Informal notification viewed
+  INFORMAL_NOTIFICATION_VIEWED = 'INFORMAL_NOTIFICATION_VIEWED',
+  // Informal notification delivered
+  DELIVERED = 'DELIVERED',
 }
 
 interface DigitalAddress {
@@ -352,12 +386,6 @@ export interface NotificationDetailOtherDocument extends NotificationDetailDocum
 export enum PhysicalCommunicationType {
   AR_REGISTERED_LETTER = 'AR_REGISTERED_LETTER',
   REGISTERED_LETTER_890 = 'REGISTERED_LETTER_890',
-}
-
-export interface NotificationDetailTableRow {
-  id: number;
-  label: string;
-  value: ReactNode;
 }
 
 export type DigitalDetails = SendCourtesyMessageDetails | SendDigitalDetails;

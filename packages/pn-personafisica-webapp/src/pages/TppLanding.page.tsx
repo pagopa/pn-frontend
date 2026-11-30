@@ -7,13 +7,13 @@ import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
-  Button,
   Container,
   Paper,
   Stack,
   Typography,
 } from '@mui/material';
 import { AppRouteParams, IllusLandingTpp } from '@pagopa-pn/pn-commons';
+import { MIButton } from '@pagopa/mui-italia';
 
 import { useRapidAccessParam } from '../hooks/useRapidAccessParam';
 import { PFEventsType } from '../models/PFEventsType';
@@ -30,7 +30,6 @@ const TppLanding: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { sessionToken } = useAppSelector((state: RootState) => state.userState.user);
-  const { loginProvider } = useAppSelector((state: RootState) => state.userState);
 
   const whatIsSendFaqTitle = t('faq.what-is-send.question');
   const whatAreNotificationsFaqTitle = t('faq.what-are-notifications.question');
@@ -48,7 +47,6 @@ const TppLanding: React.FC = () => {
     } else {
       goToLoginPortal({
         rapidAccess: [AppRouteParams.RETRIEVAL_ID, value],
-        loginProvider,
         search: nextSearch,
       });
     }
@@ -102,14 +100,14 @@ const TppLanding: React.FC = () => {
                 <Trans t={t} i18nKey="description" />
               </Typography>
 
-              <Button
+              <MIButton
                 variant="contained"
                 onClick={handleClickAccessButton}
                 sx={{ maxWidth: { md: '300px' } }}
                 data-testid="accessButton"
               >
                 {t('access-button')}
-              </Button>
+              </MIButton>
             </Stack>
           </Stack>
         </Paper>

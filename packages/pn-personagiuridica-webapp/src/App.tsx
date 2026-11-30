@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
-import { Box, Button, DialogTitle } from '@mui/material';
+import { Box, DialogTitle } from '@mui/material';
 import {
   A11yMessageAnnouncer,
   APP_VERSION,
   AppMessage,
+  AppResponse,
+  AppResponseError,
   AppResponseMessage,
   Layout,
   PnDialog,
@@ -17,26 +19,32 @@ import {
   appStateActions,
   errorFactoryManager,
   initLocalization,
+  initLocalizationExists,
   useHasPermissions,
   useMultiEvent,
   useTracking,
 } from '@pagopa-pn/pn-commons';
-import { PartyEntity, ProductEntity } from '@pagopa/mui-italia';
+import { MIButton, PartyEntity, ProductEntity } from '@pagopa/mui-italia';
 
 import { useMenuItems } from './hooks/useMenuItems';
+import { PGEventsType } from './models/PGEventsType';
 import { PNRole } from './models/User';
-import { goToLoginPortal } from './navigation/navigation.utility';
+import { getCurrentEventTypePage, goToLoginPortal } from './navigation/navigation.utility';
 import Router from './navigation/routes';
 import * as routes from './navigation/routes.const';
 import { getCurrentAppStatus } from './redux/appStatus/actions';
 import { apiLogout } from './redux/auth/actions';
 import { resetState } from './redux/auth/reducers';
 import { getDigitalAddresses } from './redux/contact/actions';
+import { getReceivedNotifications } from './redux/dashboard/actions';
 import { useAppDispatch, useAppSelector } from './redux/hooks';
 import { getSidemenuInformation } from './redux/sidemenu/actions';
+import { setHasNewNotifications } from './redux/sidemenu/reducers';
 import { RootState } from './redux/store';
 import { getConfiguration } from './services/configuration.service';
 import { PGAppErrorFactory } from './utility/AppError/PGAppErrorFactory';
+import PGEventStrategyFactory from './utility/MixpanelUtils/PGEventStrategyFactory';
+import { mapUserToRole } from './utility/MixpanelUtils/mappers/superPropertyMappers';
 import showLayoutParts from './utility/layout.utility';
 import './utility/onetrust';
 
@@ -46,7 +54,7 @@ import './utility/onetrust';
 // Cfr. comment in packages/pn-personafisica-webapp/src/App.tsx
 // --------------------
 const App = () => {
-  const { t } = useTranslation(['common', 'notifiche']);
+  const { t, i18n } = useTranslation(['common', 'notifiche']);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -54,12 +62,31 @@ const App = () => {
       setIsInitialized(true);
       // init localization
       initLocalization((namespace, path, data) => t(path, { ns: namespace, ...data }));
+      initLocalizationExists((namespace, path) => i18n.exists(path, { ns: namespace }));
       // eslint-disable-next-line functional/immutable-data
       errorFactoryManager.factory = new PGAppErrorFactory((path, ns) => t(path, { ns }));
     }
   }, [isInitialized]);
 
+  useEffect(() => {
+    PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_LANGUAGE, {
+      language: i18n.resolvedLanguage ?? i18n.language,
+    });
+  }, [i18n.language]);
+
   return isInitialized ? <ActualApp /> : <div />;
+};
+
+const runCallbackOnce = (callback: () => void): (() => void) => {
+  // eslint-disable-next-line functional/no-let
+  let called = false;
+
+  return () => {
+    if (!called) {
+      called = true;
+      callback();
+    }
+  };
 };
 
 // eslint-disable-next-line complexity
@@ -131,7 +158,34 @@ const ActualApp = () => {
   useTracking(MIXPANEL_TOKEN, process.env.NODE_ENV);
 
   useEffect(() => {
+    if (sessionToken !== '' && loggedUser.organization?.roles?.[0]?.role) {
+      PGEventStrategyFactory.triggerEvent(PGEventsType.USER_ROLE, mapUserToRole(loggedUser));
+    }
+  }, [sessionToken, loggedUser.organization?.roles, loggedUser.hasGroup]);
+
+  useEffect(() => {
     if (sessionToken !== '') {
+      // this api call it is needed to populate the notification side menu dot
+      // to avoid double api call (one here and another in the notification page) we have to do the call
+      // only if the current page is the delegated page
+      if (pathname !== routes.NOTIFICHE) {
+        dispatch(
+          getReceivedNotifications({
+            size: 10,
+            isDelegatedPage: false,
+          })
+        )
+          .unwrap()
+          .then((data) => {
+            dispatch(
+              setHasNewNotifications(
+                data.resultsPage.some((notification) => notification.isNewNotification)
+              )
+            );
+          })
+          .catch(() => {});
+      }
+
       if (userHasAdminPermissions) {
         void dispatch(getSidemenuInformation());
       }
@@ -162,8 +216,18 @@ const ActualApp = () => {
 
   const handleAssistanceClick = () => {
     const url = addParamToUrl(`${SELFCARE_BASE_URL}/assistenza`, 'data', JSON.stringify(lastError));
-    /* eslint-disable-next-line functional/immutable-data */
-    window.location.href = sessionToken ? url : `mailto:${PAGOPA_HELP_EMAIL}`;
+
+    const navigateToAssistance = runCallbackOnce(() => {
+      /* eslint-disable-next-line functional/immutable-data */
+      globalThis.location.href = sessionToken ? url : `mailto:${PAGOPA_HELP_EMAIL}`;
+    });
+
+    PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HELP, undefined, {
+      sendImmediately: true,
+      callback: navigateToAssistance,
+    });
+
+    globalThis.setTimeout(navigateToAssistance, 1000);
   };
 
   const [clickVersion] = useMultiEvent({
@@ -177,7 +241,19 @@ const ActualApp = () => {
   });
 
   const handleUserLogout = () => {
+    PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_EXIT);
     setOpenModal(true);
+  };
+
+  const handleEventTrackingToastErrorMessages = (
+    error: AppResponseError,
+    response: AppResponse
+  ) => {
+    PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_TOAST_ERROR, {
+      error,
+      response,
+      pageName: getCurrentEventTypePage(pathname),
+    });
   };
 
   const performLogout = async () => {
@@ -214,18 +290,20 @@ const ActualApp = () => {
         <PnDialog open={openModal}>
           <DialogTitle sx={{ mb: 2 }}>{t('header.logout-message')}</DialogTitle>
           <PnDialogActions>
-            <Button id="cancelButton" variant="outlined" onClick={() => setOpenModal(false)}>
+            <MIButton id="cancelButton" variant="outlined" onClick={() => setOpenModal(false)}>
               {t('button.annulla')}
-            </Button>
-            <Button data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            </MIButton>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
               {t('header.logout')}
-            </Button>
+            </MIButton>
           </PnDialogActions>
         </PnDialog>
         {/* <AppMessage sessionRedirect={async () => await dispatch(logout())} /> */}
         <A11yMessageAnnouncer />
         <AppMessage />
-        <AppResponseMessage />
+        <AppResponseMessage
+          eventTrackingToastErrorMessages={handleEventTrackingToastErrorMessages}
+        />
         <Router />
       </Layout>
       <Box onClick={clickVersion} sx={{ height: '5px', background: 'white' }}></Box>

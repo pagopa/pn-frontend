@@ -7,7 +7,6 @@ import * as yup from 'yup';
 import {
   Box,
   Checkbox,
-  Chip,
   Grid,
   Link,
   ListItemText,
@@ -32,7 +31,7 @@ import {
   dataRegex,
   useIsMobile,
 } from '@pagopa-pn/pn-commons';
-import { Autocomplete } from '@pagopa/mui-italia';
+import { Autocomplete, MIChip } from '@pagopa/mui-italia';
 
 import {
   DelegationColumnData,
@@ -40,11 +39,13 @@ import {
   DelegatorsFormFilters,
   GetDelegatorsFilters,
 } from '../../models/Deleghe';
+import { PGEventsType } from '../../models/PGEventsType';
 import { GroupStatus } from '../../models/groups';
 import { DELEGATION_ACTIONS, searchMandatesByDelegate } from '../../redux/delegation/actions';
 import { setFilters } from '../../redux/delegation/reducers';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { RootState } from '../../redux/store';
+import PGEventStrategyFactory from '../../utility/MixpanelUtils/PGEventStrategyFactory';
 import delegationToItem from '../../utility/delegation.utility';
 import DelegationDataSwitch from './DelegationDataSwitch';
 
@@ -121,12 +122,18 @@ const DelegationsOfTheCompany = () => {
       tableConfiguration: {
         cellProps: { width: '13%' },
       },
+      cardConfiguration: {
+        wrapValueInTypography: false,
+      },
     },
     {
       id: 'endDate',
       label: t('deleghe.table.delegationEnd'),
       tableConfiguration: {
         cellProps: { width: '13%' },
+      },
+      cardConfiguration: {
+        wrapValueInTypography: false,
       },
     },
     {
@@ -297,9 +304,13 @@ const DelegationsOfTheCompany = () => {
     getDelegatorsData();
   }, [filters]);
 
+  useEffect(() => {
+    PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_MANDATES_RECEIVED);
+  }, []);
+
   return (
     <Box data-testid="delegationsOfTheCompany">
-      <Typography variant="h6" mb={4}>
+      <Typography component="h2" variant="h6" mb={4}>
         {t('deleghe.delegatorsTitle')}
       </Typography>
       <ApiErrorWrapper
@@ -408,7 +419,7 @@ const DelegationsOfTheCompany = () => {
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                         {selected.map((value: any) => {
                           const label = statuses.find((s) => s.id === value)?.label;
-                          return <Chip key={value} label={label} />;
+                          return <MIChip key={value} label={label} />;
                         })}
                       </Box>
                     ),

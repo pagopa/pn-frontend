@@ -2,17 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import Email from '@mui/icons-material/Email';
-import ErrorIcon from '@mui/icons-material/Error';
-import HelpIcon from '@mui/icons-material/Help';
-import StatisticsIcon from '@mui/icons-material/ShowChart';
-import VpnKey from '@mui/icons-material/VpnKey';
-import { Box, Button, DialogTitle } from '@mui/material';
+import OperationalStatusIcon from '@mui/icons-material/CheckCircleRounded';
+import NonOperationalStatusIcon from '@mui/icons-material/ErrorRounded';
+import UnknownStatusIcon from '@mui/icons-material/HelpOutlineRounded';
+import CommunicationsIcon from '@mui/icons-material/MailOutline';
+import NotificationsIcon from '@mui/icons-material/MarkEmailReadOutlined';
+import ApiKeyIcon from '@mui/icons-material/VpnKeyOutlined';
+import { Box, DialogTitle } from '@mui/material';
 import {
   A11yMessageAnnouncer,
   APP_VERSION,
+  AppCurrentStatus,
   AppMessage,
+  AppResponse,
+  AppResponseError,
   AppResponseMessage,
   ConsentUser,
   Layout,
@@ -26,12 +29,14 @@ import {
   appStateActions,
   errorFactoryManager,
   initLocalization,
+  initLocalizationExists,
   useMultiEvent,
   useTracking,
 } from '@pagopa-pn/pn-commons';
-import { LinkType, ProductEntity } from '@pagopa/mui-italia';
+import { LinkType, MIButton, ProductEntity } from '@pagopa/mui-italia';
 
-import { goToSelfcareLogout } from './navigation/navigation.utility';
+import { PAEventsType } from './models/PAEventsType';
+import { getCurrentEventTypePage, goToSelfcareLogout } from './navigation/navigation.utility';
 import Router from './navigation/routes';
 import * as routes from './navigation/routes.const';
 import { getCurrentAppStatus } from './redux/appStatus/actions';
@@ -46,8 +51,22 @@ import { useAppDispatch, useAppSelector } from './redux/hooks';
 import { RootState } from './redux/store';
 import { getConfiguration } from './services/configuration.service';
 import { PAAppErrorFactory } from './utility/AppError/PAAppErrorFactory';
+import PAEventStrategyFactory from './utility/MixpanelUtils/PAEventStrategyFactory';
 import './utility/onetrust';
 import { getMenuItems } from './utility/role.utility';
+
+// ATTENTION - a similar logic to choose the icon and its color is implemented in AppStatusBar (in pn-commons)
+const getStatusIconCallback = (currentStatus: AppCurrentStatus | undefined) => () => {
+  if (!currentStatus) {
+    return <UnknownStatusIcon />;
+  }
+
+  return currentStatus.appIsFullyOperative ? (
+    <OperationalStatusIcon sx={{ color: 'success.main' }} />
+  ) : (
+    <NonOperationalStatusIcon sx={{ color: 'error.main' }} />
+  );
+};
 
 // Cfr. PN-6096
 // --------------------
@@ -55,7 +74,7 @@ import { getMenuItems } from './utility/role.utility';
 // Cfr. comment in packages/pn-personafisica-webapp/src/App.tsx
 // --------------------
 const App = () => {
-  const { t } = useTranslation(['common', 'notifiche']);
+  const { t, i18n } = useTranslation(['common', 'notifiche']);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -63,6 +82,7 @@ const App = () => {
       setIsInitialized(true);
       // init localization
       initLocalization((namespace, path, data) => t(path, { ns: namespace, ...data }));
+      initLocalizationExists((namespace, path) => i18n.exists(path, { ns: namespace }));
       // eslint-disable-next-line functional/immutable-data
       errorFactoryManager.factory = new PAAppErrorFactory((path, ns, params) =>
         t(path, { ns, ...params })
@@ -161,8 +181,42 @@ const ActualApp = () => {
   const configuration = useMemo(() => getConfiguration(), []);
 
   const menuItems = useMemo(() => {
+    const notificationMenuItems: Array<SideMenuItem> = [
+      {
+        label: t('menu.notifications'),
+        route: routes.DASHBOARD,
+      },
+    ];
+
+    const communicationMenuItems: Array<SideMenuItem> = [
+      {
+        label: t('menu.campaigns'),
+        route: routes.CAMPAIGNS,
+      },
+    ];
+
+    if (IS_STATISTICS_ENABLED) {
+      // eslint-disable-next-line functional/immutable-data
+      notificationMenuItems.push({
+        label: t('menu.statistics'),
+        route: routes.STATISTICHE,
+      });
+    }
     const basicMenuItems: Array<SideMenuItem> = [
-      { label: 'menu.notifications', icon: Email, route: routes.DASHBOARD },
+      {
+        label: t('menu.notifications-send'),
+        icon: NotificationsIcon,
+        route: routes.DASHBOARD,
+        children: notificationMenuItems,
+        notSelectable: notificationMenuItems.length > 0,
+      },
+      {
+        label: t('menu.communications'),
+        icon: CommunicationsIcon,
+        route: routes.CAMPAIGNS,
+        children: communicationMenuItems,
+        notSelectable: communicationMenuItems.length > 0,
+      },
       /**
        * Refers to PN-1741
        * Commented out because beyond MVP scope
@@ -171,20 +225,10 @@ const ActualApp = () => {
        * - "<Route path={routes.API_KEYS}.../>" in packages/pn-pa-webapp/src/navigation/routes.tsx
        * - BasicMenuItems in packages/pn-pa-webapp/src/utility/__TEST__/role.utilitytest.ts
        */
-      { label: 'menu.api-key', icon: VpnKey, route: routes.API_KEYS },
+      { label: t('menu.api-key'), icon: ApiKeyIcon, route: routes.API_KEYS },
       {
-        label: 'menu.app-status',
-        // ATTENTION - a similar logic to choose the icon and its color is implemented in AppStatusBar (in pn-commons)
-        icon: () =>
-          currentStatus ? (
-            currentStatus.appIsFullyOperative ? (
-              <CheckCircleIcon sx={{ color: 'success.main' }} />
-            ) : (
-              <ErrorIcon sx={{ color: 'error.main' }} />
-            )
-          ) : (
-            <HelpIcon />
-          ),
+        label: t('menu.app-status'),
+        icon: getStatusIconCallback(currentStatus),
         route: routes.APP_STATUS,
       },
     ];
@@ -199,19 +243,8 @@ const ActualApp = () => {
     // Carlos Lombardi, 2022.11.08
     // -------------------------------
 
-    // TODO fix positioning for this item PN-10851
-    if (IS_STATISTICS_ENABLED) {
-      // eslint-disable-next-line functional/immutable-data
-      basicMenuItems.splice(2, 0, {
-        label: 'menu.statistics',
-        icon: StatisticsIcon,
-        route: routes.STATISTICHE,
-      });
-    }
     const items = { ...getMenuItems(basicMenuItems, idOrganization, i18n.language, role?.role) };
-    // localize menu items
-    /* eslint-disable-next-line functional/immutable-data */
-    items.menuItems = items.menuItems.map((item) => ({ ...item, label: t(item.label) }));
+
     if (items.selfCareItems) {
       /* eslint-disable-next-line functional/immutable-data */
       items.selfCareItems = items.selfCareItems.map((item) => ({ ...item, label: t(item.label) }));
@@ -263,6 +296,17 @@ const ActualApp = () => {
     );
     /* eslint-disable-next-line functional/immutable-data */
     window.location.href = sessionToken ? url : `mailto:${configuration.PAGOPA_HELP_EMAIL}`;
+  };
+
+  const handleEventTrackingToastErrorMessages = (
+    error: AppResponseError,
+    response: AppResponse
+  ) => {
+    PAEventStrategyFactory.triggerEvent(PAEventsType.SEND_PA_TOAST_ERROR, {
+      error,
+      response,
+      pageName: getCurrentEventTypePage(pathname),
+    });
   };
 
   const changeLanguageHandler = async (langCode: string) => {
@@ -323,18 +367,20 @@ const ActualApp = () => {
         <PnDialog open={openModal}>
           <DialogTitle sx={{ mb: 2 }}>{t('header.logout-message')}</DialogTitle>
           <PnDialogActions>
-            <Button id="cancelButton" variant="outlined" onClick={() => setOpenModal(false)}>
+            <MIButton id="cancelButton" variant="outlined" onClick={() => setOpenModal(false)}>
               {t('button.annulla')}
-            </Button>
-            <Button data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            </MIButton>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
               {t('header.logout')}
-            </Button>
+            </MIButton>
           </PnDialogActions>
         </PnDialog>
 
         <A11yMessageAnnouncer />
         <AppMessage />
-        <AppResponseMessage />
+        <AppResponseMessage
+          eventTrackingToastErrorMessages={handleEventTrackingToastErrorMessages}
+        />
         <LoadingOverlay />
         <Router />
       </Layout>

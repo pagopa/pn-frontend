@@ -3,10 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import * as yup from 'yup';
 
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
 import {
   Checkbox,
-  Chip,
   Divider,
   FormControl,
   FormControlLabel,
@@ -14,8 +13,14 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { ConfirmationModal, EventAction, appStateActions } from '@pagopa-pn/pn-commons';
-import { IllusMIMessage } from '@pagopa/mui-italia';
+import {
+  A11yMessage,
+  ConfirmationModal,
+  EventAction,
+  appStateActions,
+  useEventEmitter,
+} from '@pagopa-pn/pn-commons';
+import { IllusMIMessage, MIChip } from '@pagopa/mui-italia';
 
 import {
   EmailContactState,
@@ -71,6 +76,7 @@ const PecStep: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation(['recapiti', 'common']);
   const dispatch = useAppDispatch();
+  const { publishEvent } = useEventEmitter<A11yMessage>('a11y-message');
 
   const [showVerifyPecModal, setShowVerifyPecModal] = useState(false);
   const [codeDialogFlow, setCodeDialogFlow] = useState<FlowKey | null>(null);
@@ -258,6 +264,12 @@ const PecStep: React.FC<Props> = ({
     const normalizedValue = normalizeContactValue(formik.values.pec);
 
     if (!normalizedValue || errors.pec || errors.pecDisclaimer) {
+      const validationError = errors.pec ?? errors.pecDisclaimer;
+
+      if (validationError) {
+        publishEvent({ message: validationError });
+      }
+
       return;
     }
 
@@ -266,7 +278,7 @@ const PecStep: React.FC<Props> = ({
     // eslint-disable-next-line functional/immutable-data
     currentValuesRef.current.pec = normalizedValue;
     await submitContactFlow('pec', normalizedValue);
-  }, [formik, showPecDisclaimer, submitContactFlow, trackDigitalDomicile]);
+  }, [formik, publishEvent, showPecDisclaimer, submitContactFlow, trackDigitalDomicile]);
 
   const handleVerifyEmail = useCallback(async () => {
     await formik.setFieldTouched('email', true, false);
@@ -274,6 +286,10 @@ const PecStep: React.FC<Props> = ({
     const normalizedValue = normalizeContactValue(formik.values.email);
 
     if (!normalizedValue || errors.email) {
+      if (errors.email) {
+        publishEvent({ message: errors.email });
+      }
+
       return;
     }
 
@@ -282,7 +298,7 @@ const PecStep: React.FC<Props> = ({
     // eslint-disable-next-line functional/immutable-data
     currentValuesRef.current.email = normalizedValue;
     await submitContactFlow('email', normalizedValue);
-  }, [formik, submitContactFlow, trackDigitalDomicile]);
+  }, [formik, publishEvent, submitContactFlow, trackDigitalDomicile]);
 
   const handleSubmitEmailEdit = useCallback(
     (newValue: string) => {
@@ -357,15 +373,22 @@ const PecStep: React.FC<Props> = ({
     if (showPecDisclaimer) {
       await formik.setFieldTouched('pecDisclaimer', true, false);
     }
+
     const errors = await formik.validateForm();
 
     if (errors.pec || errors.pecDisclaimer) {
+      const validationError = errors.pec ?? errors.pecDisclaimer;
+
+      if (validationError) {
+        publishEvent({ message: validationError });
+      }
+
       return false;
     }
 
     setShowVerifyPecModal(true);
     return false;
-  }, [formik, hasPecFlowState, showPecDisclaimer]);
+  }, [formik, hasPecFlowState, publishEvent, showPecDisclaimer]);
 
   useEffect(() => {
     registerContinueHandler?.(handleContinueAttempt);
@@ -402,6 +425,10 @@ const PecStep: React.FC<Props> = ({
                 alignSelf: 'flex-start',
                 p: 0,
                 mr: 1,
+                color:
+                  formik.touched.pecDisclaimer && formik.errors.pecDisclaimer
+                    ? 'error.main'
+                    : 'text.secondary',
               }}
             />
           }
@@ -431,7 +458,7 @@ const PecStep: React.FC<Props> = ({
 
     if (isPecPendingValidation) {
       return (
-        <Chip
+        <MIChip
           label={t('onboarding.digital-domicile.pec.pending.badge')}
           color="warning"
           sx={{ width: 'fit-content', '& .MuiChip-label': { fontSize: '12px' } }}
@@ -447,13 +474,14 @@ const PecStep: React.FC<Props> = ({
         value={formik.values.pec}
         buttonLabel={t('onboarding.digital-domicile.pec.verify-cta')}
         buttonVariant="outlined"
+        buttonPlacement="below"
         error={formik.errors.pec}
         touched={formik.touched.pec}
         onChange={(value) => void handleFieldChange('pec', value)}
         onBlur={formik.handleBlur}
         onSubmit={handleVerifyPec}
         footer={renderPecDisclaimerFooter()}
-        prefix={<MailOutlineIcon fontSize="small" color="disabled" />}
+        prefix={<MailOutlineRoundedIcon fontSize="small" color="disabled" />}
       />
     );
   };

@@ -13,26 +13,25 @@ import IOContact from '../IOContact';
 const IOAddress = digitalCourtesyAddresses.find((addr) => addr.channelType === ChannelType.IOMSG);
 const assignFn = vi.fn();
 
-describe('IOContact component', async () => {
+describe('IOContact component', () => {
   let mock: MockAdapter;
-  const originalLocation = globalThis.location;
 
   beforeAll(() => {
     mock = new MockAdapter(apiClient);
-    Object.defineProperty(globalThis, 'location', {
-      configurable: true,
-      value: { assign: assignFn },
-    });
+  });
+
+  beforeEach(() => {
+    vi.stubGlobal('location', { assign: assignFn });
   });
 
   afterEach(() => {
     mock.reset();
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   afterAll(() => {
     mock.restore();
-    Object.defineProperty(globalThis, 'location', { configurable: true, value: originalLocation });
   });
 
   it('renders component - no contacts', () => {
@@ -129,26 +128,13 @@ describe('IOContact component', async () => {
     expect(assignFn).toHaveBeenCalledWith(getConfiguration().APP_IO_SITE);
   });
 
-  it('Click on download AppIO button - IOS', () => {
-    Object.defineProperty(globalThis, 'navigator', {
-      value: { userAgent: 'iPhone' },
-    });
+  it.each(['iPhone', 'Android'])('Click on download AppIO button - %s', (userAgent) => {
+    vi.stubGlobal('navigator', { userAgent });
     const { getByRole } = render(<IOContact />);
     const button = getByRole('button', { name: 'io-contact.download' });
     fireEvent.click(button);
     expect(assignFn).toHaveBeenCalledTimes(1);
-    expect(assignFn).toHaveBeenCalledWith(getConfiguration().APP_IO_IOS);
-  });
-
-  it('Click on download AppIO button - Android', () => {
-    Object.defineProperty(globalThis, 'navigator', {
-      value: { userAgent: 'Android' },
-    });
-    const { getByRole } = render(<IOContact />);
-    const button = getByRole('button', { name: 'io-contact.download' });
-    fireEvent.click(button);
-    expect(assignFn).toHaveBeenCalledTimes(1);
-    expect(assignFn).toHaveBeenCalledWith(getConfiguration().APP_IO_ANDROID);
+    expect(assignFn).toHaveBeenCalledWith(getConfiguration().APP_IO_DOWNLOAD);
   });
 
   it('disables IO - Digital Domicile enabled', async () => {

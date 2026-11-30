@@ -8,7 +8,8 @@ import { AppRouteParams } from '@pagopa-pn/pn-commons';
 import { userResponse } from '../../__mocks__/Auth.mock';
 import { RenderResult, act, render, screen, waitFor } from '../../__test__/test-utils';
 import { authClient } from '../../api/apiClients';
-import { AUTH_TOKEN_EXCHANGE, ONE_IDENTITY_TOKEN_EXCHANGE } from '../../api/auth/auth.routes';
+import { AUTH_TOKEN_EXCHANGE, FIMS_TOKEN_EXCHANGE, ONE_IDENTITY_TOKEN_EXCHANGE } from '../../api/auth/auth.routes';
+import { SourceChannel } from '../../models/User';
 import { AAR_UTM, UTM_KEY } from '../../utility/utm.utility';
 import SessionGuard from '../SessionGuard';
 import * as routes from '../routes.const';
@@ -22,18 +23,14 @@ const Guard = () => (
   </Routes>
 );
 
-describe('SessionGuard Component', async () => {
+describe('SessionGuard Component', () => {
   let mock: MockAdapter;
   let result: RenderResult;
-  const originalOpen = globalThis.open;
   const mockOpenFn = vi.fn();
 
   beforeAll(() => {
     mock = new MockAdapter(authClient);
-    Object.defineProperty(globalThis, 'open', {
-      configurable: true,
-      value: mockOpenFn,
-    });
+    vi.stubGlobal('open', mockOpenFn);
   });
 
   afterEach(() => {
@@ -43,7 +40,7 @@ describe('SessionGuard Component', async () => {
 
   afterAll(() => {
     mock.restore();
-    Object.defineProperty(globalThis, 'open', { configurable: true, value: originalOpen });
+    vi.unstubAllGlobals();
   });
 
   // expected behavior: enters the app, does a navigate, launches sessionCheck, the user is deleted from redux
@@ -115,7 +112,7 @@ describe('SessionGuard Component', async () => {
   it('token-exchange user validation failed', async () => {
     const invalidUserResponse = {
       ...userResponse,
-      fiscal_number: '@RSSGPP80B02G273H',
+      fiscal_number: '@TSTUTN00A11A001P',
     };
 
     mock.onPost(AUTH_TOKEN_EXCHANGE()).reply(200, invalidUserResponse);
@@ -156,6 +153,72 @@ describe('SessionGuard Component', async () => {
     expect(pageComponent).toBeTruthy();
   });
 
+  it('FIMS token exchange - successful', async () => {
+    const fimsToken = 'mocked-fims-token';
+    const fimsUserResponse = {
+      ...userResponse,
+      source: {
+        channel: SourceChannel.WEB,
+        details: 'FIMS',
+      },
+    };
+
+    mock
+      .onPost(FIMS_TOKEN_EXCHANGE(), { authorizationToken: fimsToken })
+      .reply(200, fimsUserResponse);
+
+    await act(async () => {
+      result = render(<Guard />, {
+        route: `/?utm_source=ioapp&utm_medium=app&utm_campaign=visita_send#fimsToken=${fimsToken}`,
+      });
+    });
+
+    await waitFor(() => {
+      expect(mock.history.post).toHaveLength(1);
+      expect(mock.history.post[0].url).toBe(FIMS_TOKEN_EXCHANGE());
+      expect(JSON.parse(mock.history.post[0].data)).toStrictEqual({
+        authorizationToken: fimsToken,
+      });
+    });
+
+    const pageComponent = screen.queryByText('Generic Page');
+    expect(pageComponent).toBeTruthy();
+
+    await waitFor(() => {
+      expect(result.router.state.location.search).toBe(
+        '?utm_source=ioapp&utm_medium=app&utm_campaign=visita_send'
+      );
+      expect(result.router.state.location.hash).toBe(`#fimsToken=${fimsToken}`);
+    });
+  });
+
+  it('FIMS token exchange - error', async () => {
+    const fimsToken = '403-fims-token';
+
+    mock.onPost(FIMS_TOKEN_EXCHANGE()).reply(403, { authorizationToken: fimsToken });
+
+    await act(async () => {
+      result = render(<Guard />, {
+        route: `/#fimsToken=${fimsToken}`,
+      });
+    });
+
+    await waitFor(() => {
+      expect(mock.history.post).toHaveLength(1);
+      expect(mock.history.post[0].url).toBe(FIMS_TOKEN_EXCHANGE());
+      expect(JSON.parse(mock.history.post[0].data)).toStrictEqual({
+        authorizationToken: fimsToken,
+      });
+    });
+
+    expect(result.router.state.location.hash).toBe(`#fimsToken=${fimsToken}`);
+
+    const logoutComponent = screen.queryByTestId('session-modal');
+    expect(logoutComponent).toBeTruthy();
+    const logoutTitleComponent = screen.queryByText('leaving-app.title');
+    expect(logoutTitleComponent).toBeNull();
+  });
+
   // expected behavior: enters the app with session token already present
   it('reload - session token already present', async () => {
     const mockReduxState = {
@@ -170,7 +233,7 @@ describe('SessionGuard Component', async () => {
     });
   });
 
-  // expected behavior: enters the app, exp token -> logout message, redirects to LOGOUT (not OI)
+  // expected behavior: enters the app, exp token -> logout message, redirects to LOGOUT
   it('logout', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
 
@@ -202,7 +265,7 @@ describe('SessionGuard Component', async () => {
     mock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(200, userResponse);
     await act(async () => {
       render(<Guard />, {
-        route: '/#code=valid_code&state=some_state&nonce=some_nonce&redirect_uri=some_uri',
+        route: '/#code=valid_code&state=some_state',
       });
     });
     expect(mock.history.post).toHaveLength(1);
@@ -210,8 +273,34 @@ describe('SessionGuard Component', async () => {
     expect(JSON.parse(mock.history.post[0].data)).toStrictEqual({
       code: 'valid_code',
       state: 'some_state',
-      nonce: 'some_nonce',
-      redirect_uri: 'some_uri',
+    });
+  });
+
+  it('One Identity Exchange Token - navigates to aar param when aar is returned', async () => {
+    mock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(200, { ...userResponse, aar: 'mock-aar-value' });
+    await act(async () => {
+      result = render(<Guard />, { route: '/#code=valid_code&state=some_state' });
+    });
+    expect(mock.history.post).toHaveLength(1);
+    await waitFor(() => {
+      expect(result.router.state.location.search).toBe(`?${AppRouteParams.AAR}=mock-aar-value`);
+      expect(result.router.state.historyAction).toBe('REPLACE');
+    });
+  });
+
+  it('One Identity Exchange Token - navigates to retrievalId param when retrievalId is returned', async () => {
+    mock
+      .onPost(ONE_IDENTITY_TOKEN_EXCHANGE())
+      .reply(200, { ...userResponse, retrievalId: 'mock-retrieval-id' });
+    await act(async () => {
+      result = render(<Guard />, { route: '/#code=valid_code&state=some_state' });
+    });
+    expect(mock.history.post).toHaveLength(1);
+    await waitFor(() => {
+      expect(result.router.state.location.search).toBe(
+        `?${AppRouteParams.RETRIEVAL_ID}=mock-retrieval-id`
+      );
+      expect(result.router.state.historyAction).toBe('REPLACE');
     });
   });
 
@@ -219,12 +308,10 @@ describe('SessionGuard Component', async () => {
     mock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(403, {
       code: '403_code',
       state: 'some_state',
-      nonce: 'some_nonce',
-      redirect_uri: 'some_uri',
     });
     await act(async () => {
       render(<Guard />, {
-        route: '/#code=403_code&state=some_state&nonce=some_nonce&redirect_uri=some_uri',
+        route: '/#code=403_code&state=some_state',
       });
     });
     expect(mock.history.post).toHaveLength(1);
@@ -232,8 +319,6 @@ describe('SessionGuard Component', async () => {
     expect(JSON.parse(mock.history.post[0].data)).toStrictEqual({
       code: '403_code',
       state: 'some_state',
-      nonce: 'some_nonce',
-      redirect_uri: 'some_uri',
     });
     const logoutComponent = screen.queryByTestId('session-modal');
     expect(logoutComponent).toBeTruthy();
@@ -245,12 +330,10 @@ describe('SessionGuard Component', async () => {
     mock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(451, {
       code: '451_code',
       state: 'some_state',
-      nonce: 'some_nonce',
-      redirect_uri: 'some_uri',
     });
     await act(async () => {
       result = render(<Guard />, {
-        route: '/#code=451_code&state=some_state&nonce=some_nonce&redirect_uri=some_uri',
+        route: '/#code=451_code&state=some_state',
       });
     });
     expect(mock.history.post).toHaveLength(1);
@@ -258,8 +341,6 @@ describe('SessionGuard Component', async () => {
     expect(JSON.parse(mock.history.post[0].data)).toStrictEqual({
       code: '451_code',
       state: 'some_state',
-      nonce: 'some_nonce',
-      redirect_uri: 'some_uri',
     });
     await waitFor(() => {
       expect(result.router.state.location.pathname).toBe(routes.NOT_ACCESSIBLE);
@@ -270,14 +351,14 @@ describe('SessionGuard Component', async () => {
   it('One Identity Exchange Token - user validation failed', async () => {
     const invalidUserResponse = {
       ...userResponse,
-      fiscal_number: '@RSSGPP80B02G273H',
+      fiscal_number: '@TSTUTN00A11A001P',
     };
 
     mock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(200, invalidUserResponse);
 
     await act(async () => {
       result = render(<Guard />, {
-        route: '/#code=some_code&state=some_state&nonce=some_nonce&redirect_uri=some_uri',
+        route: '/#code=some_code&state=some_state',
       });
     });
 
@@ -286,8 +367,6 @@ describe('SessionGuard Component', async () => {
     expect(JSON.parse(mock.history.post[0].data)).toStrictEqual({
       code: 'some_code',
       state: 'some_state',
-      nonce: 'some_nonce',
-      redirect_uri: 'some_uri',
     });
 
     await waitFor(() => {
@@ -299,37 +378,13 @@ describe('SessionGuard Component', async () => {
 
   it("One Identity Exchange Token - missing params in url doesn't call the api", async () => {
     await act(async () => {
-      render(<Guard />, { route: '/#code=some_code&state=some_state' });
+      render(<Guard />, { route: '/#code=some_code' });
     });
 
     expect(mock.history.post).toHaveLength(0);
   });
 
-  it('One Identity Exchange Token - successful exchange token with rapid access', async () => {
-    mock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(200, userResponse);
-
-    await act(async () => {
-      render(<Guard />, {
-        route:
-          '/?aar=mocked-qr-code#code=valid_code&state=some_state&nonce=some_nonce&redirect_uri=some_uri',
-      });
-    });
-
-    expect(mock.history.post).toHaveLength(1);
-    expect(mock.history.post[0].url).toBe(ONE_IDENTITY_TOKEN_EXCHANGE());
-    expect(JSON.parse(mock.history.post[0].data)).toStrictEqual({
-      code: 'valid_code',
-      state: 'some_state',
-      nonce: 'some_nonce',
-      redirect_uri: 'some_uri',
-      source: {
-        type: 'QR',
-        id: 'mocked-qr-code',
-      },
-    });
-  });
-
-  it('One Identity Exchange Token - logout redirects to LOGOUT_OI', async () => {
+  it('One Identity Exchange Token - logout redirects to LOGOUT', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
 
     const exp = sub(new Date(), { minutes: 5 }).getTime() / 1000;
@@ -337,7 +392,7 @@ describe('SessionGuard Component', async () => {
 
     await act(async () => {
       render(<Guard />, {
-        route: '/#code=valid_code&state=some_state&nonce=some_nonce&redirect_uri=some_uri',
+        route: '/#code=valid_code&state=some_state',
       });
     });
 
@@ -349,7 +404,7 @@ describe('SessionGuard Component', async () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2500);
     });
-    expect(mockOpenFn).toHaveBeenCalledWith(routes.LOGOUT_OI, '_self');
+    expect(mockOpenFn).toHaveBeenCalledWith(routes.LOGOUT, '_self');
     vi.useRealTimers();
   });
 

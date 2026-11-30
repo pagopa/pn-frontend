@@ -1,23 +1,14 @@
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import {
-  Alert,
-  Box,
-  Button,
-  Divider,
-  Link,
-  List,
-  ListItem,
-  ListItemText,
-  Stack,
-  Typography,
-} from '@mui/material';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { Box, Divider, List, ListItem, ListItemText, Stack, Typography } from '@mui/material';
+import { MIAlert, MIButton } from '@pagopa/mui-italia';
 
+import { PGEventsType } from '../../models/PGEventsType';
 import { contactsSelectors } from '../../redux/contact/reducers';
 import { useAppSelector } from '../../redux/hooks';
 import { getConfiguration } from '../../services/configuration.service';
+import PGEventStrategyFactory from '../../utility/MixpanelUtils/PGEventStrategyFactory';
 import InformativeDialog from './InformativeDialog';
 
 enum ModalType {
@@ -52,25 +43,25 @@ const HowItWorksContactWizard: React.FC<Props> = ({ goToNextStep, setShowPecWiza
 
       {IS_DOD_ENABLED && (
         <>
-          <List dense sx={{ p: 0 }} data-testid="sercq-send-info-list">
+          <List sx={{ p: 0, mb: 2 }} data-testid="sercq-send-info-list">
             {sercqSendInfoList.map((item, index) => (
-              <Stack key={index} spacing={2} direction="row" alignItems="flex-start">
-                <Box
-                  sx={{
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '50%',
-                    backgroundColor: '#35C1EC',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Typography variant="caption" fontSize="14px" fontWeight={400} color="white">
-                    {index + 1}
-                  </Typography>
-                </Box>
-                <ListItem key={index} sx={{ px: 0, pt: 0, pb: 3 }}>
+              <ListItem key={index} sx={{ px: 0, pt: 0, mb: 2 }}>
+                <Stack spacing={2} direction="row" alignItems="center">
+                  <Stack
+                    alignItems={'center'}
+                    sx={{
+                      width: '24px',
+                      height: '24px',
+                    }}
+                  >
+                    <Typography
+                      fontWeight={600}
+                      fontSize="18px"
+                      color={(theme) => theme.colors.neutral.grey[300]}
+                    >
+                      {index + 1}.
+                    </Typography>
+                  </Stack>
                   <ListItemText disableTypography>
                     <Typography fontSize="16px" fontWeight={600} mb={1}>
                       {item.title}
@@ -81,40 +72,48 @@ const HowItWorksContactWizard: React.FC<Props> = ({ goToNextStep, setShowPecWiza
                         ns="recapiti"
                         t={(s: string) => s}
                         components={[
-                          <Link
-                            data-testid="deliveredLink"
+                          <MIButton
+                            variant="text"
                             key="delivered"
-                            sx={{
-                              cursor: 'pointer',
-                              textDecoration: 'underline',
-                            }}
+                            data-testid="deliveredLink"
                             onClick={() => setModalOpen(ModalType.DELIVERED)}
+                            aria-description={t(
+                              'legal-contacts.sercq-send-wizard.step_1.info-list.0.aria-description'
+                            )}
+                            sx={{
+                              textDecoration: 'underline',
+                              display: 'inline',
+                              fontWeight: 400,
+                              verticalAlign: 'baseline',
+                            }}
                           />,
                         ]}
                       />
                     </Typography>
                   </ListItemText>
-                </ListItem>
-              </Stack>
+                </Stack>
+              </ListItem>
             ))}
           </List>
 
           {defaultPECAddress && (
-            <Alert severity="info" sx={{ mb: 4 }} data-testid="default-pec-info">
+            <MIAlert severity="info" data-testid="default-pec-info" sx={{ mb: 4 }}>
               {t('legal-contacts.sercq-send-wizard.step_1.pec-info-alert')}
-            </Alert>
+            </MIAlert>
           )}
 
-          <Button
+          <MIButton
             fullWidth
             variant="contained"
-            color="primary"
-            onClick={goToNextStep}
+            onClick={() => {
+              PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_DD_SERCQ_SEND_START);
+              goToNextStep?.();
+            }}
             sx={{ textTransform: 'none', mb: !defaultPECAddress ? 3 : 0 }}
             data-testid="continueButton"
           >
             {t('button.continue', { ns: 'common' })}
-          </Button>
+          </MIButton>
 
           {!defaultPECAddress && (
             <Divider
@@ -134,9 +133,15 @@ const HowItWorksContactWizard: React.FC<Props> = ({ goToNextStep, setShowPecWiza
           <Typography variant="body2" mb={1}>
             {t('legal-contacts.sercq-send-wizard.step_1.have-pec-description')}
           </Typography>
-          <ButtonNaked color="primary" size="medium" onClick={() => setShowPecWizard(true)}>
+          <MIButton
+            variant="text"
+            onClick={() => {
+              PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_DD_PEC_START);
+              setShowPecWizard(true);
+            }}
+          >
             {t('legal-contacts.sercq-send-wizard.step_1.insert-pec')}
-          </ButtonNaked>
+          </MIButton>
         </Box>
       )}
 

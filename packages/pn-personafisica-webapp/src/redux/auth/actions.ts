@@ -7,7 +7,7 @@ import {
   BffTosPrivacyActionBody,
   UserConsentsApiFactory,
 } from '../../generated-client/tos-privacy';
-import { OneIdentityCodeExchangeRequest, TokenExchangeRequest, User } from '../../models/User';
+import { FimsTokenExchangeRequest, OneIdentityExchangeCodeBody, OneIdentityUser, TokenExchangeRequest, User } from '../../models/User';
 import { userDataMatcher } from '../../utility/user.utility';
 
 export enum AUTH_ACTIONS {
@@ -39,14 +39,13 @@ export const exchangeToken = createAsyncThunk<User, TokenExchangeRequest>(
 );
 
 /**
- * Exchange One Identity code for session token
- * If code is valid, user info are set in sessionStorage
+ * Exchange the short-lived FIMS token for a SEND token.
  */
-export const exchangeOneIdentityCode = createAsyncThunk<User, OneIdentityCodeExchangeRequest>(
-  'exchangeOneIdentityCode',
-  async (request: OneIdentityCodeExchangeRequest, { rejectWithValue }) => {
+export const exchangeFimsToken = createAsyncThunk<User, FimsTokenExchangeRequest>(
+  'exchangeFimsToken',
+  async (request: FimsTokenExchangeRequest, { rejectWithValue }) => {
     try {
-      const result = await AuthApi.exchangeOneIdentityCode(request);
+      const result = await AuthApi.exchangeFimsToken(request);
       userDataMatcher.validateSync(result, { stripUnknown: false });
       return result;
     } catch (e: any) {
@@ -60,6 +59,29 @@ export const exchangeOneIdentityCode = createAsyncThunk<User, OneIdentityCodeExc
     }
   }
 );
+
+/**
+ * Exchange One Identity code for session token
+ * If code is valid, user info are set in sessionStorage
+ */
+export const exchangeOneIdentityCode = createAsyncThunk<
+  OneIdentityUser,
+  OneIdentityExchangeCodeBody
+>('exchangeOneIdentityCode', async (request: OneIdentityExchangeCodeBody, { rejectWithValue }) => {
+  try {
+    const result = await AuthApi.exchangeOneIdentityCode(request);
+    userDataMatcher.validateSync(result, { stripUnknown: false });
+    return result;
+  } catch (e: any) {
+    if (e?.name === 'ValidationError') {
+      return rejectWithValue({
+        code: 'USER_VALIDATION_FAILED',
+        message: e.message,
+      });
+    }
+    return rejectWithValue(parseError(e));
+  }
+});
 
 /**
  * Call api logout to invalidate access token.

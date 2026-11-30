@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Box, Button, Grid, Typography } from '@mui/material';
+import { useTheme } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import {
   Layout,
@@ -32,6 +33,7 @@ const Login = () => {
   const [showIDPS, setShowIDPS] = useState(false);
   const { t, i18n } = useTranslation(['login']);
   const isMobile = useIsMobile('md');
+  const theme = useTheme();
   const rapidAccess = useRapidAccessParam();
   const {
     URL_API_LOGIN,
@@ -60,14 +62,18 @@ const Login = () => {
       storageRapidAccessOps.write(rapidAccess, isIOSMobile());
     }
 
+    PFLoginEventStrategyFactory.triggerEvent(
+      PFLoginEventsType.SEND_IDP_SELECTED,
+      {
+        SPID_IDP_NAME: 'CIE',
+        SPID_IDP_ID: SPID_CIE_ENTITY_ID,
+      },
+      { transport: 'sendBeacon' }
+    );
+
     window.location.assign(
       `${URL_API_LOGIN}/login?entityID=${SPID_CIE_ENTITY_ID}&authLevel=SpidL2&RelayState=send`
     );
-
-    PFLoginEventStrategyFactory.triggerEvent(PFLoginEventsType.SEND_IDP_SELECTED, {
-      SPID_IDP_NAME: 'CIE',
-      SPID_IDP_ID: SPID_CIE_ENTITY_ID,
-    });
   };
 
   const changeLanguageHandler = async (langCode: string) => {
@@ -160,7 +166,7 @@ const Login = () => {
           >
             <Box
               sx={{
-                boxShadow: (theme) => theme.shadows[8],
+                boxShadow: theme.shadows[8],
                 borderRadius: '16px',
                 px: 1,
                 py: 3,

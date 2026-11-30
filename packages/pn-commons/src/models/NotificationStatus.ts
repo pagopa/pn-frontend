@@ -14,3 +14,15 @@ export enum NotificationStatus {
   // only fe
   CANCELLATION_IN_PROGRESS = 'CANCELLATION_IN_PROGRESS',
 }
+
+export enum InformalNotificationStatus {
+  IN_VALIDATION = 'IN_VALIDATION',
+  PROCESSING = 'PROCESSING',
+  COMPLETED_REACHED = 'COMPLETED_REACHED',
+  COMPLETED_UNREACHED = 'COMPLETED_UNREACHED',
+  UNDELIVERABLE = 'UNDELIVERABLE',
+  REFUSED = 'REFUSED',
+  ACCEPTED = 'ACCEPTED',
+}
+
+export type UnifiedNotificationStatus = NotificationStatus | InformalNotificationStatus;

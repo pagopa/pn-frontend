@@ -4,11 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import PeopleIcon from '@mui/icons-material/People';
+import AccountBalanceRoundedIcon from '@mui/icons-material/AccountBalance';
 import {
   Box,
-  Button,
   Divider,
   FormControl,
   FormControlLabel,
@@ -26,7 +24,6 @@ import {
   DATE_FORMAT,
   DatePickerTypes,
   EventCreatedDelegationType,
-  PnBreadcrumb,
   RecipientType,
   TitleBox,
   dataRegex,
@@ -35,7 +32,13 @@ import {
   useIsMobile,
   useSearchStringChangeInput,
 } from '@pagopa-pn/pn-commons';
-import { Autocomplete, IllusCompleted } from '@pagopa/mui-italia';
+import {
+  Autocomplete,
+  IllusMICompleted,
+  MIBreadcrumbItem,
+  MIBreadcrumbs,
+  MIButton,
+} from '@pagopa/mui-italia';
 
 import VerificationCodeComponent from '../components/Deleghe/VerificationCodeComponent';
 import LoadingPageWrapper from '../components/LoadingPageWrapper/LoadingPageWrapper';
@@ -207,7 +210,10 @@ const NuovaDelega = () => {
 
   const renderOption = (option: Party) => (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-      <AccountBalanceIcon fontSize="small" sx={{ color: '#BBC2D6' }} />
+      <AccountBalanceRoundedIcon
+        fontSize="small"
+        sx={{ color: (theme) => theme.palette.grey[300] }}
+      />
       {option.name}
     </Box>
   );
@@ -220,24 +226,19 @@ const NuovaDelega = () => {
 
   const getOptionLabel = (option: Party) => option.name || '';
 
-  const handleGoBackAction = () => {
-    PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_ADD_MANDATE_BACK);
-    navigate(routes.DELEGHE);
-  };
-
   const breadcrumbs = (
     <Fragment>
-      <PnBreadcrumb
-        goBackAction={handleGoBackAction}
-        linkRoute={routes.DELEGHE}
-        linkLabel={
-          <Fragment>
-            <PeopleIcon sx={{ mr: 0.5 }} />
-            {t('nuovaDelega.title')}
-          </Fragment>
-        }
-        currentLocationLabel={t('nuovaDelega.breadcrumb')}
-      />
+      <MIBreadcrumbs
+        backButtonLabel={t('button.indietro', { ns: 'common' })}
+        backButtonAction={() => navigate(routes.DELEGHE)}
+      >
+        <MIBreadcrumbItem
+          label={t('deleghe.title')}
+          onClick={() => navigate(routes.DELEGHE)}
+          data-testid="breadcrumb-root-button"
+        />
+        <MIBreadcrumbItem label={t('nuovaDelega.breadcrumb')} current />
+      </MIBreadcrumbs>
       <TitleBox
         title={t('nuovaDelega.title')}
         subTitle={t('nuovaDelega.subtitle')}
@@ -262,6 +263,7 @@ const NuovaDelega = () => {
               <Paper sx={{ padding: '24px', marginBottom: '20px' }} elevation={0}>
                 <Typography sx={{ fontWeight: 'bold' }} id="personType">
                   {t('nuovaDelega.form.personType')}
+                  <span aria-hidden="true">*</span>
                 </Typography>
                 <Typography variant="body2" fontSize={'14px'} marginTop={1} marginBottom={1}>
                   {t('nuovaDelega.form.personType-content-subtitle')}
@@ -290,6 +292,7 @@ const NuovaDelega = () => {
                                 );
                               }}
                               aria-labelledby="personType"
+                              aria-required="true"
                             >
                               <FormControlLabel
                                 id="recipient-pf"
@@ -329,6 +332,7 @@ const NuovaDelega = () => {
                                   void setFieldTouched('nome', true, false);
                                   void setFieldValue('nome', event.currentTarget.value);
                                 }}
+                                required
                                 label={t('nuovaDelega.form.firstName')}
                                 name="nome"
                                 error={Boolean(getError(touched.nome, errors.nome))}
@@ -346,6 +350,7 @@ const NuovaDelega = () => {
                                   void setFieldTouched('cognome', true, false);
                                   void setFieldValue('cognome', event.currentTarget.value);
                                 }}
+                                required
                                 label={t('nuovaDelega.form.lastName')}
                                 name="cognome"
                                 error={Boolean(getError(touched.cognome, errors.cognome))}
@@ -364,6 +369,7 @@ const NuovaDelega = () => {
                                 }}
                                 label={t('nuovaDelega.form.businessName')}
                                 name="ragioneSociale"
+                                required
                                 error={Boolean(
                                   getError(touched.ragioneSociale, errors.ragioneSociale)
                                 )}
@@ -385,6 +391,7 @@ const NuovaDelega = () => {
                             event.currentTarget.value.toUpperCase()
                           );
                         }}
+                        required
                         label={t('nuovaDelega.form.fiscalCode')}
                         name="codiceFiscale"
                         error={Boolean(getError(touched.codiceFiscale, errors.codiceFiscale))}
@@ -397,6 +404,7 @@ const NuovaDelega = () => {
                         id="selectEntities"
                       >
                         {t('nuovaDelega.form.viewFrom')}
+                        <span aria-hidden="true">*</span>
                       </Typography>
                       <Typography variant="body2" fontSize={'14px'} marginTop={1} marginBottom={1}>
                         {t('nuovaDelega.form.viewFrom-content-subtitle')}
@@ -418,6 +426,7 @@ const NuovaDelega = () => {
                               }
                             }}
                             aria-labelledby="selectEntities"
+                            aria-required="true"
                           >
                             <FormControlLabel
                               id="tutti-gli-enti-selezionati"
@@ -456,6 +465,7 @@ const NuovaDelega = () => {
                                     handleChangeInput(newInputValue)
                                   }
                                   handleFiltering={(e) => e}
+                                  required
                                   label={entitySearchLabel(senderInputValue)}
                                   error={Boolean(getError(touched.enti, errors.enti))}
                                   helperText={getError(touched.enti, errors.enti)}
@@ -500,6 +510,7 @@ const NuovaDelega = () => {
                       <Box sx={{ marginTop: '1rem', width: '100%' }}>
                         <Typography fontWeight="bold" marginBottom={2}>
                           {t('nuovaDelega.form.date-duration')}
+                          <span aria-hidden="true">*</span>
                         </Typography>
                         <FormControl fullWidth>
                           <CustomDatePicker
@@ -520,6 +531,7 @@ const NuovaDelega = () => {
                                 inputProps: {
                                   inputMode: 'text',
                                   'aria-label': t('nuovaDelega.form.endDate-input-aria-label'),
+                                  'aria-required': 'true',
                                   type: 'text',
                                 },
                                 error: Boolean(
@@ -553,15 +565,15 @@ const NuovaDelega = () => {
                         justifyContent={'flex-start'}
                       >
                         <Stack>
-                          <Button
+                          <MIButton
                             id="create-button"
+                            type="submit"
                             sx={{ marginTop: '1rem', margin: 'auto' }}
-                            type={'submit'}
-                            variant={'contained'}
+                            variant="contained"
                             data-testid="createButton"
                           >
                             {t('nuovaDelega.form.submit')}
-                          </Button>
+                          </MIButton>
                         </Stack>
                       </Stack>
                     </Form>
@@ -574,7 +586,7 @@ const NuovaDelega = () => {
       )}
       {created && (
         <CourtesyPage
-          icon={<IllusCompleted />}
+          icon={<IllusMICompleted />}
           title={t('nuovaDelega.createdTitle')}
           subtitle={t('nuovaDelega.createdDescription')}
           onClick={handleDelegationsClick}

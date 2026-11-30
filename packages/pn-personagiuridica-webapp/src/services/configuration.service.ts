@@ -28,6 +28,13 @@ export interface PgConfiguration {
   NOTIFICATION_CANCELLED_HELP_LINK: string;
   NOTIFICATION_COST_DETAILS_ASSISTANCE_LINK: string;
   SERCQ_SERVICE_STATEMENT_LINK: string;
+  FACSIMILE_EN: string;
+  FACSIMILE_FR: string;
+  FACSIMILE_DE: string;
+  FACSIMILE_SL: string;
+  IS_NEW_TIMELINE_ENABLED: boolean;
+  IS_NEW_TIMELINE_COPY_ENABLED: boolean;
+  NOTIFICATION_PERFECTION_LINK: string;
 }
 
 class PgConfigurationValidator extends Validator<PgConfiguration> {
@@ -68,6 +75,16 @@ class PgConfigurationValidator extends Validator<PgConfiguration> {
       .isRequired()
       .matches(dataRegex.htmlPageUrl);
     this.ruleFor('SERCQ_SERVICE_STATEMENT_LINK').isString().isRequired();
+    this.ruleFor('FACSIMILE_EN').isString().isRequired().matches(dataRegex.htmlPageUrl);
+    this.ruleFor('FACSIMILE_FR').isString().isRequired().matches(dataRegex.htmlPageUrl);
+    this.ruleFor('FACSIMILE_DE').isString().isRequired().matches(dataRegex.htmlPageUrl);
+    this.ruleFor('FACSIMILE_SL').isString().isRequired().matches(dataRegex.htmlPageUrl);
+    this.ruleFor('IS_NEW_TIMELINE_ENABLED').isBoolean();
+    this.ruleFor('IS_NEW_TIMELINE_COPY_ENABLED').isBoolean();
+    this.ruleFor('NOTIFICATION_PERFECTION_LINK')
+      .isString()
+      .isRequired()
+      .matches(dataRegex.htmlPageUrl);
   }
 }
 

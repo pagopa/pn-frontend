@@ -14,7 +14,15 @@ import SmartFilter from '../SmartFilter';
 const submitHandler = vi.fn();
 const cancelHandler = vi.fn();
 
-const ExampleForm = ({ inputUsername = '', inputEmail = '' }) => {
+const ExampleForm = ({
+  inputUsername = '',
+  inputEmail = '',
+  submitResult,
+}: {
+  inputUsername?: string;
+  inputEmail?: string;
+  submitResult?: boolean;
+}) => {
   const [username, setUsername] = useState(inputUsername);
   const [email, setEmail] = useState(inputEmail);
   return (
@@ -26,6 +34,7 @@ const ExampleForm = ({ inputUsername = '', inputEmail = '' }) => {
       onSubmit={(e) => {
         e?.preventDefault();
         submitHandler();
+        return submitResult;
       }}
       formValues={{ username, email }}
       initialValues={{ username: '', email: '' }}
@@ -54,6 +63,10 @@ const ExampleForm = ({ inputUsername = '', inputEmail = '' }) => {
 describe('Smart Filter Component', () => {
   const original = window.matchMedia;
 
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   afterAll(() => {
     window.matchMedia = original;
   });
@@ -80,17 +93,34 @@ describe('Smart Filter Component', () => {
     const { getByTestId } = render(<ExampleForm />);
     const username = getByTestId('username');
     const email = getByTestId('email');
-    fireEvent.change(username, { target: { value: 'mariorossi' } });
-    fireEvent.change(email, { target: { value: 'mario.rossi@mail.it' } });
+    fireEvent.change(username, { target: { value: 'utenteuno' } });
+    fireEvent.change(email, { target: { value: 'utente.uno@mail.it' } });
     const confirmButton = await waitFor(() => getByTestId('confirmButton'));
     expect(confirmButton).toBeEnabled();
     fireEvent.click(confirmButton);
     expect(submitHandler).toBeCalledTimes(1);
+    await waitFor(() => {
+      expect(confirmButton).toBeDisabled();
+      expect(getByTestId('cancelButton')).toBeEnabled();
+    });
+  });
+
+  it('clicks on confirm button and submit fails (desktop version)', async () => {
+    const { getByTestId } = render(<ExampleForm submitResult={false} />);
+    const username = getByTestId('username');
+    fireEvent.change(username, { target: { value: 'utenteuno' } });
+    const confirmButton = getByTestId('confirmButton');
+    expect(confirmButton).toBeEnabled();
+    fireEvent.click(confirmButton);
+    await waitFor(() => expect(submitHandler).toBeCalledTimes(1));
+    // filters are not applied: confirm button still enabled and cancel button still disabled
+    expect(confirmButton).toBeEnabled();
+    expect(getByTestId('cancelButton')).toBeDisabled();
   });
 
   it('clicks on cancel button (desktop version)', () => {
     const { getByTestId } = render(
-      <ExampleForm inputUsername="mariorossi" inputEmail="mario.rossimail.it" />
+      <ExampleForm inputUsername="utenteuno" inputEmail="utente.unomail.it" />
     );
     const cancelButton = getByTestId('cancelButton');
     expect(cancelButton).toBeEnabled();
@@ -138,9 +168,23 @@ describe('Smart Filter Component', () => {
   it('renders badge count (mobile version)', async () => {
     window.matchMedia = createMatchMedia(800);
     const { getByTestId } = render(
-      <ExampleForm inputUsername="mariorossi" inputEmail="mario.rossimail.it" />
+      <ExampleForm inputUsername="utenteuno" inputEmail="utente.unomail.it" />
     );
     const dialogToggle = await waitFor(() => getByTestId('dialogToggle'));
     expect(dialogToggle).toHaveTextContent('2');
+  });
+
+  it('clicks on confirm button and submit fails (mobile version)', async () => {
+    window.matchMedia = createMatchMedia(800);
+    const { getByTestId } = render(<ExampleForm submitResult={false} />);
+    fireEvent.click(getByTestId('dialogToggleButton'));
+    const dialog = await waitFor(() => screen.getByTestId('mobileDialog'));
+    fireEvent.change(within(dialog).getByTestId('username'), { target: { value: 'utenteuno' } });
+    const confirmButton = within(dialog).getByTestId('confirmButton');
+    fireEvent.click(confirmButton);
+    await waitFor(() => expect(submitHandler).toBeCalledTimes(1));
+    // dialog stays open and no filter is counted
+    expect(screen.getByTestId('mobileDialog')).toBeInTheDocument();
+    expect(getByTestId('dialogToggle')).not.toHaveTextContent('1');
   });
 });
