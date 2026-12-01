@@ -17,6 +17,7 @@ import {
   waitFor,
   within,
 } from '../../../__test__/test-utils';
+import { comunicationsList } from '../../../__mocks__/CampaignDetail.mock';
 import FilterNotifications from '../FilterNotifications';
 
 const localizedNotificationStatus = getNotificationAllowedStatus();
@@ -50,7 +51,7 @@ async function setFormValues(
   iunMatch !== '' && (await testInput(form, 'iunMatch', iunMatch));
 }
 
-describe('Filter Notifications Table Component', async () => {
+describe('Filter Notifications Table Component', () => {
   let result: RenderResult;
   let form: HTMLFormElement | undefined;
 
@@ -74,9 +75,8 @@ describe('Filter Notifications Table Component', async () => {
     const submitButton = form.querySelector(`button[type="submit"]`);
     expect(submitButton).toBeInTheDocument();
     expect(submitButton).toHaveTextContent(/button.filtra/i);
-    const cancelButton = within(form).getByTestId('cancelButton');
-    expect(cancelButton).toBeInTheDocument();
-    expect(cancelButton).toHaveTextContent(/button.annulla filtro/i);
+    const cancelButton = within(form).queryByTestId('cancelButton');
+    expect(cancelButton).not.toBeInTheDocument();
   });
 
   it('test recipientId input', async () => {
@@ -159,7 +159,7 @@ describe('Filter Notifications Table Component', async () => {
       tenYearsAgoDate,
       oneYearAgo,
       localizedNotificationStatus[2].value,
-      'RSSMRA80A01H501U',
+      'TSTUTN00A01A001A',
       'ABCD-EFGH-ILMN-123456-A-1'
     );
     const submitButton = form.querySelector(`button[type="submit"]`);
@@ -170,17 +170,19 @@ describe('Filter Notifications Table Component', async () => {
       expect(result.testStore.getState().dashboardState.filters).toStrictEqual({
         startDate: tenYearsAgoDate,
         endDate: oneYearAgo,
-        recipientId: 'RSSMRA80A01H501U',
+        recipientId: 'TSTUTN00A01A001A',
         status: localizedNotificationStatus[2].value,
         iunMatch: 'ABCD-EFGH-ILMN-123456-A-1',
       });
     });
     // cancel filters
     const cancelButton = await waitFor(() => within(form!).getByTestId('cancelButton'));
+    expect(cancelButton).toHaveTextContent(/button.annulla filtro/i);
     expect(cancelButton).toBeEnabled();
     fireEvent.click(cancelButton);
     await waitFor(() => {
       expect(result.testStore.getState().dashboardState.filters).toStrictEqual(initialState);
+      expect(cancelButton).not.toBeInTheDocument();
     });
   });
 
@@ -238,6 +240,20 @@ describe('Filter Notifications Table Component', async () => {
     expect(form).toHaveTextContent('filters.errors.iun');
   });
 
+  it('test form submission - iunMatch of an informal notification (invalid)', async () => {
+    await act(async () => {
+      result = render(<FilterNotifications showFilters />);
+    });
+    form = result.container.querySelector('form') as HTMLFormElement;
+    await testInput(form, 'iunMatch', comunicationsList.resultsPage![0].iun!);
+    const submitButton = form.querySelector(`button[type="submit"]`);
+    fireEvent.click(submitButton!);
+    await waitFor(() => {
+      expect(form).toHaveTextContent('filters.errors.iun');
+    });
+    expect(result.testStore.getState().dashboardState.filters).toStrictEqual(initialState);
+  });
+
   it('test invalid date range - end before start', async () => {
     // render component
     await act(async () => {
@@ -255,7 +271,7 @@ describe('Filter Notifications Table Component', async () => {
       oneYearAgo,
       nineYearsAgo,
       localizedNotificationStatus[2].value,
-      'RSSMRA80A01H501U',
+      'TSTUTN00A01A001A',
       ''
     );
     const submitButton = form.querySelector(`button[type="submit"]`);
@@ -281,7 +297,7 @@ describe('Filter Notifications Table Component', async () => {
       todayM,
       oneMonthAhead,
       localizedNotificationStatus[2].value,
-      'RSSMRA80A01H501U',
+      'TSTUTN00A01A001A',
       ''
     );
     const submitButton = form.querySelector(`button[type="submit"]`);
@@ -323,7 +339,7 @@ describe('Filter Notifications Table Component', async () => {
       nineYearsAgo,
       oneYearAgo,
       localizedNotificationStatus[2].value,
-      'RSSMRA80A01H501U',
+      'TSTUTN00A01A001A',
       'ABCD-EFGH-ILMN-123456-A-1',
       true
     );
@@ -334,7 +350,7 @@ describe('Filter Notifications Table Component', async () => {
       expect(result.testStore.getState().dashboardState.filters).toStrictEqual({
         startDate: nineYearsAgo,
         endDate: oneYearAgo,
-        recipientId: 'RSSMRA80A01H501U',
+        recipientId: 'TSTUTN00A01A001A',
         status: localizedNotificationStatus[2].value,
         iunMatch: 'ABCD-EFGH-ILMN-123456-A-1',
       });

@@ -13,6 +13,7 @@ import {
 import { createMatchMedia, testInput } from '@pagopa-pn/pn-commons/src/test-utils';
 
 import { userResponse } from '../../__mocks__/Auth.mock';
+import { dashboardPaginatedState } from '../../__mocks__/Dashboard.mock';
 import { errorMock } from '../../__mocks__/Errors.mock';
 import { emptyNotificationsFromBe, notificationsDTO } from '../../__mocks__/Notifications.mock';
 import {
@@ -28,7 +29,7 @@ import { apiClient } from '../../api/apiClients';
 import { DASHBOARD_ACTIONS } from '../../redux/dashboard/actions';
 import Notifiche from '../Notifiche.page';
 
-describe('Notifiche Page ', async () => {
+describe('Notifiche Page ', () => {
   let result: RenderResult;
   let mock: MockAdapter;
   const originalMatchMedia = globalThis.matchMedia;
@@ -36,27 +37,27 @@ describe('Notifiche Page ', async () => {
 
   const notificationsPath = `/bff/v1/notifications/received?startDate=${encodeURIComponent(
     formatToTimezoneString(tenYearsAgo)
-  )}&endDate=${encodeURIComponent(formatToTimezoneString(today))}&size=10`;
+  )}&endDate=${encodeURIComponent(formatToTimezoneString(today))}&size=10&communicationType=ALL`;
   const notificationsDelegatedPath = `/bff/v1/notifications/received/delegated?startDate=${encodeURIComponent(
     formatToTimezoneString(tenYearsAgo)
   )}&endDate=${encodeURIComponent(formatToTimezoneString(today))}&size=10`;
 
   beforeAll(() => {
     mock = new MockAdapter(apiClient);
-    globalThis.ResizeObserver = vi.fn().mockImplementation(() => ({
-      observe: vi.fn(),
-      unobserve: vi.fn(),
-      disconnect: vi.fn(),
-    }));
+    globalThis.ResizeObserver = class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    };
   });
 
   afterEach(() => {
     mock.reset();
+    globalThis.matchMedia = originalMatchMedia;
   });
 
   afterAll(() => {
     mock.restore();
-    globalThis.matchMedia = originalMatchMedia;
     globalThis.ResizeObserver = originalResizeObserver;
   });
 
@@ -71,6 +72,7 @@ describe('Notifiche Page ', async () => {
     expect(mock.history.get[0].url).toContain('/bff/v1/notifications/received');
     const filterForm = result.getByTestId('filter-form');
     expect(filterForm).toBeInTheDocument();
+    expect(filterForm.querySelector('input[name="communicationType"]')).toBeInTheDocument();
     const notificationsTable = result.container.querySelector('table');
     expect(notificationsTable).toBeInTheDocument();
     const itemsPerPageSelector = result.queryByTestId('itemsPerPageSelector');
@@ -83,13 +85,27 @@ describe('Notifiche Page ', async () => {
     expect(groupSelector).not.toBeInTheDocument();
   });
 
+  it('does not render filters on desktop when there are no notifications and no filters applied', async () => {
+    mock.onGet(notificationsPath).reply(200, emptyNotificationsFromBe);
+
+    await act(async () => {
+      result = render(<Notifiche />);
+    });
+
+    expect(mock.history.get).toHaveLength(1);
+    expect(result.queryByTestId('filter-form')).not.toBeInTheDocument();
+    expect(result.queryByTestId('notificationsTable')).not.toBeInTheDocument();
+  });
+
   it('render page without notifications after filtering and remove filters', async () => {
     mock.onGet(notificationsPath).reply(200, notificationsDTO);
     mock
       .onGet(
         `/bff/v1/notifications/received?startDate=${encodeURIComponent(
           formatToTimezoneString(tenYearsAgo)
-        )}&endDate=${encodeURIComponent(formatToTimezoneString(getEndOfDay(tenYearsAgo)))}&size=10`
+        )}&endDate=${encodeURIComponent(
+          formatToTimezoneString(getEndOfDay(tenYearsAgo))
+        )}&size=10&communicationType=ALL`
       )
       .reply(200, emptyNotificationsFromBe);
     await act(async () => {
@@ -109,12 +125,13 @@ describe('Notifiche Page ', async () => {
       expect(mock.history.get[1].url).toContain('/bff/v1/notifications/received');
     });
     expect(result.container).toHaveTextContent(/empty-state.filtered/);
+    expect(result.getByTestId('filter-form')).toBeInTheDocument();
     // remove filters
     const routeContactsBtn = result.getByTestId('link-remove-filters');
     fireEvent.click(routeContactsBtn);
     await waitFor(() => {
       expect(mock.history.get).toHaveLength(3);
-      expect(mock.history.get[1].url).toContain('/bff/v1/notifications/received');
+      expect(mock.history.get[2].url).toContain('/bff/v1/notifications/received');
     });
     expect(result.container).not.toHaveTextContent(/empty-state.filtered/);
   });
@@ -125,7 +142,7 @@ describe('Notifiche Page ', async () => {
       .reply(200, { ...notificationsDTO, resultsPage: [notificationsDTO.resultsPage[0]] });
     const notificationsPathWithSize = `/bff/v1/notifications/received?startDate=${encodeURIComponent(
       formatToTimezoneString(tenYearsAgo)
-    )}&endDate=${encodeURIComponent(formatToTimezoneString(today))}&size=20`;
+    )}&endDate=${encodeURIComponent(formatToTimezoneString(today))}&size=20&communicationType=ALL`;
     mock.onGet(notificationsPathWithSize).reply(200, notificationsDTO);
     await act(async () => {
       result = render(<Notifiche />);
@@ -152,8 +169,11 @@ describe('Notifiche Page ', async () => {
     mock
       .onGet(notificationsPath)
       .reply(200, { ...notificationsDTO, resultsPage: [notificationsDTO.resultsPage[0]] });
-    const notificationsPathPageTwo =
-      notificationsPath + '&nextPagesKey=' + notificationsDTO.nextPagesKey[0];
+    const notificationsPathPageTwo = `/bff/v1/notifications/received?startDate=${encodeURIComponent(
+      formatToTimezoneString(tenYearsAgo)
+    )}&endDate=${encodeURIComponent(formatToTimezoneString(today))}&size=10&nextPagesKey=${
+      notificationsDTO.nextPagesKey[0]
+    }&communicationType=ALL`;
     mock
       .onGet(notificationsPathPageTwo)
       .reply(200, { ...notificationsDTO, resultsPage: [notificationsDTO.resultsPage[1]] });
@@ -185,7 +205,7 @@ describe('Notifiche Page ', async () => {
       formatToTimezoneString(tenYearsAgo)
     )}&endDate=${encodeURIComponent(
       formatToTimezoneString(today)
-    )}&iunMatch=ABCD-EFGH-ILMN-123456-A-1&size=10`;
+    )}&iunMatch=ABCD-EFGH-ILMN-123456-A-1&size=10&communicationType=ALL`;
     mock
       .onGet(notificationsPathFiltered)
       .reply(200, { ...notificationsDTO, resultsPage: [notificationsDTO.resultsPage[1]] });
@@ -248,6 +268,7 @@ describe('Notifiche Page ', async () => {
     expect(mock.history.get[0].url).toContain('/bff/v1/notifications/received/delegated');
     const filterForm = result.getByTestId('filter-form');
     expect(filterForm).toBeInTheDocument();
+    expect(filterForm.querySelector('input[name="communicationType"]')).not.toBeInTheDocument();
     const notificationsTable = result.container.querySelector('table');
     expect(notificationsTable).toBeInTheDocument();
     const itemsPerPageSelector = result.queryByTestId('itemsPerPageSelector');
@@ -325,6 +346,52 @@ describe('Notifiche Page ', async () => {
     expect(notificationsTableRows).toHaveLength(notificationGroup3.length);
   });
 
+  it('resets pagination and filters when switching to delegated notifications', async () => {
+    const delegatedNotificationsDTO = {
+      ...notificationsDTO,
+      nextPagesKey: [],
+      moreResult: false,
+    };
+
+    mock.onGet(notificationsDelegatedPath).reply(200, delegatedNotificationsDTO);
+
+    await act(async () => {
+      result = render(<Notifiche isDelegatedPage />, {
+        preloadedState: {
+          userState: {
+            user: userResponse,
+          },
+          dashboardState: {
+            ...dashboardPaginatedState,
+            filters: {
+              ...dashboardPaginatedState.filters,
+              iunMatch: 'QVNA-WYDP-KAHE-202504-X-1',
+            },
+          },
+        },
+      });
+    });
+
+    await waitFor(() => {
+      expect(mock.history.get).toHaveLength(1);
+    });
+
+    expect(mock.history.get[0].url).toBe(notificationsDelegatedPath);
+
+    const dashboardState = result.testStore.getState().dashboardState;
+
+    expect(dashboardState.isDelegatedPage).toBe(true);
+    expect(dashboardState.pagination.page).toBe(0);
+    expect(dashboardState.pagination.nextPagesKey).toEqual([]);
+    expect(dashboardState.pagination.moreResult).toBe(false);
+    expect(dashboardState.filters).toEqual({
+      startDate: undefined,
+      endDate: undefined,
+      communicationType: '',
+      iunMatch: '',
+    });
+  });
+
   it('renders page - mobile', async () => {
     globalThis.matchMedia = createMatchMedia(800);
     mock.onGet(notificationsPath).reply(200, notificationsDTO);
@@ -343,5 +410,139 @@ describe('Notifiche Page ', async () => {
     expect(itemsPerPageSelector).toBeInTheDocument();
     const pageSelector = result.queryByTestId('pageSelector');
     expect(pageSelector).toBeInTheDocument();
+  });
+
+  it('does not render filters on mobile when there are no notifications and no filters applied', async () => {
+    globalThis.matchMedia = createMatchMedia(800);
+    mock.onGet(notificationsPath).reply(200, emptyNotificationsFromBe);
+
+    await act(async () => {
+      result = render(<Notifiche />);
+    });
+
+    expect(mock.history.get).toHaveLength(1);
+    expect(result.queryByTestId('dialogToggle')).not.toBeInTheDocument();
+    expect(result.queryAllByTestId('mobileNotificationsCards')).toHaveLength(0);
+  });
+
+  it('keeps draft filters when switching between desktop and mobile', async () => {
+    mock.onGet(notificationsPath).reply(200, notificationsDTO);
+
+    await act(async () => {
+      result = render(<Notifiche />);
+    });
+
+    const desktopForm = result.getByTestId('filter-form');
+    await testInput(desktopForm, 'iunMatch', 'ABCD-EFGH-ILMN-123456-A-1');
+
+    globalThis.matchMedia = createMatchMedia(800);
+
+    result.rerender(<Notifiche />);
+
+    const toggleButton = result.getByTestId('dialogToggleButton');
+    fireEvent.click(toggleButton);
+
+    const mobileForm = await screen.findByTestId<HTMLFormElement>('filter-form');
+    expect(mobileForm.querySelector('input[name="iunMatch"]')).toHaveValue(
+      'ABCD-EFGH-ILMN-123456-A-1'
+    );
+  });
+
+  describe('new notifications dot', () => {
+    const receivedRegExp = new RegExp('/bff/v1/notifications/received');
+    const notificationsWithNew = notificationsDTO;
+    const notificationsWithoutNew = {
+      ...notificationsDTO,
+      resultsPage: notificationsDTO.resultsPage.map((n) => ({ ...n, isNewNotification: false })),
+    };
+
+    it('sets hasNewNotifications to true when the first page has unread notifications', async () => {
+      mock.onGet(receivedRegExp).reply(200, notificationsWithNew);
+      await act(async () => {
+        result = render(<Notifiche />);
+      });
+      expect(result.testStore.getState().generalInfoState.hasNewNotifications).toBe(true);
+    });
+
+    it('sets hasNewNotifications to false when the first page has no unread notifications', async () => {
+      mock.onGet(receivedRegExp).reply(200, notificationsWithoutNew);
+      await act(async () => {
+        result = render(<Notifiche />, {
+          preloadedState: {
+            generalInfoState: {
+              pendingDelegators: 0,
+              domicileBannerOpened: true,
+              hasNewNotifications: true,
+            },
+          },
+        });
+      });
+      expect(result.testStore.getState().generalInfoState.hasNewNotifications).toBe(false);
+    });
+
+    it('does not update the dot on the delegated page', async () => {
+      mock.onGet(receivedRegExp).reply(200, notificationsWithNew);
+      await act(async () => {
+        result = render(<Notifiche isDelegatedPage />, {
+          preloadedState: { userState: { user: userResponse } },
+        });
+      });
+      expect(result.testStore.getState().generalInfoState.hasNewNotifications).toBe(false);
+    });
+
+    it('keeps the dot value when navigating to another page', async () => {
+      mock.onGet(receivedRegExp).replyOnce(200, notificationsWithNew);
+      mock.onGet(receivedRegExp).replyOnce(200, notificationsWithoutNew);
+      await act(async () => {
+        result = render(<Notifiche />);
+      });
+      expect(result.testStore.getState().generalInfoState.hasNewNotifications).toBe(true);
+      // change page
+      const pageSelector = result.getByTestId('pageSelector');
+      const pageButtons = pageSelector?.querySelectorAll('button');
+      // the buttons are < 1 2 >
+      fireEvent.click(pageButtons[2]);
+      await waitFor(() => {
+        expect(mock.history.get).toHaveLength(2);
+      });
+      expect(result.testStore.getState().generalInfoState.hasNewNotifications).toBe(true);
+    });
+
+    it('recomputes the dot when the page size changes', async () => {
+      mock.onGet(receivedRegExp).replyOnce(200, notificationsWithoutNew);
+      mock.onGet(receivedRegExp).replyOnce(200, notificationsWithNew);
+      await act(async () => {
+        result = render(<Notifiche />);
+      });
+      expect(result.testStore.getState().generalInfoState.hasNewNotifications).toBe(false);
+      // change size
+      const itemsPerPageSelector = result.getByTestId('itemsPerPageSelector');
+      const itemsPerPageSelectorBtn = itemsPerPageSelector?.querySelector('button');
+      fireEvent.click(itemsPerPageSelectorBtn!);
+      const itemsPerPageList = screen.getAllByRole('menuitem');
+      fireEvent.click(itemsPerPageList[1]);
+      await waitFor(() => {
+        expect(mock.history.get).toHaveLength(2);
+      });
+      expect(result.testStore.getState().generalInfoState.hasNewNotifications).toBe(true);
+    });
+
+    it('does not recompute the dot when a filter is active', async () => {
+      mock.onGet(receivedRegExp).replyOnce(200, notificationsWithNew);
+      mock.onGet(receivedRegExp).replyOnce(200, notificationsWithoutNew);
+      await act(async () => {
+        result = render(<Notifiche />);
+      });
+      expect(result.testStore.getState().generalInfoState.hasNewNotifications).toBe(true);
+      // apply a filter
+      const form = result.container.querySelector('form') as HTMLFormElement;
+      await testInput(form, 'iunMatch', 'ABCD-EFGH-ILMN-123456-A-1');
+      const submitButton = form.querySelector(`button[type="submit"]`);
+      fireEvent.click(submitButton!);
+      await waitFor(() => {
+        expect(mock.history.get).toHaveLength(2);
+      });
+      expect(result.testStore.getState().generalInfoState.hasNewNotifications).toBe(true);
+    });
   });
 });

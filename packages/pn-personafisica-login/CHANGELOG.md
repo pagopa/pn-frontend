@@ -3,9 +3,333 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.27.0](https://github.com/pagopa/pn-frontend/compare/v2.26.2...v2.27.0) (2026-10-14)
+
+### Bug Fixes
+
+* align share capital formatting in footer ([73e0b31](https://github.com/pagopa/pn-frontend/commit/73e0b310f4c2da910e7ebac9b4f4377428686e6c))
+
+## [2.26.2](https://github.com/pagopa/pn-frontend/compare/v2.26.2-RC.0...v2.26.2) (2026-10-13)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+## [2.26.2-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.26.1...v2.26.2-RC.0) (2026-10-06)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+# [2.27.0-RC.3](https://github.com/pagopa/pn-frontend/compare/v2.27.0-RC.2...v2.27.0-RC.3) (2026-10-07)
+
+### Bug Fixes
+
+* **PN-21757:** serve IdP logos from local assets instead of IO CDN ([#2112](https://github.com/pagopa/pn-frontend/issues/2112)) ([3e4f6d9](https://github.com/pagopa/pn-frontend/commit/3e4f6d997b80370a8c2c089e579e2a5faeac1d6b))
+
+
+# [2.27.0-RC.1](https://github.com/pagopa/pn-frontend/compare/v2.27.0-RC.0...v2.27.0-RC.1) (2026-10-02)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+# [2.27.0-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.26.1...v2.27.0-RC.0) (2026-09-29)
+
+### Features
+
+* **PN-19280:** add legalfact inline with the description of the timeline event ([#2056](https://github.com/pagopa/pn-frontend/issues/2056)) ([aee42b4](https://github.com/pagopa/pn-frontend/commit/aee42b496a196200fb6492ff9650e6433de71313))
+* **PN-20236:** add campaigns list to PA ([#2049](https://github.com/pagopa/pn-frontend/issues/2049)) ([7d67bd0](https://github.com/pagopa/pn-frontend/commit/7d67bd04c87f3b8f4d96d285ffbb8a259a551576))
+* **PN-21259:** added disclaimer to support form ([#2073](https://github.com/pagopa/pn-frontend/issues/2073)) ([28708f6](https://github.com/pagopa/pn-frontend/commit/28708f682a4ea1c264059f3fe2afc024a54850e0))
+
+
+## [2.26.1](https://github.com/pagopa/pn-frontend/compare/v2.26.1-RC.0...v2.26.1) (2026-09-21)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+## [2.26.1-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.26.0...v2.26.1-RC.0) (2026-09-18)
+
+### Bug Fixes
+
+* **PN-21556:** removed blue background from spid selection buttons ([#2060](https://github.com/pagopa/pn-frontend/issues/2060)) ([8b0ccd6](https://github.com/pagopa/pn-frontend/commit/8b0ccd6f70e1fbf0c086f8a5a285b5a50f26c658))
+
+
+## [2.25.1](https://fbianchicodermine-GitHub/pagopa/pn-frontend/compare/v2.25.1-RC.0...v2.25.1) (2026-09-16)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+## [2.25.1-RC.0](https://fbianchicodermine-GitHub/pagopa/pn-frontend/compare/v2.25.0...v2.25.1-RC.0) (2026-09-15)
+
+### Bug Fixes
+
+* **PN-21519:** pass error code in SEND_LOGIN_FAILURE if access_denied ([#2052](https://fbianchicodermine-GitHub/pagopa/pn-frontend/issues/2052)) ([819b077](https://fbianchicodermine-GitHub/pagopa/pn-frontend/commits/819b07746b8435da74fea7ea900c45c5d6f2d424))
+
+
+# [2.26.0-RC.6](https://github.com/pagopa/pn-frontend/compare/v2.26.0-RC.5...v2.26.0-RC.6) (2026-09-14)
+
+### Bug Fixes
+
+* **PN-21493:** adjusted timeline layout ([#2048](https://github.com/pagopa/pn-frontend/issues/2048)) ([c1aa0cf](https://github.com/pagopa/pn-frontend/commit/c1aa0cf60ccf91a360b815abfb4d439a80c20df9))
+
+
+# [2.26.0-RC.5](https://fbianchicodermine-GitHub/pagopa/pn-frontend/compare/v2.26.0-RC.4...v2.26.0-RC.5) (2026-09-11)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+# [2.26.0-RC.3](https://github.com/pagopa/pn-frontend/compare/v2.26.0-RC.2...v2.26.0-RC.3) (2026-09-09)
+
+### Bug Fixes
+
+* **PN-21428:** fix padding in app io smart app banner ([#2036](https://github.com/pagopa/pn-frontend/issues/2036)) ([1425056](https://github.com/pagopa/pn-frontend/commit/1425056dfa1719eba787f0943a8a0c21d392430a))
+
+### Features
+
+* **PN-20767:** fix colors and add alerts ([#2032](https://github.com/pagopa/pn-frontend/issues/2032)) ([1d7f570](https://github.com/pagopa/pn-frontend/commit/1d7f570438ddcae07272a56a88dfc0f86a55e3ad))
+
+
+# [2.26.0-RC.1](https://github.com/pagopa/pn-frontend/compare/v2.26.0-RC.0...v2.26.0-RC.1) (2026-09-04)
+
+### Features
+
+* **PN-20767:** add new illustrations ([#2029](https://github.com/pagopa/pn-frontend/issues/2029)) ([41cda9c](https://github.com/pagopa/pn-frontend/commit/41cda9cb7eb01142445da6103e1d4a0caf242c05))
+* **PN-21141:** add MIBreadcrumbs on portals ([#2015](https://github.com/pagopa/pn-frontend/issues/2015)) ([0dc70c7](https://github.com/pagopa/pn-frontend/commit/0dc70c7297e063cdf302ff970d5314b060dc9918))
+
+
+# [2.26.0-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.25.0...v2.26.0-RC.0) (2026-09-01)
+
+### Features
+
+* **PN-20865:** dismiss io.italia.it CDN for App IO download links ([43e2e17](https://github.com/pagopa/pn-frontend/commit/43e2e177b25a120673b36372e5980221b32a868a))
+
+
+# [2.25.0](https://github.com/pagopa/pn-frontend/compare/v2.24.2...v2.25.0) (2026-08-06)
+
+
+
+# [2.25.0-RC.3](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.2...v2.25.0-RC.3) (2026-08-04)
+
+
+### Bug Fixes
+
+* **PN-20931:** preserve PG unread notifications indicator after refresh ([#1980](https://github.com/pagopa/pn-frontend/issues/1980)) ([57804fd](https://github.com/pagopa/pn-frontend/commit/57804fddd5bfbd0127b829eeab19a90385b183f1))
+* **PN-20933:** PG - added missed localization for not available tag ([#1978](https://github.com/pagopa/pn-frontend/issues/1978)) ([8884762](https://github.com/pagopa/pn-frontend/commit/88847622dc1984b50379e509e57ed11079a79673))
+
+
+
+# [2.25.0-RC.2](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.1...v2.25.0-RC.2) (2026-07-30)
+
+
+### Features
+
+* **PN-20879:** serve the OneIdentity login flow from the institutional /login route ([#1968](https://github.com/pagopa/pn-frontend/issues/1968)) ([f93ab98](https://github.com/pagopa/pn-frontend/commit/f93ab98f5ae247acf8e0cffca908ebb29748d6ae))
+
+
+
+# [2.25.0-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.24.1...v2.25.0-RC.0) (2026-07-24)
+
+
+### Bug Fixes
+
+* **PN-20130:** use children instead of description on MIAlert  ([#1934](https://github.com/pagopa/pn-frontend/issues/1934)) ([2350d4f](https://github.com/pagopa/pn-frontend/commit/2350d4f16c3f1d615af5074e034783d1aeebb37d))
+* **PN-20646:** add missing login assistance translation ([#1950](https://github.com/pagopa/pn-frontend/issues/1950)) ([a1df1b4](https://github.com/pagopa/pn-frontend/commit/a1df1b4fbc8fb2d7cb7414664c6ab92af0d03ac5))
+
+
+### Features
+
+* **PN-20243:** implemented MIBoxedModule ([#1955](https://github.com/pagopa/pn-frontend/issues/1955)) ([e7860c7](https://github.com/pagopa/pn-frontend/commit/e7860c7288fdfff889ed69d99f0335a1580f4ded))
+
+
+
+
+
+# [2.25.0-RC.3](https://github.com/pagopa/pn-frontend/compare/v2.25.0-RC.2...v2.25.0-RC.3) (2026-08-04)
+
+
+### Bug Fixes
+
+* **PN-20931:** preserve PG unread notifications indicator after refresh ([#1980](https://github.com/pagopa/pn-frontend/issues/1980)) ([57804fd](https://github.com/pagopa/pn-frontend/commit/57804fddd5bfbd0127b829eeab19a90385b183f1))
+* **PN-20933:** PG - added missed localization for not available tag ([#1978](https://github.com/pagopa/pn-frontend/issues/1978)) ([8884762](https://github.com/pagopa/pn-frontend/commit/88847622dc1984b50379e509e57ed11079a79673))
+
+
+
+
+
+# [2.25.0-RC.2](https://fbianchicodermine-github/pagopa/pn-frontend/compare/v2.25.0-RC.1...v2.25.0-RC.2) (2026-07-30)
+
+
+### Features
+
+* **PN-20879:** serve the OneIdentity login flow from the institutional /login route ([#1968](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1968)) ([f93ab98](https://fbianchicodermine-github/pagopa/pn-frontend/commit/f93ab98f5ae247acf8e0cffca908ebb29748d6ae))
+
+
+
+
+
+# [2.25.0](https://github.com/pagopa/pn-frontend/compare/v2.24.1...v2.25.0) (2026-07-24)
+
+
+### Bug Fixes
+
+* **PN-20130:** use children instead of description on MIAlert  ([#1934](https://github.com/pagopa/pn-frontend/issues/1934)) ([2350d4f](https://github.com/pagopa/pn-frontend/commit/2350d4f16c3f1d615af5074e034783d1aeebb37d))
+* **PN-20646:** add missing login assistance translation ([#1950](https://github.com/pagopa/pn-frontend/issues/1950)) ([a1df1b4](https://github.com/pagopa/pn-frontend/commit/a1df1b4fbc8fb2d7cb7414664c6ab92af0d03ac5))
+
+
+### Features
+
+* **PN-20243:** implemented MIBoxedModule ([#1955](https://github.com/pagopa/pn-frontend/issues/1955)) ([e7860c7](https://github.com/pagopa/pn-frontend/commit/e7860c7288fdfff889ed69d99f0335a1580f4ded))
+
+
+
+
+
+## [2.24.2](https://github.com/pagopa/pn-frontend/compare/v2.24.2-RC.0...v2.24.2) (2026-08-06)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+## [2.24.2-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.24.1...v2.24.2-RC.0) (2026-08-06)
+
+
+### Features
+
+* **PN-20886:** implemented statistics maintenance alert ([#1990](https://github.com/pagopa/pn-frontend/issues/1990)) ([4760e5e](https://github.com/pagopa/pn-frontend/commit/4760e5e72daa91d636e2f9e28b9094df45bb1114))
+
+
+
+
+
+## [2.24.1](https://fbianchicodermine-github/pagopa/pn-frontend/compare/v2.24.1-RC.0...v2.24.1) (2026-07-08)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+## [2.24.1-RC.0](https://fbianchicodermine-github/pagopa/pn-frontend/compare/v2.24.0...v2.24.1-RC.0) (2026-07-07)
+
+
+### Bug Fixes
+
+* **PN-20461:** rename oidc api ([#1939](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1939)) ([4d2c8ea](https://fbianchicodermine-github/pagopa/pn-frontend/commit/4d2c8ea187a01d7817d64298133a7a7642195bbb))
+
+
+
+
+
+# [2.24.0](https://github.com/pagopa/pn-frontend/compare/v2.24.0-RC.4...v2.24.0) (2026-06-22)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+# [2.24.0-RC.2](https://github.com/pagopa/pn-frontend/compare/v2.24.0-RC.1...v2.24.0-RC.2) (2026-06-16)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+# [2.24.0-RC.1](https://github.com/pagopa/pn-frontend/compare/v2.24.0-RC.0...v2.24.0-RC.1) (2026-06-09)
+
+
+### Features
+
+* **PN-19310:** migrate alerts to MIAlert ([#1914](https://github.com/pagopa/pn-frontend/issues/1914)) ([3ca9b6f](https://github.com/pagopa/pn-frontend/commit/3ca9b6f48a6570581834b3137c6ea68525a1ca6a))
+
+
+
+
+
+# [2.24.0-RC.0](https://github.com/pagopa/pn-frontend/compare/v2.23.0...v2.24.0-RC.0) (2026-06-08)
+
+
+### Bug Fixes
+
+* **PN-19419:** enhance mixpanel tracking with transport option ([#1891](https://github.com/pagopa/pn-frontend/issues/1891)) ([1b348c5](https://github.com/pagopa/pn-frontend/commit/1b348c544325972a9ab8a31394ade9e5aa4f7f86))
+* **PN-19701:** add error_description to error callback ([4c9c5da](https://github.com/pagopa/pn-frontend/commit/4c9c5daf5d79a63f8d8cabb4c638aa6e9db83521))
+* **PN-19701:** remove oidc-state API ([#1894](https://github.com/pagopa/pn-frontend/issues/1894)) ([dc67247](https://github.com/pagopa/pn-frontend/commit/dc672474c2cbf952bb8071beac3f9ff3436098c2))
+* **PN-19839:** append rapid access params to oidc-authorize ([#1870](https://github.com/pagopa/pn-frontend/issues/1870)) ([2749fd0](https://github.com/pagopa/pn-frontend/commit/2749fd0ee08317258a18f3f3cf5e77eabb4b172e))
+* **PN-20014:** close IDP select dialog before navigating ([#1916](https://github.com/pagopa/pn-frontend/issues/1916)) ([a4868c6](https://github.com/pagopa/pn-frontend/commit/a4868c654dcefd4298e34910ac9ec1b36ae46542))
+* **PN-20014:** update translations of MISpidSelectOIDialog and track mixpanel event of unavailable IDP ([#1919](https://github.com/pagopa/pn-frontend/issues/1919)) ([ef9ada9](https://github.com/pagopa/pn-frontend/commit/ef9ada9aa9d1033d1250e6851435943269ffcc0d))
+* **PN-20069:** redirect to login when error is already handled by OneIdentity ([#1906](https://github.com/pagopa/pn-frontend/issues/1906)) ([bb916fd](https://github.com/pagopa/pn-frontend/commit/bb916fdc971c79c65c398826333db909aab5c644))
+
+
+### Features
+
+* **PN-17000:** empty state and skeletons on spid select dialog ([#1866](https://github.com/pagopa/pn-frontend/issues/1866)) ([e2beaac](https://github.com/pagopa/pn-frontend/commit/e2beaac2583affb5f1199f781997496c349a3e2f))
+* **PN-19699, PN-19700:** UI of OneIdentity login page and fetch IDPS ([#1862](https://github.com/pagopa/pn-frontend/issues/1862)) ([6b0cbda](https://github.com/pagopa/pn-frontend/commit/6b0cbda3bce28e7ca22bf69559caf18adf561286))
+* **PN-19701:** handle OneIdentity callback and errors ([#1873](https://github.com/pagopa/pn-frontend/issues/1873)) ([2d0889f](https://github.com/pagopa/pn-frontend/commit/2d0889fbb8b181383182e59b96c5de7c9e066836))
+* **PN-19839:** fetch oidc-authorize and redirect to IDP login page ([#1869](https://github.com/pagopa/pn-frontend/issues/1869)) ([7211969](https://github.com/pagopa/pn-frontend/commit/721196983e95f3b1920f5e182c77aa31d56f7778))
+* **PN-19967:** update PG OneTrust cookie banner assets ([#1908](https://github.com/pagopa/pn-frontend/issues/1908)) ([b62ddea](https://github.com/pagopa/pn-frontend/commit/b62ddeae31857092d6b3c38eed80e585cfeaa64f))
+* **PN-20014:** import new MISpidSelectOIDialog component from mui-italia ([#1902](https://github.com/pagopa/pn-frontend/issues/1902)) ([4f97aa7](https://github.com/pagopa/pn-frontend/commit/4f97aa79508f529b49e7b67eb66b24f938895433))
+
+
+
+
+
+# [2.23.0](https://github.com/pagopa/pn-frontend/compare/v2.23.0-RC.4...v2.23.0) (2026-05-06)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+# [2.23.0-RC.2](https://github.com/pagopa/pn-frontend/compare/v2.22.3...v2.23.0-RC.2) (2026-04-29)
+
+**Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
 ## [2.22.3](https://github.com/pagopa/pn-frontend/compare/v2.22.3-RC.0...v2.22.3) (2026-04-24)
 
 **Note:** Version bump only for package @pagopa-pn/pn-personafisica-login
+
+
+
+
+
+# [2.23.0-RC.0](https://fbianchicodermine-github/pagopa/pn-frontend/compare/v2.22.2...v2.23.0-RC.0) (2026-04-22)
+
+
+### Bug Fixes
+
+* **PN-18026:** save rapid access params in local storage on iOS devices ([#1816](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1816)) ([5e0c9de](https://fbianchicodermine-github/pagopa/pn-frontend/commit/5e0c9de0d73406ba040717b34635fbdea1957354))
+* **PN-19097:** keep ToS confirm button enabled and show inline validation error ([#1803](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1803)) ([302037e](https://fbianchicodermine-github/pagopa/pn-frontend/commit/302037e3ff5f14ffd2abca23da748f5c5f210e42))
+
+
+### Features
+
+* **PN-11774:** use optional path param in new api key ([#1809](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1809)) ([3a13539](https://fbianchicodermine-github/pagopa/pn-frontend/commit/3a1353925e78061fc4a38c8ead2ad16d0de05263))
+* **PN-18800:** Inject UTM params for AAR QR code and TPP landing ([#1774](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1774)) ([ad3ce7f](https://fbianchicodermine-github/pagopa/pn-frontend/commit/ad3ce7f5eeefe31cf85f67884c848158546bc30a))
+* **PN-19006:** add SERCQ service practice statement link on footer ([#1804](https://fbianchicodermine-github/pagopa/pn-frontend/issues/1804)) ([654a848](https://fbianchicodermine-github/pagopa/pn-frontend/commit/654a848ab5605dbec7e6c55f96516a9313ffe7ec))
 
 
 

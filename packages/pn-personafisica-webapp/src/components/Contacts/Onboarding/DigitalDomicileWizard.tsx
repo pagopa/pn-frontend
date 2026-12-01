@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { Button, Link, Typography } from '@mui/material';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import { Typography } from '@mui/material';
 import {
   ConsentActionType,
   ConsentType,
@@ -12,7 +12,7 @@ import {
   PnWizardStep,
   SERCQ_SEND_VALUE,
 } from '@pagopa-pn/pn-commons';
-import { ButtonNaked, IllusMICompleted, IllusMIQuick } from '@pagopa/mui-italia';
+import { IllusMICompleted, IllusMIQuick, MIButton } from '@pagopa/mui-italia';
 
 import {
   ContactState,
@@ -31,12 +31,7 @@ import {
   IOAllowedValues,
   SaveDigitalAddressParams,
 } from '../../../models/contacts';
-import {
-  NOTIFICHE,
-  ONBOARDING,
-  PRIVACY_POLICY,
-  TERMS_OF_SERVICE_SERCQ_SEND,
-} from '../../../navigation/routes.const';
+import { NOTIFICHE, ONBOARDING } from '../../../navigation/routes.const';
 import {
   acceptSercqSendTos,
   createOrUpdateAddress,
@@ -46,6 +41,7 @@ import { contactsSelectors } from '../../../redux/contact/reducers';
 import { useAppDispatch, useAppSelector } from '../../../redux/hooks';
 import PFEventStrategyFactory from '../../../utility/MixpanelUtils/PFEventStrategyFactory';
 import { normalizeContactValue } from '../../../utility/contacts.utility';
+import SercqSendDisclaimer from '../SercqSendDisclaimer';
 import ChooseDigitalDomicileStep from './ChooseDigitalDomicileStep';
 import EmailStep from './EmailStep';
 import IoStep from './IoStep';
@@ -396,16 +392,15 @@ const DigitalDomicileWizard: React.FC = () => {
     }
 
     return (
-      <ButtonNaked
+      <MIButton
+        variant="text"
         onClick={handlePrevious}
-        color="primary"
-        size="medium"
         data-testid="prev-button"
-        startIcon={<ArrowBackIcon />}
+        startIcon={<ArrowBackRoundedIcon />}
         sx={{ mt: { xs: 2, md: 0 } }}
       >
         {t('button.indietro', { ns: 'common' })}
-      </ButtonNaked>
+      </MIButton>
     );
   };
 
@@ -415,54 +410,16 @@ const DigitalDomicileWizard: React.FC = () => {
     }
 
     return (
-      <Button
+      <MIButton
         variant={isIoStep && !isIoEnabled ? 'outlined' : 'contained'}
         onClick={() => void handleNext()}
-        color="primary"
-        size="medium"
         sx={{ width: { xs: '100%', md: 'auto' }, ml: { md: 'auto' } }}
         data-testid="next-button"
       >
         {getNextButtonLabel()}
-      </Button>
+      </MIButton>
     );
   };
-
-  const getSendDisclaimer = () => (
-    <Typography mb={3} variant="body2" fontSize="14px" color="text.secondary">
-      <Trans
-        i18nKey="onboarding.digital-domicile.summary.disclaimer"
-        ns="recapiti"
-        components={[
-          <Link
-            key="privacy-policy"
-            sx={{
-              cursor: 'pointer',
-              textDecoration: 'none !important',
-              fontWeight: 'bold',
-            }}
-            data-testid="privacy-link"
-            href={PRIVACY_POLICY}
-            target="_blank"
-            rel="noopener"
-          />,
-
-          <Link
-            key="tos"
-            sx={{
-              cursor: 'pointer',
-              textDecoration: 'none !important',
-              fontWeight: 'bold',
-            }}
-            data-testid="tos-link"
-            href={TERMS_OF_SERVICE_SERCQ_SEND}
-            target="_blank"
-            rel="noopener"
-          />,
-        ]}
-      />
-    </Typography>
-  );
 
   const feedbackTitle = isPecMode
     ? t('onboarding.digital-domicile.feedback.pec.title')
@@ -595,9 +552,9 @@ const DigitalDomicileWizard: React.FC = () => {
         exitButton: {
           onClick: exit,
           sx: {
-            color: '#0E0F13',
+            color: 'text.primary',
             '&:hover': {
-              color: '#0E0F13',
+              color: 'text.primary',
             },
           },
         },
@@ -612,7 +569,9 @@ const DigitalDomicileWizard: React.FC = () => {
           buttonText: t('button.understand', { ns: 'common' }),
           onClick: goToNotifications,
         },
-        belowStepContent: showSummaryDisclaimer ? getSendDisclaimer() : undefined,
+        belowStepContent: showSummaryDisclaimer ? (
+          <SercqSendDisclaimer i18nKey="onboarding.digital-domicile.summary.disclaimer" />
+        ) : undefined,
         ...(isChoiceStep || isIoStep
           ? {
               stepContainer: {

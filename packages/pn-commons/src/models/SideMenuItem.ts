@@ -4,9 +4,11 @@ export interface SideMenuItem {
   label: string;
   icon?: SvgIconComponent | (() => JSX.Element);
   route: string;
+  additionalRoutes?: Array<string>;
   children?: Array<SideMenuItem>;
   dotBadge?: boolean;
-  rightBadgeNotification? : number;
+  dotNotification?: boolean;
+  rightBadgeNotification?: number;
   notSelectable?: boolean;
   action?: () => void;
 }

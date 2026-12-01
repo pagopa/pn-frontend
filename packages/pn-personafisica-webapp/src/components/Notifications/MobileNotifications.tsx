@@ -1,8 +1,8 @@
-import { Fragment, useRef } from 'react';
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { Grid } from '@mui/material';
 import {
   CardElement,
@@ -10,32 +10,35 @@ import {
   MobileNotificationsSort,
   Notification,
   NotificationColumnData,
-  NotificationsDataSwitch,
+  NotificationCommunicationType,
+  NotificationsRecipientDataSwitch,
   PnCard,
   PnCardActions,
   PnCardContent,
   PnCardContentItem,
-  PnCardHeader,
-  PnCardHeaderItem,
   PnCardsList,
+  RecipientNotification,
   Row,
   Sort,
 } from '@pagopa-pn/pn-commons';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { MIButton } from '@pagopa/mui-italia';
 
 import * as routes from '../../navigation/routes.const';
 import { Delegator } from '../../redux/delegation/types';
-import FilterNotifications from './FilterNotifications';
 import NotificationsEmptyState from './NotificationsEmptyState';
 
 type Props = {
-  notifications: Array<Notification>;
+  notifications: Array<RecipientNotification>;
   /** Card sort */
-  sort?: Sort<NotificationColumnData>;
+  sort?: Sort<NotificationColumnData<RecipientNotification>>;
   /** The function to be invoked if the user change sorting */
-  onChangeSorting?: (s: Sort<NotificationColumnData>) => void;
+  onChangeSorting?: (s: Sort<NotificationColumnData<RecipientNotification>>) => void;
   /** Delegator */
   currentDelegator?: Delegator;
+  /** True when at least one filter is active */
+  filtersApplied: boolean;
+  /** The function to be invoked if the user clicks on clean filters button */
+  onCleanFilters: () => void;
 };
 
 /**
@@ -50,29 +53,35 @@ type Props = {
  */
 const IS_SORT_ENABLED = false;
 
-const MobileNotifications = ({ notifications, sort, onChangeSorting, currentDelegator }: Props) => {
+const MobileNotifications = ({
+  notifications,
+  sort,
+  onChangeSorting,
+  currentDelegator,
+  filtersApplied,
+  onCleanFilters,
+}: Props) => {
   const navigate = useNavigate();
   const { t } = useTranslation('notifiche');
-  const filterNotificationsRef = useRef({ filtersApplied: false, cleanFilters: () => void 0 });
 
-  const cardBody: Array<CardElement<Notification>> = [
+  const cardBody: Array<CardElement<RecipientNotification>> = [
+    {
+      id: 'sentAt',
+      label: t('table.data'),
+    },
     {
       id: 'sender',
       label: t('table.mittente'),
       mode: 'truncate',
+      wrapValueInTypography: false,
     },
     {
       id: 'subject',
       label: t('table.oggetto'),
-      mode: 'truncate',
-    },
-    {
-      id: 'iun',
-      label: t('table.iun'),
     },
   ];
 
-  const cardData: Array<Row<Notification>> = notifications.map((n) => ({
+  const cardData: Array<Row<RecipientNotification>> = notifications.map((n) => ({
     ...n,
     id: n.iun,
   }));
@@ -100,17 +109,19 @@ const MobileNotifications = ({ notifications, sort, onChangeSorting, currentDele
     );
     /* eslint-enable functional/immutable-data */
     return arr;
-  }, [] as Array<CardSort<Notification>>);
-
-  const filtersApplied: boolean = filterNotificationsRef.current.filtersApplied;
+  }, [] as Array<CardSort<RecipientNotification>>);
 
   // Navigation handlers
-  const handleRowClick = (row: Row<Notification>) => {
+  const handleRowClick = (row: Row<RecipientNotification>) => {
+    const { iun, communicationType } = row;
+
     if (currentDelegator) {
-      navigate(routes.GET_DETTAGLIO_NOTIFICA_DELEGATO_PATH(row.iun, currentDelegator.mandateId));
-    } else {
-      navigate(routes.GET_DETTAGLIO_NOTIFICA_PATH(row.iun));
+      return navigate(routes.GET_DETTAGLIO_NOTIFICA_DELEGATO_PATH(iun, currentDelegator.mandateId));
     }
+
+    return communicationType === NotificationCommunicationType.LEGAL
+      ? navigate(routes.GET_DETTAGLIO_NOTIFICA_PATH(iun))
+      : navigate(routes.GET_DETTAGLIO_COMUNICAZIONE_PATH(iun));
   };
 
   const showFilters = notifications?.length > 0 || filtersApplied;
@@ -118,14 +129,7 @@ const MobileNotifications = ({ notifications, sort, onChangeSorting, currentDele
   return (
     <Fragment>
       <Grid container direction="row" sx={{ marginBottom: '16px' }}>
-        <Grid item xs={6}>
-          <FilterNotifications
-            ref={filterNotificationsRef}
-            showFilters={showFilters}
-            currentDelegator={currentDelegator}
-          />
-        </Grid>
-        <Grid item xs={6} textAlign="right">
+        <Grid item xs={12} textAlign="right">
           {/**
            * Refers to PN-1741
            * See the comment above, where IS_SORT_ENABLE is declared!
@@ -146,47 +150,22 @@ const MobileNotifications = ({ notifications, sort, onChangeSorting, currentDele
         <PnCardsList>
           {cardData.map((data) => (
             <PnCard key={data.id} testId="mobileNotificationsCards">
-              <PnCardHeader
-                headerGridProps={{
-                  direction: { xs: 'row', sm: 'row' },
-                  alignItems: { xs: 'flex-start', sm: 'center' },
-                }}
-              >
-                <PnCardHeaderItem
-                  gridProps={{
-                    xs: 4,
-                    sm: 5,
-                  }}
-                  position="left"
-                >
-                  <NotificationsDataSwitch data={data} type="sentAt" />
-                </PnCardHeaderItem>
-                <PnCardHeaderItem
-                  gridProps={{
-                    xs: 8,
-                    sm: 7,
-                  }}
-                  position="right"
-                >
-                  <NotificationsDataSwitch data={data} type="notificationStatus" />
-                </PnCardHeaderItem>
-              </PnCardHeader>
-              <PnCardContent>
+              <PnCardContent sx={{ mt: 0 }}>
                 {cardBody.map((body) => (
                   <PnCardContentItem key={body.id} label={body.label} mode={body.mode}>
-                    <NotificationsDataSwitch data={data} type={body.id} />
+                    <NotificationsRecipientDataSwitch data={data} type={body.id} />
                   </PnCardContentItem>
                 ))}
               </PnCardContent>
               <PnCardActions>
-                <ButtonNaked
-                  id="go-to-detail"
+                <MIButton
+                  variant="text"
                   onClick={() => handleRowClick(data)}
-                  endIcon={<ArrowForwardIcon />}
-                  color="primary"
+                  endIcon={<ArrowForwardRoundedIcon />}
+                  data-testid="go-to-detail"
                 >
-                  {t('table.show-detail')}
-                </ButtonNaked>
+                  {t('table.open')}
+                </MIButton>
               </PnCardActions>
             </PnCard>
           ))}
@@ -194,7 +173,7 @@ const MobileNotifications = ({ notifications, sort, onChangeSorting, currentDele
       ) : (
         <NotificationsEmptyState
           filtersApplied={filtersApplied}
-          filterNotificationsRef={filterNotificationsRef}
+          onCleanFilters={onCleanFilters}
           currentDelegator={currentDelegator}
         />
       )}

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Block, Delete, Sync } from '@mui/icons-material';
-import { Button, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import {
   EmptyState,
   KnownSentiment,
@@ -10,6 +10,7 @@ import {
   today,
   useHasPermissions,
 } from '@pagopa-pn/pn-commons';
+import { MIButton } from '@pagopa/mui-italia';
 
 import {
   BffVirtualKeyStatusRequestStatusEnum,
@@ -18,6 +19,7 @@ import {
   VirtualKeyStatus,
 } from '../../generated-client/pg-apikeys';
 import { ModalApiKeyView } from '../../models/ApiKeys';
+import { PGEventsType } from '../../models/PGEventsType';
 import { PNRole } from '../../models/User';
 import {
   changeVirtualApiKeyStatus,
@@ -27,6 +29,7 @@ import {
 } from '../../redux/apikeys/actions';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { RootState } from '../../redux/store';
+import PGEventStrategyFactory from '../../utility/MixpanelUtils/PGEventStrategyFactory';
 import ApiKeyModal from './ApiKeyModal';
 import { ShowCodesInput } from './ShowCodesInput';
 import VirtualKeysTable from './VirtualKeysTable';
@@ -69,6 +72,10 @@ const VirtualKeys: React.FC = () => {
   }, []);
 
   const handleGenerateVirtualKey = () => {
+    PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_API_START, {
+      API_type: 'personal',
+    });
+
     dispatch(
       createVirtualApiKey({
         name: `${t('virtualKeys.default')}${formatDate(today.toISOString(), false, '')}`,
@@ -76,6 +83,10 @@ const VirtualKeys: React.FC = () => {
     )
       .unwrap()
       .then((response) => {
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_API_UX_SUCCESS, {
+          API_type: 'personal',
+        });
+
         const newVirtualKey: VirtualKey = { value: response.virtualKey };
         setModal({ view: ModalApiKeyView.VIEW, virtualKey: newVirtualKey });
         fetchVirtualKeys();
@@ -135,11 +146,11 @@ const VirtualKeys: React.FC = () => {
         }}
         data-testid="virtualKeys"
       >
-        <Typography variant="h6" sx={{ mb: { xs: 3, lg: 0 } }}>
+        <Typography component="h2" variant="h6" sx={{ mb: { xs: 3, lg: 0 } }}>
           {t('virtualKeys.title')}
         </Typography>
         {isCreationEnabled && (
-          <Button
+          <MIButton
             id="generate-virtual-key"
             data-testid="generateVirtualKey"
             variant="contained"
@@ -147,7 +158,7 @@ const VirtualKeys: React.FC = () => {
             onClick={handleGenerateVirtualKey}
           >
             {t('virtualKeys.new-key-button')}
-          </Button>
+          </MIButton>
         )}
       </Stack>
 

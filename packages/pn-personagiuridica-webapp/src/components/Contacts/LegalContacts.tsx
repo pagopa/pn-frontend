@@ -2,14 +2,21 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import ConstructionIcon from '@mui/icons-material/Construction';
-import LaptopChromebookIcon from '@mui/icons-material/LaptopChromebook';
-import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
-import SavingsIcon from '@mui/icons-material/Savings';
-import TouchAppIcon from '@mui/icons-material/TouchApp';
-import { Alert, Box, Button, Chip, ChipOwnProps, Stack, Typography } from '@mui/material';
+import ConstructionRoundedIcon from '@mui/icons-material/ConstructionRounded';
+import PowerSettingsNewRoundedIcon from '@mui/icons-material/PowerSettingsNewRounded';
+import { Box, Stack, Typography } from '@mui/material';
 import { PnInfoCard, appStateActions, appStorage, useIsMobile } from '@pagopa-pn/pn-commons';
+import {
+  IllusMIDesktop,
+  IllusMIEmailValidation,
+  IllusMISavingMoney,
+  MIAlert,
+  MIButton,
+  MIChip,
+  MIChipProps,
+} from '@pagopa/mui-italia';
 
+import { PGEventsType } from '../../models/PGEventsType';
 import { AddressType, ChannelType } from '../../models/contacts';
 import {
   DIGITAL_DOMICILE_ACTIVATION,
@@ -18,6 +25,7 @@ import {
 import { deleteAddress } from '../../redux/contact/actions';
 import { contactsSelectors } from '../../redux/contact/reducers';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import PGEventStrategyFactory from '../../utility/MixpanelUtils/PGEventStrategyFactory';
 import DeleteDialog from './DeleteDialog';
 import PecContactItem from './PecContactItem';
 import SpecialContacts from './SpecialContacts';
@@ -27,7 +35,7 @@ const EmptyLegalContacts = () => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
 
-  const infoIcons = [LaptopChromebookIcon, SavingsIcon, TouchAppIcon];
+  const infoIcons = [IllusMIDesktop, IllusMISavingMoney, IllusMIEmailValidation];
   const sercqSendInfoList: Array<{ title: string; description: string }> = t(
     'legal-contacts.sercq-send-info-list',
     {
@@ -48,12 +56,19 @@ const EmptyLegalContacts = () => {
         justifyContent="space-between"
         sx={{ mb: 3 }}
       >
-        {infoIcons.map((Icon, index) => {
+        {infoIcons.map((IllustrationSvg, index) => {
           const title = sercqSendInfoList[index]?.title;
           const description = sercqSendInfoList[index]?.description;
           return (
-            <Stack key={title} direction={{ xs: 'row', lg: 'column' }} spacing={2}>
-              <Icon sx={{ height: '24px', width: '24px', color: '#35C1EC' }} />
+            <Stack
+              key={title}
+              direction={{ xs: 'row', lg: 'column' }}
+              spacing={2}
+              alignItems={{ xs: 'center', lg: 'flex-start' }}
+              flex={{ lg: 1 }}
+              flexBasis={{ lg: 0 }}
+            >
+              <IllustrationSvg size={40} />
               <Box>
                 <Typography variant="body2" fontWeight={600} mb={1}>
                   {title}
@@ -64,13 +79,16 @@ const EmptyLegalContacts = () => {
           );
         })}
       </Stack>
-      <Button
+      <MIButton
         variant="contained"
         fullWidth={isMobile}
-        onClick={() => navigate(DIGITAL_DOMICILE_ACTIVATION)}
+        onClick={() => {
+          PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_DIGITAL_DOMICILE_START);
+          navigate(DIGITAL_DOMICILE_ACTIVATION);
+        }}
       >
         {t('button.start')}
-      </Button>
+      </MIButton>
     </>
   );
 };
@@ -97,7 +115,7 @@ const LegalContacts = () => {
 
   type SubtitleParams = {
     label: string;
-    color: ChipOwnProps['color'];
+    color: MIChipProps['color'];
   };
 
   const getSubtitle = () => {
@@ -111,7 +129,7 @@ const LegalContacts = () => {
     } else if (hasNoDefaultLegalAddress) {
       params = {
         label: t('status.inactive', { ns: 'recapiti' }),
-        color: 'default',
+        color: 'neutral',
       };
     } else {
       params = {
@@ -119,7 +137,7 @@ const LegalContacts = () => {
         color: 'success',
       };
     }
-    return <Chip {...params} sx={{ mb: 2 }} />;
+    return <MIChip {...params} sx={{ mb: 2 }} />;
   };
 
   const deleteConfirmHandler = () => {
@@ -133,9 +151,17 @@ const LegalContacts = () => {
     )
       .unwrap()
       .then(() => {
+        PGEventStrategyFactory.triggerEvent(
+          PGEventsType.SEND_PG_REMOVE_DIGITAL_DOMICILE_UX_SUCCESS
+        );
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_DIGITAL_DOMICILE, {
+          value: 'not_available',
+        });
+
         if (channelType === ChannelType.SERCQ_SEND) {
           appStorage.domicileBanner.enable();
         }
+
         dispatch(
           appStateActions.addSuccess({
             title: '',
@@ -152,26 +178,24 @@ const LegalContacts = () => {
   const getActions = () =>
     isActive
       ? [
-          <Button
-            key="manage"
-            variant="naked"
-            color="primary"
-            startIcon={<ConstructionIcon />}
-            onClick={() => navigate(DIGITAL_DOMICILE_MANAGEMENT)}
-            sx={{ p: '10px 16px' }}
-          >
-            {t('button.manage')}
-          </Button>,
-          <Button
-            key="disable"
-            variant="naked"
-            color="error"
-            startIcon={<PowerSettingsNewIcon />}
-            onClick={() => setModalOpen(true)}
-            sx={{ p: '10px 16px' }}
-          >
-            {t('button.disable')}
-          </Button>,
+          {
+            key: 'manage',
+            label: t('button.manage'),
+            icon: <ConstructionRoundedIcon />,
+            onClick: () => navigate(DIGITAL_DOMICILE_MANAGEMENT),
+          },
+          {
+            key: 'disable',
+            label: t('button.disable'),
+            icon: <PowerSettingsNewRoundedIcon />,
+            destructive: true,
+            onClick: () => {
+              PGEventStrategyFactory.triggerEvent(
+                PGEventsType.SEND_PG_REMOVE_DIGITAL_DOMICILE_START
+              );
+              setModalOpen(true);
+            },
+          },
         ]
       : undefined;
 
@@ -181,6 +205,8 @@ const LegalContacts = () => {
     <PnInfoCard
       title={
         <Typography
+          component="span"
+          display="block"
           variant="h6"
           fontSize={{ xs: '22px', lg: '24px' }}
           fontWeight={700}
@@ -192,7 +218,7 @@ const LegalContacts = () => {
       }
       subtitle={getSubtitle()}
       actions={getActions()}
-      expanded={isActive}
+      mobileCollapsible={!isActive}
       slotProps={{ Card: { 'data-testid': 'legalContacts' } }}
     >
       {(isValidatingPec || hasPecActive) && <PecContactItem />}
@@ -209,9 +235,9 @@ const LegalContacts = () => {
         </Typography>
       )}
       {(isValidatingPec || hasPecActive) && (
-        <Alert severity="info" sx={{ mt: 2 }}>
+        <MIAlert severity="info" sx={{ mt: 2 }}>
           {t(`legal-contacts.pec-disclaimer`, { ns: 'recapiti' })}
-        </Alert>
+        </MIAlert>
       )}
       {showSpecialContactsSection && <SpecialContacts addressType={AddressType.LEGAL} />}
       <DeleteDialog

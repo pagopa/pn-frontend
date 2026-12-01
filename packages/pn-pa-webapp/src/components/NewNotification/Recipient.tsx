@@ -12,8 +12,8 @@ import * as yup from 'yup';
 
 import { Add, Delete } from '@mui/icons-material';
 import {
-  Alert,
   Box,
+  Button,
   FormControl,
   FormControlLabel,
   FormLabel,
@@ -24,7 +24,7 @@ import {
   Typography,
 } from '@mui/material';
 import { PhysicalAddressLookup, RecipientType, dataRegex } from '@pagopa-pn/pn-commons';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { MIAlert, MIButton } from '@pagopa/mui-italia';
 
 import {
   NewNotificationDigitalAddressType,
@@ -349,9 +349,10 @@ const Recipient: React.FC<Props> = ({
                 <FormBox testid="RecipientFormBox">
                   {/* Soggetto giuridico */}
                   <Stack direction="row" justifyContent="space-between">
-                    <FormBoxTitle text={`${t('legal-entity')}*`} />
+                    <FormBoxTitle text={`${t('legal-entity')}`} />
                     {values.recipients.length > 1 && (
-                      <ButtonNaked
+                      <MIButton
+                        variant="text"
                         data-testid="DeleteRecipientIcon"
                         aria-label={t('remove-recipient')}
                         onClick={() =>
@@ -365,9 +366,10 @@ const Recipient: React.FC<Props> = ({
                         }
                       >
                         <Delete color="error" />
-                      </ButtonNaked>
+                      </MIButton>
                     )}
                   </Stack>
+                  <FormBoxSubtitle text={t('recipient-info-subtitle')} />
                   <Box mt={3} mb={1}>
                     <FormControl>
                       <RadioGroup
@@ -408,7 +410,8 @@ const Recipient: React.FC<Props> = ({
                           values.recipients[index].recipientType === RecipientType.PG
                             ? 'recipient-organization-tax-id'
                             : 'recipient-citizen-tax-id'
-                        )}*`}
+                        )}`}
+                        required
                         values={values}
                         touched={touched}
                         errors={errors}
@@ -423,7 +426,8 @@ const Recipient: React.FC<Props> = ({
                         <Grid item xs={12} lg={4}>
                           <FormTextField
                             keyName={`recipients[${index}].firstName`}
-                            label={`${t('name')}*`}
+                            label={t('name')}
+                            required
                             values={values}
                             touched={touched}
                             errors={errors}
@@ -434,7 +438,7 @@ const Recipient: React.FC<Props> = ({
                         <Grid item xs={12} lg={4}>
                           <FormTextField
                             keyName={`recipients[${index}].lastName`}
-                            label={`${t('surname')}*`}
+                            label={t('surname')}
                             values={values}
                             touched={touched}
                             errors={errors}
@@ -448,7 +452,8 @@ const Recipient: React.FC<Props> = ({
                       <Grid item xs={12} lg={8}>
                         <FormTextField
                           keyName={`recipients[${index}].firstName`}
-                          label={`${t('business-name')}*`}
+                          label={t('business-name')}
+                          required
                           values={values}
                           touched={touched}
                           errors={errors}
@@ -467,20 +472,28 @@ const Recipient: React.FC<Props> = ({
                       data-testid={`recipients[${index}].physicalAddressLabel`}
                       sx={{ mt: 4 }}
                     >
-                      <FormBoxTitle text={t('address')} />
-                      {PHYSICAL_ADDRESS_LOOKUP !== PhysicalAddressLookupConfig.OFF && (
-                        <FormBoxSubtitle text={t('address-subtitle')} />
+                      {PHYSICAL_ADDRESS_LOOKUP === PhysicalAddressLookupConfig.OFF ? (
+                        <>
+                          <FormBoxTitle text={t('physical-address')} />
+                          <FormBoxSubtitle text={t('recipient-info-subtitle')} />
+                        </>
+                      ) : (
+                        <>
+                          <FormBoxTitle text={t('address')} />
+                          <FormBoxSubtitle text={t('address-subtitle')} />
+                        </>
                       )}
                     </FormLabel>
                     {PHYSICAL_ADDRESS_LOOKUP === PhysicalAddressLookupConfig.DOWN && (
-                      <Alert
+                      <MIAlert
                         severity="error"
                         sx={{ mb: 2 }}
                         data-testid="alert-physicalAddressLookupDown"
                       >
                         {t('address-physical-lookup-down')}
-                      </Alert>
+                      </MIAlert>
                     )}
+
                     {PHYSICAL_ADDRESS_LOOKUP !== PhysicalAddressLookupConfig.OFF && (
                       <RadioGroup
                         aria-labelledby={`recipients[${index}].physicalAddressLabel`}
@@ -552,18 +565,18 @@ const Recipient: React.FC<Props> = ({
                 </FormBox>
                 {values.recipients.length < 5 && values.recipients.length - 1 === index && (
                   <Stack mt={2} direction="row" justifyContent="space-between">
-                    <ButtonNaked
+                    <Button
+                      variant="text"
                       id="add-recipient"
                       startIcon={<Add />}
                       onClick={() => {
                         handleAddRecipient(values, setFieldValue);
                       }}
-                      color="primary"
-                      disabled={values.recipients.length >= 5}
                       data-testid="add-recipient"
+                      disabled={values.recipients.length >= 5}
                     >
                       {t('add-recipient')}
-                    </ButtonNaked>
+                    </Button>
                   </Stack>
                 )}
               </Fragment>

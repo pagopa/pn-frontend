@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { vi } from 'vitest';
 
 import { ThemeProvider } from '@mui/material';
-import { theme } from '@pagopa/mui-italia';
+import { themeNext } from '@pagopa/mui-italia';
 
 import App from '../App';
 import { currentStatusDTO } from '../__mocks__/AppStatus.mock';
@@ -11,8 +11,7 @@ import { userResponse } from '../__mocks__/Auth.mock';
 import { tosPrivacyConsentMock } from '../__mocks__/Consents.mock';
 import { mandatesByDelegate } from '../__mocks__/Delegations.mock';
 import { apiClient, authClient } from '../api/apiClients';
-import { LoginProvider } from '../models/User';
-import { LOGOUT, LOGOUT_OI } from '../navigation/routes.const';
+import { LOGOUT } from '../navigation/routes.const';
 import { RenderResult, act, fireEvent, render, screen, waitFor, within } from './test-utils';
 
 vi.mock('../pages/Notifiche.page', () => ({ default: () => <div>Generic Page</div> }));
@@ -20,13 +19,15 @@ vi.mock('../pages/Profile.page', () => ({ default: () => <div>Profile Page</div>
 
 const unmockedFetch = globalThis.fetch;
 
-const Component = () => (
-  <ThemeProvider theme={theme}>
-    <Suspense fallback="loading...">
-      <App />
-    </Suspense>
-  </ThemeProvider>
-);
+const Component = () => {
+  return (
+    <ThemeProvider theme={themeNext}>
+      <Suspense fallback="loading...">
+        <App />
+      </Suspense>
+    </ThemeProvider>
+  );
+};
 
 const reduxInitialState = {
   userState: {
@@ -44,16 +45,14 @@ const reduxInitialState = {
       currentVersion: 'mocked-version-1',
     },
     tosPrivacyApiError: false,
-    loginProvider: LoginProvider.SPIDHUB,
   },
 };
 
-describe('App', async () => {
+describe('App', () => {
   let mock: MockAdapter;
   let mockAuth: MockAdapter;
   let result: RenderResult;
   const mockOpenFn = vi.fn();
-  const originalOpen = globalThis.open;
 
   beforeAll(() => {
     mock = new MockAdapter(apiClient);
@@ -64,10 +63,7 @@ describe('App', async () => {
       Promise.resolve({
         json: () => Promise.resolve([]),
       }) as Promise<Response>;
-    Object.defineProperty(globalThis, 'open', {
-      configurable: true,
-      value: mockOpenFn,
-    });
+    vi.stubGlobal('open', mockOpenFn);
   });
 
   afterEach(() => {
@@ -80,7 +76,7 @@ describe('App', async () => {
     mock.restore();
     mockAuth.restore();
     globalThis.fetch = unmockedFetch;
-    Object.defineProperty(globalThis, 'open', { configurable: true, value: originalOpen });
+    vi.unstubAllGlobals();
   });
 
   it('render component - user not logged in', async () => {
@@ -156,56 +152,6 @@ describe('App', async () => {
     });
   });
 
-  it('redirect to One Identity login portal on logout', async () => {
-    mock.onGet(/\/bff\/v2\/tos-privacy.*/).reply(200, tosPrivacyConsentMock(true, true));
-    mock.onGet('/bff/v1/downtime/status').reply(200, currentStatusDTO);
-    mock.onGet('/bff/v1/mandate/delegate').reply(200, mandatesByDelegate);
-    mockAuth.onPost('/logout').reply(200);
-
-    await act(async () => {
-      result = render(<Component />, {
-        preloadedState: {
-          ...reduxInitialState,
-          userState: {
-            ...reduxInitialState.userState,
-            loginProvider: LoginProvider.ONEIDENTITY,
-          },
-        },
-      });
-    });
-
-    const header = document.querySelector('header');
-    const userButton = header?.querySelector(
-      `[aria-label="Area utente ${userResponse.name} ${userResponse.family_name}"]`
-    );
-    fireEvent.click(userButton!);
-
-    let menu = await waitFor(() => screen.getByRole('presentation'));
-    let menuItems = within(menu).getAllByRole('menuitem');
-    fireEvent.click(menuItems[0]);
-
-    await waitFor(() => {
-      expect(result.container).toHaveTextContent('Profile Page');
-    });
-
-    fireEvent.click(userButton!);
-    menu = await waitFor(() => screen.getByRole('presentation'));
-    menuItems = within(menu).getAllByRole('menuitem');
-    fireEvent.click(menuItems[1]);
-
-    const logoutDialog = await waitFor(() => screen.getByTestId('dialog'));
-    expect(logoutDialog).toBeInTheDocument();
-    const confirmLogoutButton = within(logoutDialog).getByTestId('confirm-button');
-    fireEvent.click(confirmLogoutButton);
-
-    await waitFor(() => {
-      expect(sessionStorage.getItem('user')).toBeNull();
-      expect(mockOpenFn).toHaveBeenCalledTimes(1);
-      expect(mockOpenFn).toHaveBeenCalledWith(`${LOGOUT_OI}`, '_self');
-      expect(mockAuth.history.post.length).toBe(1);
-    });
-  });
-
   it('sidemenu not included if error in API call to fetch TOS and Privacy', async () => {
     mock.onGet(/\/bff\/v2\/tos-privacy.*/).reply(500);
     mock.onGet('/bff/v1/downtime/status').reply(200, currentStatusDTO);
@@ -253,6 +199,29 @@ describe('App', async () => {
     const menuItems = within(menu).getAllByRole('menuitem');
     expect(menuItems).toHaveLength(1);
     expect(menuItems[0]).toHaveTextContent('header.logout');
+  });
+
+  it('opens the support page clicking the assistance button - user has not accepted the TOS and PRIVACY', async () => {
+    mock.onGet(/\/bff\/v2\/tos-privacy.*/).reply(200, tosPrivacyConsentMock(false, false));
+    mock.onGet('/bff/v1/downtime/status').reply(200, currentStatusDTO);
+    mock.onGet('/bff/v1/mandate/delegate').reply(200, mandatesByDelegate);
+
+    await act(async () => {
+      result = render(<Component />, { preloadedState: reduxInitialState });
+    });
+    expect(result.queryByTestId('tos-acceptance-page')).toBeInTheDocument();
+
+    const header = document.querySelector('header');
+    const assistanceButton = header?.querySelector('[aria-label="Assistenza"]');
+    fireEvent.click(assistanceButton!);
+
+    // the support page is lazy loaded, so we have to wait for it
+    await waitFor(() => {
+      expect(screen.queryByTestId('supportForm')).toBeInTheDocument();
+    });
+    expect(result.queryByTestId('tos-acceptance-page')).not.toBeInTheDocument();
+    // on the support page the assistance button is hidden
+    expect(header?.querySelector('[aria-label="Assistenza"]')).not.toBeInTheDocument();
   });
 
   it('sidemenu items if there are delegators', async () => {

@@ -13,19 +13,17 @@ const data = {
 };
 
 describe('NotificationsDataSwitch Component', () => {
-  const originalMatchMedia = globalThis.matchMedia;
   const originalResizeObserver = globalThis.ResizeObserver;
 
   beforeAll(() => {
-    globalThis.ResizeObserver = vi.fn().mockImplementation(() => ({
-      observe: vi.fn(),
-      unobserve: vi.fn(),
-      disconnect: vi.fn(),
-    }));
+    globalThis.ResizeObserver = class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    };
   });
 
   afterAll(() => {
-    globalThis.matchMedia = originalMatchMedia;
     globalThis.ResizeObserver = originalResizeObserver;
   });
 
@@ -62,7 +60,7 @@ describe('NotificationsDataSwitch Component', () => {
     expect(container).toHaveTextContent(regexp);
   });
 
-  it('renders component - group', () => {
+  it('renders component - group - desktop', () => {
     const { container } = render(<NotificationsDataSwitch data={data} type="group" />);
     const regexp = new RegExp(`^${data.group}$`, 'ig');
     expect(container).toHaveTextContent(regexp);
@@ -82,7 +80,9 @@ describe('NotificationsDataSwitch Component', () => {
     );
     const button = getByTestId('goToNotificationDetail');
     expect(button).toBeInTheDocument();
+    expect(button).toHaveTextContent('table.open');
     fireEvent.click(button);
     expect(clickFn).toHaveBeenCalledTimes(1);
+    expect(clickFn).toHaveBeenCalledWith(data.iun);
   });
 });

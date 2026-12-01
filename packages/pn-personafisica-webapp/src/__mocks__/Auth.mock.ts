@@ -2,7 +2,7 @@ import MockAdapter from 'axios-mock-adapter';
 
 import { authClient } from '../api/apiClients';
 import { AUTH_TOKEN_EXCHANGE } from '../api/auth/auth.routes';
-import { SourceChannel, User } from '../models/User';
+import { OneIdentityUser, SourceChannel, User } from '../models/User';
 import { exchangeToken } from '../redux/auth/actions';
 import { resetState } from '../redux/auth/reducers';
 import { store } from '../redux/store';
@@ -36,10 +36,10 @@ export const mockAuthentication = () => {
 
 export const userResponse: User = {
   sessionToken: 'mocked-session-token',
-  name: 'Mario',
-  family_name: 'Rossi',
-  fiscal_number: 'RSSMRA80A01H501U',
-  email: 'info@agid.gov.it',
+  name: 'Utente',
+  family_name: 'Test Uno',
+  fiscal_number: 'TSTUTN00A01A001A',
+  email: 'info@ente-test.it',
   from_aa: false,
   uid: 'a6c1350d-1d69-4209-8bf8-31de58c79d6f',
   aud: 'portale.dev.pn.pagopa.it',
@@ -57,4 +57,21 @@ export const userResponseWithRetrievalId: User = {
     details: 'mock-tpp-id',
     retrievalId: 'mock-retrieval-id',
   },
+};
+
+export const oneIdentityUserResponse: OneIdentityUser = {
+  ...userResponse,
+  idp: 'mocked-idp',
+};
+
+export const oneIdentityAarUserResponse: OneIdentityUser = {
+  ...userResponse,
+  idp: 'mocked-idp',
+  aar: 'mocked-aar',
+};
+
+export const oneIdentityRetriavlIdUserResponse: OneIdentityUser = {
+  ...userResponse,
+  idp: 'mocked-idp',
+  retrievalId: 'mocked-retrieval-id',
 };

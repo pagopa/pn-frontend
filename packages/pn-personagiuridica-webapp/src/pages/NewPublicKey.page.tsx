@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import { Box, Stack, Step, StepLabel, Stepper } from '@mui/material';
 import { AppResponsePublisher, Prompt, TitleBox, appStateActions } from '@pagopa-pn/pn-commons';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { MIButton } from '@pagopa/mui-italia';
 
 import PublicKeyDataInsert from '../components/IntegrazioneApi/NewPublicKey/PublicKeyDataInsert';
 import ShowPublicKeyParams from '../components/IntegrazioneApi/NewPublicKey/ShowPublicKeyParams';
@@ -19,6 +19,7 @@ import {
   Consent,
   ConsentType,
 } from '../generated-client/tos-privacy';
+import { PGEventsType } from '../models/PGEventsType';
 import * as routes from '../navigation/routes.const';
 import {
   acceptTosPrivacy,
@@ -28,6 +29,7 @@ import {
 } from '../redux/apikeys/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { RootState } from '../redux/store';
+import PGEventStrategyFactory from '../utility/MixpanelUtils/PGEventStrategyFactory';
 
 const StepperContainer: React.FC<{ children: React.ReactNode; activeStep: number }> = ({
   children,
@@ -43,15 +45,14 @@ const StepperContainer: React.FC<{ children: React.ReactNode; activeStep: number
   return (
     <Stack display={'flex'} alignItems={'center'} justifyContent={'center'}>
       <Box p={3} sx={{ maxWidth: { xs: '100%', lg: '90%' } }}>
-        <ButtonNaked
-          size="medium"
-          color="primary"
-          startIcon={<ArrowBackIcon />}
+        <MIButton
+          variant="text"
+          startIcon={<ArrowBackRoundedIcon />}
           onClick={() => navigate(routes.INTEGRAZIONE_API)}
           data-testid="exitBtn"
         >
           {t('button.exit', { ns: 'common' })}
-        </ButtonNaked>
+        </MIButton>
 
         <TitleBox
           variantTitle="h4"
@@ -183,6 +184,11 @@ const NewPublicKey = () => {
       .unwrap()
       .then((response: BffPublicKeyResponse) => {
         if (response.issuer) {
+          if (!kid) {
+            PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_API_UX_SUCCESS, {
+              API_type: 'public',
+            });
+          }
           setActiveStep((previousStep) => previousStep + 1);
           setCreationResponse(response);
           showSuccessMessage();

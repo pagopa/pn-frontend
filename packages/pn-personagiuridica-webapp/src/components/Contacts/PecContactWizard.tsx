@@ -5,8 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 
 import {
-  Alert,
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
@@ -14,15 +12,17 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { IllusHourglass, PnWizard, PnWizardStep } from '@pagopa-pn/pn-commons';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { PnWizard, PnWizardStep } from '@pagopa-pn/pn-commons';
+import { IllusMIHourglass, MIAlert, MIButton } from '@pagopa/mui-italia';
 
+import { PGEventsType } from '../../models/PGEventsType';
 import { AddressType, ChannelType, SaveDigitalAddressParams } from '../../models/contacts';
 import { NOTIFICHE } from '../../navigation/routes.const';
 import { createOrUpdateAddress } from '../../redux/contact/actions';
 import { contactsSelectors } from '../../redux/contact/reducers';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { getConfiguration } from '../../services/configuration.service';
+import PGEventStrategyFactory from '../../utility/MixpanelUtils/PGEventStrategyFactory';
 import { pecValidationSchema } from '../../utility/contacts.utility';
 import ContactCodeDialog from './ContactCodeDialog';
 
@@ -57,11 +57,13 @@ const PecContactWizard: React.FC<Props> = ({
     disclaimer: yup.bool().isTrue(t('required-field', { ns: 'common' })),
   });
 
+  const initialValues = {
+    pec: '',
+    disclaimer: false,
+  };
+
   const formik = useFormik({
-    initialValues: {
-      pec: '',
-      disclaimer: false,
-    },
+    initialValues,
     validationSchema,
     validateOnMount: true,
     enableReinitialize: true,
@@ -90,6 +92,13 @@ const PecContactWizard: React.FC<Props> = ({
           setOpenCodeModal(true);
           return;
         }
+
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_DIGITAL_DOMICILE_UX_SUCCESS, {
+          digital_domicile_type: ChannelType.PEC,
+        });
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_DIGITAL_DOMICILE, {
+          value: ChannelType.PEC,
+        });
         setOpenCodeModal(false);
         return setActiveStep(activeStep + 1);
       })
@@ -102,6 +111,12 @@ const PecContactWizard: React.FC<Props> = ({
     } else {
       return !IS_DOD_ENABLED ? navigate(-1) : setShowPecWizard(false);
     }
+  };
+
+  const handleCloseCodeModal = () => {
+    setOpenCodeModal(false);
+    void formik.setFieldValue('pec', '');
+    void formik.setFieldTouched('pec', false, false);
   };
 
   return (
@@ -118,17 +133,16 @@ const PecContactWizard: React.FC<Props> = ({
           exitButton: () => <></>,
           nextButton: () => <></>,
           prevButton: () => (
-            <ButtonNaked
+            <MIButton
+              variant="text"
               onClick={handlePreviousBtnClick}
-              color="primary"
-              size="medium"
               data-testid="prev-button"
               sx={{ mt: { xs: 2, lg: 0 } }}
             >
               {t('button.indietro', { ns: 'common' })}
-            </ButtonNaked>
+            </MIButton>
           ),
-          feedbackIcon: IllusHourglass,
+          feedbackIcon: IllusMIHourglass,
         }}
         slotsProps={{
           container: {
@@ -153,9 +167,9 @@ const PecContactWizard: React.FC<Props> = ({
           </Typography>
 
           {defaultSERCQ_SENDAddress && (
-            <Alert severity="info" sx={{ mb: 3 }} data-testid="sercq-info-alert">
+            <MIAlert severity="info" sx={{ mb: 3 }} data-testid="sercq-info-alert">
               {t('legal-contacts.pec-contact-wizard.sercq-info-alert')}
-            </Alert>
+            </MIAlert>
           )}
 
           <Typography
@@ -191,7 +205,7 @@ const PecContactWizard: React.FC<Props> = ({
                 <Checkbox
                   sx={
                     formik.touched.disclaimer && formik.errors.disclaimer
-                      ? { color: 'error.dark' }
+                      ? { color: 'error' }
                       : { color: 'text.secondary' }
                   }
                   name="disclaimer"
@@ -214,10 +228,9 @@ const PecContactWizard: React.FC<Props> = ({
               </FormHelperText>
             )}
           </FormControl>
-          <Button
+          <MIButton
             fullWidth
             variant="contained"
-            color="primary"
             onClick={formik.submitForm}
             sx={{ mt: 3 }}
             data-testid="next-button"
@@ -225,7 +238,7 @@ const PecContactWizard: React.FC<Props> = ({
             {defaultSERCQ_SENDAddress?.value
               ? t('legal-contacts.sercq-send-active-pec-transfer', { ns: 'recapiti' })
               : t('legal-contacts.sercq-send-active-pec-enabled', { ns: 'recapiti' })}
-          </Button>
+          </MIButton>
         </PnWizardStep>
       </PnWizard>
 
@@ -235,7 +248,7 @@ const PecContactWizard: React.FC<Props> = ({
         channelType={ChannelType.PEC}
         open={openCodeModal}
         onConfirm={(code) => handleCodeVerification(code)}
-        onDiscard={() => setOpenCodeModal(false)}
+        onDiscard={handleCloseCodeModal}
       />
     </>
   );

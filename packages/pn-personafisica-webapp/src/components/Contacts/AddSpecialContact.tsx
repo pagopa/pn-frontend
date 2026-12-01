@@ -8,17 +8,15 @@ import { ChangeEvent, forwardRef, useEffect, useImperativeHandle, useRef, useSta
 import { Trans, useTranslation } from 'react-i18next';
 import * as yup from 'yup';
 
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import AccountBalanceRoundedIcon from '@mui/icons-material/AccountBalance';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import {
-  Alert,
   Box,
   Checkbox,
   DialogContentText,
   FormControl,
   FormControlLabel,
   FormHelperText,
-  Link,
   MenuItem,
   Paper,
   Stack,
@@ -36,7 +34,7 @@ import {
   TosPrivacyConsent,
   searchStringLimitReachedText,
 } from '@pagopa-pn/pn-commons';
-import { Autocomplete, theme } from '@pagopa/mui-italia';
+import { Autocomplete, MIAlert } from '@pagopa/mui-italia';
 
 import { PFEventsType } from '../../models/PFEventsType';
 import {
@@ -47,7 +45,6 @@ import {
   Sender,
 } from '../../models/contacts';
 import { Party } from '../../models/party';
-import { PRIVACY_POLICY, TERMS_OF_SERVICE_SERCQ_SEND } from '../../navigation/routes.const';
 import {
   CONTACT_ACTIONS,
   acceptSercqSendTos,
@@ -69,6 +66,7 @@ import { isPFEvent } from '../../utility/mixpanel';
 import ContactCodeDialog from './ContactCodeDialog';
 import ExistingContactDialog from './ExistingContactDialog';
 import SercqAddSpecialEmail from './SercqAddSpecialEmail';
+import SercqSendDisclaimer from './SercqSendDisclaimer';
 
 enum ModalType {
   EXISTING = 'existing',
@@ -95,7 +93,12 @@ const ErrorBanner: React.FC<{ type: ErrorBannerType | undefined; contactValue?: 
 }) => {
   if (type === ErrorBannerType.ALREADY_EXISTS) {
     return (
-      <Alert severity="warning" sx={{ mt: 2 }} data-testid="alreadyExistsAlert" aria-live="polite">
+      <MIAlert
+        severity="warning"
+        data-testid="alreadyExistsAlert"
+        aria-live="polite"
+        sx={{ mt: 2 }}
+      >
         <Trans
           ns="recapiti"
           i18nKey="special-contacts.contact-already-exists"
@@ -107,15 +110,15 @@ const ErrorBanner: React.FC<{ type: ErrorBannerType | undefined; contactValue?: 
             contactValue,
           }}
         />
-      </Alert>
+      </MIAlert>
     );
   } else if (type === ErrorBannerType.VALIDATING_PEC) {
     return (
-      <Alert
+      <MIAlert
         severity="warning"
-        sx={{ mt: 2 }}
         data-testid="validatingPecForSenderAlert"
         aria-live="assertive"
+        sx={{ mt: 2 }}
       >
         <Trans
           ns="recapiti"
@@ -125,7 +128,7 @@ const ErrorBanner: React.FC<{ type: ErrorBannerType | undefined; contactValue?: 
             <Typography key="paragraph_2" variant="body2" />,
           ]}
         />
-      </Alert>
+      </MIAlert>
     );
   }
   return null;
@@ -210,7 +213,7 @@ const AddSpecialContact = forwardRef<AddSpecialContactRef, Props>(
 
     const renderOption = (option: Party) => (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <AccountBalanceIcon fontSize="small" sx={{ color: '#BBC2D6' }} />
+        <AccountBalanceRoundedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
         {option.name}
       </Box>
     );
@@ -245,7 +248,7 @@ const AddSpecialContact = forwardRef<AddSpecialContactRef, Props>(
           then: yup.string().nullable(),
         }),
       s_disclaimer: yup.boolean().when('channelType', {
-        is: (val: ChannelType) => [ChannelType.PEC, ChannelType.SERCQ_SEND].includes(val),
+        is: (val: ChannelType) => [ChannelType.PEC].includes(val),
         then: (schema) => schema.isTrue(t('required-field')),
         otherwise: (schema) => schema.notRequired(),
       }),
@@ -578,7 +581,7 @@ const AddSpecialContact = forwardRef<AddSpecialContactRef, Props>(
           {t(`special-contacts.add-title`, { ns: 'recapiti' })}
         </Typography>
         <form onSubmit={formik.handleSubmit}>
-          <Typography variant="body1" mb={4}>
+          <Typography variant="body1" mb={2}>
             {t(`special-contacts.contact-to-add-description`, { ns: 'recapiti' })}
           </Typography>
 
@@ -704,12 +707,12 @@ const AddSpecialContact = forwardRef<AddSpecialContactRef, Props>(
                         'aria-invalid':
                           formik.touched.s_disclaimer && Boolean(formik.errors.s_disclaimer),
                       }}
-                      sx={{
+                      sx={(theme) => ({
                         color:
                           formik.touched.s_disclaimer && Boolean(formik.errors.s_disclaimer)
-                            ? theme.palette.error.dark
+                            ? theme.palette.error.main
                             : theme.palette.text.secondary,
-                      }}
+                      })}
                     />
                   }
                   label={<Trans ns="recapiti" i18nKey="special-contacts.pec-disclaimer" />}
@@ -739,86 +742,24 @@ const AddSpecialContact = forwardRef<AddSpecialContactRef, Props>(
                 >
                   {defaultEMAILAddress?.value}
                 </Typography>
-                <CheckCircleIcon sx={{ color: 'success.main' }} />
+                <CheckCircleRoundedIcon sx={{ color: 'success.main' }} />
               </Stack>
             </Stack>
           )}
         </form>
-        {formik.values.channelType === ChannelType.SERCQ_SEND && (
+        {formik.values.channelType === ChannelType.SERCQ_SEND && !canEditEmail && (
           <>
-            {!canEditEmail && (
-              <>
-                <Typography sx={{ mb: 2 }}>
-                  {t(`special-contacts.email-description`, { ns: 'recapiti' })}
-                </Typography>
-                <SercqAddSpecialEmail />
-              </>
-            )}
-            <FormControl>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    name="s_disclaimer"
-                    id="s_disclaimer"
-                    required
-                    onChange={handleChangeTouched}
-                    inputProps={{
-                      'aria-describedby': 'sercq_disclaimer-helper-text',
-                      'aria-invalid':
-                        formik.touched.s_disclaimer && Boolean(formik.errors.s_disclaimer),
-                    }}
-                    sx={{
-                      color:
-                        formik.touched.s_disclaimer && Boolean(formik.errors.s_disclaimer)
-                          ? theme.palette.error.dark
-                          : theme.palette.text.secondary,
-                    }}
-                  />
-                }
-                label={
-                  <Trans
-                    i18nKey="special-contacts.sercq-disclaimer"
-                    ns="recapiti"
-                    components={[
-                      <Link
-                        key="privacy-policy"
-                        sx={{
-                          cursor: 'pointer',
-                          textDecoration: 'none !important',
-                          fontWeight: 'bold',
-                        }}
-                        data-testid="privacy-link"
-                        href={PRIVACY_POLICY}
-                        target="_blank"
-                        rel="noopener"
-                      />,
-
-                      <Link
-                        key="tos"
-                        sx={{
-                          cursor: 'pointer',
-                          textDecoration: 'none !important',
-                          fontWeight: 'bold',
-                        }}
-                        data-testid="tos-link"
-                        href={TERMS_OF_SERVICE_SERCQ_SEND}
-                        target="_blank"
-                        rel="noopener"
-                      />,
-                    ]}
-                  />
-                }
-                sx={{ mt: 2 }}
-                value={formik.values.s_disclaimer}
-              />
-              {formik.touched.s_disclaimer && Boolean(formik.errors.s_disclaimer) && (
-                <FormHelperText id="s_disclaimer-helper-text" error>
-                  {formik.errors.s_disclaimer}
-                </FormHelperText>
-              )}
-            </FormControl>
+            <Typography sx={{ mb: 2 }}>
+              {t(`special-contacts.email-description`, { ns: 'recapiti' })}
+            </Typography>
+            <SercqAddSpecialEmail />
           </>
         )}
+
+        {formik.values.channelType === ChannelType.SERCQ_SEND && (
+          <SercqSendDisclaimer i18nKey="special-contacts.sercq-disclaimer" />
+        )}
+
         <ErrorBanner
           type={errorBanner}
           contactValue={

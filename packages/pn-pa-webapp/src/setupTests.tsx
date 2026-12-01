@@ -14,7 +14,19 @@ import { PhysicalAddressLookupConfig } from './models/NewNotification';
 import { initStore } from './redux/store';
 import { PaConfiguration } from './services/configuration.service';
 
+const originalWarn = console.warn;
+// eslint-disable-next-line functional/immutable-data
+console.warn = (...args) => {
+  if (typeof args[0] === 'string' && args[0].includes('React Router Future Flag Warning')) {
+    return;
+  }
+  originalWarn(...args);
+};
+
 beforeAll(() => {
+  // jsdom does not implement scrollIntoView, so we mock it to avoid unhandled errors in tests
+  // eslint-disable-next-line functional/immutable-data
+  Element.prototype.scrollIntoView = vi.fn();
   Configuration.setForTest<PaConfiguration>({
     API_BASE_URL: 'https://mock-api-base-url',
     INACTIVITY_HANDLER_MINUTES: 0,
@@ -40,6 +52,10 @@ beforeAll(() => {
     PHYSICAL_ADDRESS_LOOKUP: PhysicalAddressLookupConfig.ON,
     ACCESSIBILITY_LINK: 'https://accessibility-link.it',
     SERCQ_SERVICE_STATEMENT_LINK: 'https://fake.sercq-service-statement.pagopa.it',
+    STATISTICS_MAINTENANCE_DATES: '2025-08-14_2025-08-25',
+    IS_NEW_TIMELINE_ENABLED: true,
+    IS_NEW_TIMELINE_COPY_ENABLED: false,
+    PARTNER_PORTAL_URL: 'https://test.partner.pagopa.it',
   });
   initStore(false);
   initAxiosClients();

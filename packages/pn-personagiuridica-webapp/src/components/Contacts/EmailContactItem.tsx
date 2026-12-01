@@ -1,14 +1,17 @@
 import { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
-import { Button, Chip, Divider, Typography } from '@mui/material';
+import PowerSettingsNewRoundedIcon from '@mui/icons-material/PowerSettingsNewRounded';
+import { Divider, Typography } from '@mui/material';
 import { PnInfoCard, appStateActions } from '@pagopa-pn/pn-commons';
+import { MIChip } from '@pagopa/mui-italia';
 
+import { PGEventsType } from '../../models/PGEventsType';
 import { AddressType, ChannelType, SaveDigitalAddressParams } from '../../models/contacts';
 import { createOrUpdateAddress, removeSercqAndEmail } from '../../redux/contact/actions';
 import { contactsSelectors } from '../../redux/contact/reducers';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import PGEventStrategyFactory from '../../utility/MixpanelUtils/PGEventStrategyFactory';
 import { contactAlreadyExists } from '../../utility/contacts.utility';
 import ContactCodeDialog from './ContactCodeDialog';
 import DeleteDialog from './DeleteDialog';
@@ -81,6 +84,7 @@ const EmailContactItem: React.FC = () => {
       setModalOpen(ModalType.EXISTING);
       return;
     }
+    PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_EMAIL_START);
     handleCodeVerification();
   };
 
@@ -105,6 +109,10 @@ const EmailContactItem: React.FC = () => {
 
         // contact has already been verified
         // show success message
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_ADD_EMAIL_UX_SUCCESS);
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_EMAIL, {
+          value: true,
+        });
         dispatch(
           appStateActions.addSuccess({
             title: '',
@@ -143,6 +151,10 @@ const EmailContactItem: React.FC = () => {
     dispatch(removeSercqAndEmail({ senderIds: sercqSenderIds }))
       .unwrap()
       .then(() => {
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_REMOVE_EMAIL_UX_SUCCESS);
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_EMAIL, {
+          value: false,
+        });
         dispatch(
           appStateActions.addSuccess({
             title: '',
@@ -167,7 +179,7 @@ const EmailContactItem: React.FC = () => {
     if (defaultSERCQ_SENDAddress && !hasCourtesyAddresses) {
       return 'warning';
     }
-    return 'default';
+    return 'neutral';
   };
 
   const getRemoveModalTitle = () => {
@@ -245,26 +257,24 @@ const EmailContactItem: React.FC = () => {
   const getActions = () =>
     isEmailActive
       ? [
-          <Button
-            data-testid="disable-email"
-            key="disable"
-            variant="naked"
-            color="error"
-            startIcon={<PowerSettingsNewIcon />}
-            onClick={() => {
+          {
+            key: 'disable',
+            label: t('button.disable'),
+            icon: <PowerSettingsNewRoundedIcon />,
+            destructive: true,
+            testId: 'disable-email',
+            onClick: () => {
               // eslint-disable-next-line functional/immutable-data
               currentAddress.current = { value: currentValue };
+              PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_REMOVE_EMAIL_START);
               // If any SERCQ is active (and not blocked), open a pre-confirm step first
               setModalOpen(
                 !blockDelete && hasAnySERCQAddrEnabled && !blockDueToSercqDefaultAndPecSpecials
                   ? ModalType.DELETE_PRECONFIRM
                   : ModalType.DELETE
               );
-            }}
-            sx={{ p: '10px 16px' }}
-          >
-            {t('button.disable')}
-          </Button>,
+            },
+          },
         ]
       : undefined;
 
@@ -280,6 +290,8 @@ const EmailContactItem: React.FC = () => {
     <PnInfoCard
       title={
         <Typography
+          component="span"
+          display="block"
           variant="h6"
           fontSize={{ xs: '22px', lg: '24px' }}
           fontWeight={700}
@@ -290,15 +302,14 @@ const EmailContactItem: React.FC = () => {
         </Typography>
       }
       subtitle={
-        <Chip
+        <MIChip
           label={t(`status.${isEmailActive ? 'active' : 'inactive'}`, { ns: 'recapiti' })}
           color={getChipColor()}
-          size="small"
           sx={{ mb: 2 }}
         />
       }
       actions={getActions()}
-      expanded={isEmailActive}
+      mobileCollapsible={!isEmailActive}
       data-testid="emailContact"
       slotProps={{ Card: { id: 'emailContactSection' } }}
     >

@@ -1,9 +1,14 @@
 import { Formik } from 'formik';
+import { vi } from 'vitest';
 
 import { PhysicalCommunicationType } from '@pagopa-pn/pn-commons';
 import { fireEvent, getById, render, testFormElements } from '@pagopa-pn/pn-commons/src/test-utils';
 
-import { NewNotificationLangOther, PaymentModel, PreliminaryInformationsPayload } from '../../../models/NewNotification';
+import {
+  NewNotificationLangOther,
+  PaymentModel,
+  PreliminaryInformationsPayload,
+} from '../../../models/NewNotification';
 import PreliminaryInformationsContent from '../PreliminaryInformationsContent';
 
 describe('PreliminaryInformationsContent', () => {
@@ -22,7 +27,7 @@ describe('PreliminaryInformationsContent', () => {
     de: 'Tedesco',
   };
 
-  const mockOnChangeTouched = jest.fn();
+  const mockOnChangeTouched = vi.fn();
 
   it('renders the component', () => {
     const { container } = render(
@@ -37,7 +42,7 @@ describe('PreliminaryInformationsContent', () => {
       </Formik>
     );
 
-    testFormElements(container, 'subject', 'subject*');
+    testFormElements(container, 'subject', 'subject');
     testFormElements(container, 'abstract', 'abstract');
   });
 

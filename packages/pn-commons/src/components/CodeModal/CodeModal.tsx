@@ -8,16 +8,8 @@ import {
   useState,
 } from 'react';
 
-import {
-  Alert,
-  AlertTitle,
-  Box,
-  Button,
-  DialogContentText,
-  DialogTitle,
-  Divider,
-} from '@mui/material';
-import { CodeInput, CopyToClipboardButton } from '@pagopa/mui-italia';
+import { Box, DialogContentText, DialogTitle, Divider } from '@mui/material';
+import { CodeInput, CopyToClipboardButton, MIAlert, MIButton } from '@pagopa/mui-italia';
 
 import { ErrorMessage } from '../../models/AppResponse';
 import { getLocalizedOrDefaultLabel } from '../../utility/localization.utility';
@@ -209,25 +201,28 @@ const CodeModal = forwardRef<ModalHandle, Props>(
           </Box>
           {codeSectionAdditional && <Box sx={{ mt: 2 }}>{codeSectionAdditional}</Box>}
           {internalHasError && (
-            <Alert id="error-alert" data-testid="errorAlert" severity="error" sx={{ mt: 2 }}>
-              <AlertTitle id="codeModalErrorTitle" data-testid="CodeModal error title">
-                {internalErrorTitle}
-              </AlertTitle>
+            <MIAlert
+              id="error-alert"
+              data-testid="errorAlert"
+              severity="error"
+              sx={{ mt: 2 }}
+              title={internalErrorTitle}
+            >
               {internalErrorMessage}
-            </Alert>
+            </MIAlert>
           )}
         </PnDialogContent>
         <PnDialogActions>
-          <Button
+          <MIButton
             id="code-cancel-button"
             variant="outlined"
             onClick={cancelCallback}
             data-testid="codeCancelButton"
           >
             {cancelLabel}
-          </Button>
+          </MIButton>
           {confirmLabel && confirmCallback && (
-            <Button
+            <MIButton
               id="code-confirm-button"
               variant={internalHasError ? 'outlined' : 'contained'}
               color={internalHasError ? 'error' : 'primary'}
@@ -235,7 +230,7 @@ const CodeModal = forwardRef<ModalHandle, Props>(
               onClick={confirmHandler}
             >
               {confirmLabel}
-            </Button>
+            </MIButton>
           )}
         </PnDialogActions>
       </PnDialog>

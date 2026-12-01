@@ -68,7 +68,7 @@ const populateForm = async (
   );
 };
 
-describe('PreliminaryInformations Component', async () => {
+describe('PreliminaryInformations Component', () => {
   let result: RenderResult;
   const confirmHandlerMk = vi.fn();
   let mock: MockAdapter;
@@ -99,7 +99,7 @@ describe('PreliminaryInformations Component', async () => {
             userState: {
               user: {
                 organization: {
-                  name: 'Comune di Palermo',
+                  name: 'Comune di Test 1',
                 },
               },
             },
@@ -109,12 +109,12 @@ describe('PreliminaryInformations Component', async () => {
     });
     expect(result.container).toHaveTextContent(/title/i);
     const form = result.getByTestId('preliminaryInformationsForm') as HTMLFormElement;
-    testFormElements(form, 'paProtocolNumber', 'protocol-number*');
-    testFormElements(form, 'subject', 'subject*');
+    testFormElements(form, 'paProtocolNumber', 'protocol-number');
+    testFormElements(form, 'subject', 'subject');
     testFormElements(form, 'abstract', 'abstract');
     testFormElements(form, 'group', 'group');
-    testFormElements(form, 'taxonomyCode', 'taxonomy-id*');
-    testFormElements(form, 'senderDenomination', 'sender-name*');
+    testFormElements(form, 'taxonomyCode', 'taxonomy-id');
+    testFormElements(form, 'senderDenomination', 'sender-name');
     testRadio(form, 'comunicationTypeRadio', ['registered-letter-890', 'simple-registered-letter']);
     const button = within(form).getByTestId('step-submit');
     expect(button).toBeDisabled();
@@ -133,7 +133,7 @@ describe('PreliminaryInformations Component', async () => {
             userState: {
               user: {
                 organization: {
-                  name: 'Comune di Palermo',
+                  name: 'Comune di Test 1',
                   hasGroup: true,
                 },
               },
@@ -158,7 +158,7 @@ describe('PreliminaryInformations Component', async () => {
           preloadedState: {
             userState: {
               user: {
-                organization: { name: 'Comune di Palermo', fiscal_code: '00000', hasGroup: true },
+                organization: { name: 'Comune di Test 1', fiscal_code: '00000', hasGroup: true },
               },
             },
           },
@@ -207,7 +207,7 @@ describe('PreliminaryInformations Component', async () => {
           preloadedState: {
             userState: {
               user: {
-                organization: { name: 'Comune di Palermo', hasGroup: true },
+                organization: { name: 'Comune di Test 1', hasGroup: true },
               },
             },
           },
@@ -254,7 +254,7 @@ describe('PreliminaryInformations Component', async () => {
     await testInput(
       form,
       'senderDenomination',
-      'Comune di Palermo - Commissario Straordinario del Governo ZES Sicilia Occidentale'
+      'Comune di Test 1 - Commissario Straordinario di Test per Denominazione Molto Lunga'
     );
     expect(senderDenominationError).toHaveTextContent('too-long-field-error');
     // check submit button state
@@ -270,7 +270,7 @@ describe('PreliminaryInformations Component', async () => {
           notification={{
             ...newNotificationEmpty,
             senderDenomination:
-              'Comune di Palermo - Commissario Straordinario del Governo ZES Sicilia Occidentale',
+              'Comune di Test 1 - Commissario Straordinario di Test per Denominazione Molto Lunga',
           }}
           onConfirm={confirmHandlerMk}
         />,
@@ -279,7 +279,7 @@ describe('PreliminaryInformations Component', async () => {
             userState: {
               user: {
                 organization: {
-                  name: 'Comune di Palermo - Commissario Straordinario del Governo ZES Sicilia Occidentale',
+                  name: 'Comune di Test 1 - Commissario Straordinario di Test per Denominazione Molto Lunga',
                 },
               },
             },
@@ -310,7 +310,7 @@ describe('PreliminaryInformations Component', async () => {
           preloadedState: {
             userState: {
               user: {
-                organization: { name: 'Comune di Palermo', hasGroup: true },
+                organization: { name: 'Comune di Test 1', hasGroup: true },
               },
             },
           },
@@ -335,7 +335,7 @@ describe('PreliminaryInformations Component', async () => {
             userState: {
               additionalLanguages: ['de'],
               user: {
-                organization: { name: 'Comune di Palermo', hasGroup: true },
+                organization: { name: 'Comune di Test 1', hasGroup: true },
               },
             },
           },
@@ -363,7 +363,7 @@ describe('PreliminaryInformations Component', async () => {
           preloadedState: {
             userState: {
               user: {
-                organization: { name: 'Comune di Palermo', hasGroup: true },
+                organization: { name: 'Comune di Test 1', hasGroup: true },
               },
             },
           },
@@ -371,17 +371,12 @@ describe('PreliminaryInformations Component', async () => {
       );
     });
     const form = result.getByTestId('preliminaryInformationsForm') as HTMLFormElement;
-    testFormElements(
-      form,
-      'paProtocolNumber',
-      'protocol-number*',
-      newNotification.paProtocolNumber
-    );
-    testFormElements(form, 'subject', 'subject*', newNotification.subject);
+    testFormElements(form, 'paProtocolNumber', 'protocol-number', newNotification.paProtocolNumber);
+    testFormElements(form, 'subject', 'subject', newNotification.subject);
     testFormElements(form, 'abstract', 'abstract', newNotification.abstract);
     testFormElements(form, 'group', 'group', newNotification.group);
-    testFormElements(form, 'taxonomyCode', 'taxonomy-id*', newNotification.taxonomyCode);
-    testFormElements(form, 'senderDenomination', 'sender-name*', userResponse.organization.name);
+    testFormElements(form, 'taxonomyCode', 'taxonomy-id', newNotification.taxonomyCode);
+    testFormElements(form, 'senderDenomination', 'sender-name', userResponse.organization.name);
     const physicalCommunicationType = form.querySelector(
       `input[name="physicalCommunicationType"][value="${newNotification.physicalCommunicationType}"]`
     );
@@ -401,7 +396,7 @@ describe('PreliminaryInformations Component', async () => {
           preloadedState: {
             userState: {
               user: {
-                organization: { name: 'Comune di Palermo', hasGroup: true },
+                organization: { name: 'Comune di Test 1', hasGroup: true },
               },
             },
           },

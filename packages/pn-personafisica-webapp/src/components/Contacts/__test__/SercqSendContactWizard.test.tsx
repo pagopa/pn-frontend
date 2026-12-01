@@ -2,7 +2,6 @@ import MockAdapter from 'axios-mock-adapter';
 import { vi } from 'vitest';
 
 import { SERCQ_SEND_VALUE } from '@pagopa-pn/pn-commons';
-import { getById } from '@pagopa-pn/pn-commons/src/test-utils';
 
 import {
   acceptTosSercqSendBodyMock,
@@ -27,6 +26,7 @@ describe('SercqSendContactWizard', () => {
   beforeEach(() => {
     mock.reset();
     vi.restoreAllMocks();
+    goToStep.mockClear();
   });
 
   afterAll(() => {
@@ -37,7 +37,7 @@ describe('SercqSendContactWizard', () => {
     const initialAddresses = digitalAddresses.filter(
       (addr) => addr.addressType === AddressType.COURTESY
     );
-    const { container, getByTestId, getByText } = render(
+    const { container, getByTestId, getByText, getAllByRole } = render(
       <SercqSendContactWizard goToStep={goToStep} showIOStep />,
       {
         preloadedState: {
@@ -65,20 +65,28 @@ describe('SercqSendContactWizard', () => {
     expect(getByText(initialAddresses[1].value));
 
     const icons = container.querySelectorAll(
-      'svg[data-testid="CheckCircleIcon"], svg[data-testid="ErrorIcon"]'
+      'svg[data-testid="CheckCircleRoundedIcon"], svg[data-testid="ErrorRoundedIcon"]'
     );
     expect(icons.length).toBe(3);
     const emailIcon = icons[0];
     const ioIcon = icons[1];
     const smsIcon = icons[2];
 
-    expect(emailIcon).toHaveAttribute('data-testid', 'CheckCircleIcon');
-    expect(ioIcon).toHaveAttribute('data-testid', 'ErrorIcon');
-    expect(smsIcon).toHaveAttribute('data-testid', 'CheckCircleIcon');
+    expect(emailIcon).toHaveAttribute('data-testid', 'CheckCircleRoundedIcon');
+    expect(ioIcon).toHaveAttribute('data-testid', 'ErrorRoundedIcon');
+    expect(smsIcon).toHaveAttribute('data-testid', 'CheckCircleRoundedIcon');
 
-    const disclaimerCkb = getById(container, 'disclaimer');
-    expect(disclaimerCkb).not.toBeChecked();
-    expect(getByText(`${labelPrefix}.disclaimer`)).toBeInTheDocument();
+    const verifiedIcons = getAllByRole('img', {
+      name: 'digital-contact.verified-aria-label',
+    });
+
+    expect(verifiedIcons).toEqual([emailIcon, smsIcon]);
+    expect(emailIcon).not.toHaveAttribute('aria-hidden', 'true');
+    expect(smsIcon).not.toHaveAttribute('aria-hidden', 'true');
+
+    expect(ioIcon).toHaveAttribute('aria-hidden', 'true');
+
+    expect(getByText(`${labelPrefix}.disclaimer-enable`)).toBeInTheDocument();
 
     const activateButton = getByTestId('activateButton');
     expect(activateButton).toBeInTheDocument();
@@ -119,14 +127,14 @@ describe('SercqSendContactWizard', () => {
     expect(smsLink).toHaveTextContent(`${labelPrefix}.contacts-list.sms.textDisabled`);
 
     const icons = container.querySelectorAll(
-      'svg[data-testid="CheckCircleIcon"], svg[data-testid="ErrorIcon"]'
+      'svg[data-testid="CheckCircleRoundedIcon"], svg[data-testid="ErrorRoundedIcon"]'
     );
     expect(icons.length).toBe(2);
     const emailIcon = icons[0];
     const smsIcon = icons[1];
 
-    expect(emailIcon).toHaveAttribute('data-testid', 'CheckCircleIcon');
-    expect(smsIcon).toHaveAttribute('data-testid', 'ErrorIcon');
+    expect(emailIcon).toHaveAttribute('data-testid', 'CheckCircleRoundedIcon');
+    expect(smsIcon).toHaveAttribute('data-testid', 'ErrorRoundedIcon');
 
     fireEvent.click(smsLink);
 
@@ -176,16 +184,18 @@ describe('SercqSendContactWizard', () => {
     expect(getByText(initialAddresses[0].value));
 
     const icons = container.querySelectorAll(
-      'svg[data-testid="CheckCircleIcon"], svg[data-testid="ErrorIcon"]'
+      'svg[data-testid="CheckCircleRoundedIcon"], svg[data-testid="ErrorRoundedIcon"]'
     );
     expect(icons.length).toBe(3);
     const emailIcon = icons[0];
     const ioIcon = icons[1];
     const smsIcon = icons[2];
 
-    expect(emailIcon).toHaveAttribute('data-testid', 'ErrorIcon');
-    expect(ioIcon).toHaveAttribute('data-testid', 'ErrorIcon');
-    expect(smsIcon).toHaveAttribute('data-testid', 'CheckCircleIcon');
+    expect(emailIcon).toHaveAttribute('data-testid', 'ErrorRoundedIcon');
+    expect(ioIcon).toHaveAttribute('data-testid', 'ErrorRoundedIcon');
+    expect(smsIcon).toHaveAttribute('data-testid', 'CheckCircleRoundedIcon');
+
+    expect(emailIcon).toHaveAttribute('aria-hidden', 'true');
 
     fireEvent.click(emailLink);
     fireEvent.click(ioLink);
@@ -211,13 +221,16 @@ describe('SercqSendContactWizard', () => {
     ];
 
     // render component
-    const { container, getByText } = render(<SercqSendContactWizard goToStep={goToStep} />, {
-      preloadedState: {
-        contactsState: {
-          digitalAddresses: initialAddresses,
+    const { container, getByText, getAllByRole } = render(
+      <SercqSendContactWizard goToStep={goToStep} />,
+      {
+        preloadedState: {
+          contactsState: {
+            digitalAddresses: initialAddresses,
+          },
         },
-      },
-    });
+      }
+    );
 
     expect(getByText(`${labelPrefix}.contacts-list.email.title`)).toBeInTheDocument();
     expect(getByText(initialAddresses[0].value));
@@ -228,16 +241,30 @@ describe('SercqSendContactWizard', () => {
     });
 
     const icons = container.querySelectorAll(
-      'svg[data-testid="CheckCircleIcon"], svg[data-testid="ErrorIcon"]'
+      'svg[data-testid="CheckCircleRoundedIcon"], svg[data-testid="ErrorRoundedIcon"]'
     );
     expect(icons.length).toBe(3);
     const emailIcon = icons[0];
     const ioIcon = icons[1];
     const smsIcon = icons[2];
 
-    expect(emailIcon).toHaveAttribute('data-testid', 'CheckCircleIcon');
-    expect(ioIcon).toHaveAttribute('data-testid', 'CheckCircleIcon');
-    expect(smsIcon).toHaveAttribute('data-testid', 'ErrorIcon');
+    expect(emailIcon).toHaveAttribute('data-testid', 'CheckCircleRoundedIcon');
+    expect(ioIcon).toHaveAttribute('data-testid', 'CheckCircleRoundedIcon');
+    expect(smsIcon).toHaveAttribute('data-testid', 'ErrorRoundedIcon');
+
+    expect(smsIcon).toHaveAttribute('aria-hidden', 'true');
+
+    expect(getByText(`${labelPrefix}.contacts-list.io.textEnabled`)).toBeInTheDocument();
+
+    expect(ioIcon).toHaveAttribute('aria-hidden', 'true');
+    expect(ioIcon).not.toHaveAttribute('role', 'img');
+    expect(ioIcon.querySelector('title')).toBeNull();
+
+    expect(
+      getAllByRole('img', {
+        name: 'digital-contact.verified-aria-label',
+      })
+    ).toEqual([emailIcon]);
 
     fireEvent.click(smsLink);
 
@@ -270,7 +297,7 @@ describe('SercqSendContactWizard', () => {
     mock.onPut('/bff/v2/tos-privacy', acceptTosSercqSendBodyMock).reply(200);
 
     // render component
-    const { container, findByText, getByTestId, getByText, queryByText } = render(
+    const { container, getByTestId, getByText } = render(
       <SercqSendContactWizard goToStep={goToStep} showIOStep />,
       {
         preloadedState: {
@@ -285,32 +312,18 @@ describe('SercqSendContactWizard', () => {
     expect(getByText(`${labelPrefix}.contacts-list.io.textEnabled`)).toBeInTheDocument();
 
     const icons = container.querySelectorAll(
-      'svg[data-testid="CheckCircleIcon"], svg[data-testid="ErrorIcon"]'
+      'svg[data-testid="CheckCircleRoundedIcon"], svg[data-testid="ErrorRoundedIcon"]'
     );
     expect(icons.length).toBe(3);
     const emailIcon = icons[0];
     const ioIcon = icons[1];
     const smsIcon = icons[2];
 
-    expect(emailIcon).toHaveAttribute('data-testid', 'CheckCircleIcon');
-    expect(ioIcon).toHaveAttribute('data-testid', 'CheckCircleIcon');
-    expect(smsIcon).toHaveAttribute('data-testid', 'ErrorIcon');
+    expect(emailIcon).toHaveAttribute('data-testid', 'CheckCircleRoundedIcon');
+    expect(ioIcon).toHaveAttribute('data-testid', 'CheckCircleRoundedIcon');
+    expect(smsIcon).toHaveAttribute('data-testid', 'ErrorRoundedIcon');
 
     const activateButton = getByTestId('activateButton');
-    let errorMsg = queryByText('required-field');
-    expect(errorMsg).not.toBeInTheDocument();
-
-    fireEvent.click(activateButton);
-
-    errorMsg = await findByText('required-field');
-    expect(errorMsg).toBeInTheDocument();
-
-    const disclaimerCkb = getById(container, 'disclaimer');
-    expect(disclaimerCkb).not.toBeChecked();
-
-    fireEvent.click(disclaimerCkb);
-
-    expect(disclaimerCkb).toBeChecked();
 
     fireEvent.click(activateButton);
 

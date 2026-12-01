@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Box } from '@mui/material';
@@ -8,6 +8,7 @@ import {
   CustomPagination,
   NotificationColumnData,
   PaginationData,
+  RecipientNotification,
   Sort,
   TitleBox,
   calculatePages,
@@ -19,26 +20,58 @@ import {
 import DomicileBanner from '../components/DomicileBanner/DomicileBanner';
 import LoadingPageWrapper from '../components/LoadingPageWrapper/LoadingPageWrapper';
 import DesktopNotifications from '../components/Notifications/DesktopNotifications';
+import FilterNotifications from '../components/Notifications/FilterNotifications';
 import GroupSelector from '../components/Notifications/GroupSelector';
 import MobileNotifications from '../components/Notifications/MobileNotifications';
+import { PGEventsType } from '../models/PGEventsType';
 import { PNRole } from '../models/User';
 import { ContactSource } from '../models/contacts';
+import { contactsSelectors } from '../redux/contact/reducers';
 import { DASHBOARD_ACTIONS, getReceivedNotifications } from '../redux/dashboard/actions';
-import { setNotificationFilters, setPagination, setSorting } from '../redux/dashboard/reducers';
+import {
+  setIsDelegatedPage,
+  setNotificationFilters,
+  setPagination,
+  setSorting,
+} from '../redux/dashboard/reducers';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { setHasNewNotifications } from '../redux/sidemenu/reducers';
 import { RootState } from '../redux/store';
+import PGEventStrategyFactory from '../utility/MixpanelUtils/PGEventStrategyFactory';
+import { hasActiveFilters } from '../utility/notification.utility';
 
 type Props = {
   isDelegatedPage?: boolean;
 };
 
+const shouldShowFilters = (notificationsLength: number, filtersApplied: boolean) =>
+  notificationsLength > 0 || filtersApplied;
+
 const Notifiche = ({ isDelegatedPage = false }: Props) => {
   const dispatch = useAppDispatch();
   const { t } = useTranslation(['notifiche']);
   const [pageReady, setPageReady] = useState(false);
+  const domicileBannerTypeRef = useRef('');
+  const filterNotificationsRef = useRef<{
+    filtersApplied: boolean;
+    cleanFilters: () => void;
+  }>({
+    filtersApplied: false,
+    cleanFilters: () => void 0,
+  });
 
-  const { notifications, filters, sort, pagination } = useAppSelector(
-    (state: RootState) => state.dashboardState
+  const {
+    notifications,
+    filters,
+    sort,
+    pagination,
+    isDelegatedPage: storedIsDelegatedPage,
+  } = useAppSelector((state: RootState) => state.dashboardState);
+  const { defaultEMAILAddress, defaultSMSAddress, addresses } = useAppSelector(
+    contactsSelectors.selectAddresses
+  );
+  const { delegates, delegators } = useAppSelector(
+    (state: RootState) => state.delegationsState.delegations
   );
   const loading = useAppSelector((state: RootState) => state.appState.loading.result);
   const { publishEvent } = useEventEmitter<A11yMessage>('a11y-message');
@@ -52,13 +85,16 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
   const group = isDelegatedPage ? delegationGroup : undefined;
 
   const isMobile = useIsMobile();
-  const pageTitle = !isDelegatedPage
-    ? t('title', { recipient: organization.name })
-    : t('title-delegated-notifications', { recipient: organization.name });
 
-  const pageSubTitle = !isDelegatedPage
-    ? t('subtitle', { recipient: organization.name })
-    : t('subtitle-delegated-notifications', { recipient: organization.name });
+  const filtersApplied = filterNotificationsRef.current.filtersApplied;
+  const showFilters = shouldShowFilters(notifications.length, filtersApplied);
+
+  const pageTitle = !isDelegatedPage
+    ? t('title', { organization: organization.name })
+    : t('title-delegated-notifications');
+
+  const hasGroupSelector =
+    isDelegatedPage && organization.groups && organization.groups?.length > 0;
 
   // back end return at most the next three pages
   // we have flag moreResult to check if there are more pages
@@ -75,6 +111,45 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
     pagination.page + 1
   );
 
+  const registerNotificationSectionSuperProperties = useCallback(
+    (notificationsCount: number) => {
+      if (userHasAdminPermissions && !organizationGroup) {
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_EMAIL, {
+          value: !!defaultEMAILAddress,
+        });
+
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_SMS, {
+          value: !!defaultSMSAddress,
+        });
+
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_DIGITAL_DOMICILE, {
+          addresses,
+        });
+      }
+
+      PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_MANDATE, {
+        value: delegators.length > 0,
+      });
+
+      PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_MANDATE_GIVEN, {
+        value: delegates.length > 0,
+      });
+
+      PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_HAS_NOTIFICATIONS, {
+        value: notificationsCount > 0,
+      });
+    },
+    [
+      userHasAdminPermissions,
+      organizationGroup,
+      defaultEMAILAddress,
+      defaultSMSAddress,
+      addresses,
+      delegators.length,
+      delegates.length,
+    ]
+  );
+
   // API call, this function is passed to the ApiErrorWrapper component
   const fetchNotifications = useCallback(() => {
     const params = {
@@ -86,8 +161,44 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
       isDelegatedPage,
     };
 
-    void dispatch(getReceivedNotifications(params)).then(() => setPageReady(true));
-  }, [filters, pagination.size, pagination.page]);
+    dispatch(getReceivedNotifications(params))
+      .unwrap()
+      .then((data) => {
+        setPageReady(true);
+
+        if (pagination.page === 0 && !isDelegatedPage && !hasActiveFilters(filters)) {
+          dispatch(
+            setHasNewNotifications(
+              data.resultsPage.some((notifications) => notifications.isNewNotification)
+            )
+          );
+        }
+
+        if (!isDelegatedPage) {
+          registerNotificationSectionSuperProperties(data.resultsPage.length);
+          PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_YOUR_NOTIFICATION, {
+            notifications: data.resultsPage,
+            pageNumber: pagination.page,
+            domicileBannerType: domicileBannerTypeRef.current,
+          });
+
+          return;
+        }
+
+        PGEventStrategyFactory.triggerEvent(PGEventsType.SEND_PG_NOTIFICATION_DELEGATED, {
+          notifications: data.resultsPage,
+          pageNumber: pagination.page,
+        });
+      })
+      .catch(() => setPageReady(true));
+  }, [
+    filters,
+    pagination.size,
+    pagination.page,
+    group,
+    isDelegatedPage,
+    registerNotificationSectionSuperProperties,
+  ]);
 
   // Pagination handlers
   const handleChangePage = (paginationData: PaginationData) => {
@@ -95,7 +206,7 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
   };
 
   // Sort handlers
-  const handleChangeSorting = (s: Sort<NotificationColumnData>) => {
+  const handleChangeSorting = (s: Sort<NotificationColumnData<RecipientNotification>>) => {
     dispatch(setSorting(s));
   };
 
@@ -103,9 +214,23 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
     dispatch(setNotificationFilters({ ...filters, group: id }));
   };
 
+  const handleDomicileBannerResolved = useCallback((domicileBannerType: string) => {
+    // eslint-disable-next-line functional/immutable-data
+    domicileBannerTypeRef.current = domicileBannerType;
+  }, []);
+
   useEffect(() => {
+    if (storedIsDelegatedPage !== isDelegatedPage) {
+      dispatch(setIsDelegatedPage(isDelegatedPage));
+      return;
+    }
+    if (isDelegatedPage && filters.communicationType) {
+      dispatch(setNotificationFilters({ ...filters, communicationType: '' }));
+      return;
+    }
+
     fetchNotifications();
-  }, [fetchNotifications]);
+  }, [fetchNotifications, isDelegatedPage, filters, dispatch, storedIsDelegatedPage]);
 
   // Announce every time loading goes from true -> false
   useEffect(() => {
@@ -130,22 +255,35 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
   return (
     <LoadingPageWrapper isInitialized={pageReady}>
       <Box p={3}>
-        {userHasAdminPermissions && !organizationGroup && !isDelegatedPage && (
-          <DomicileBanner source={ContactSource.HOME_NOTIFICHE} />
-        )}
         <TitleBox
           variantTitle="h4"
           title={pageTitle}
-          subTitle={pageSubTitle}
-          variantSubTitle={'body1'}
-          mbTitle={isMobile ? 3 : undefined}
+          mbTitle={isMobile ? 3 : 0}
+          propsTitle={
+            hasGroupSelector
+              ? {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                }
+              : undefined
+          }
           titleButton={
-            isDelegatedPage &&
-            organization.groups &&
-            organization.groups?.length > 0 && (
+            hasGroupSelector && (
               <GroupSelector currentGroup={group ?? ''} onGroupSelection={handleGroupSelction} />
             )
           }
+        />
+        {userHasAdminPermissions && !organizationGroup && !isDelegatedPage && (
+          <DomicileBanner
+            source={ContactSource.HOME_NOTIFICHE}
+            onBannerResolved={handleDomicileBannerResolved}
+            my={3}
+          />
+        )}
+        <FilterNotifications
+          ref={filterNotificationsRef}
+          showFilters={showFilters}
+          isDelegatedPage={isDelegatedPage}
         />
         <ApiErrorWrapper
           apiId={DASHBOARD_ACTIONS.GET_RECEIVED_NOTIFICATIONS}
@@ -157,6 +295,8 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
               sort={sort}
               onChangeSorting={handleChangeSorting}
               isDelegatedPage={isDelegatedPage}
+              filtersApplied={filtersApplied}
+              onCleanFilters={filterNotificationsRef.current.cleanFilters}
             />
           ) : (
             <DesktopNotifications
@@ -164,6 +304,8 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
               sort={sort}
               onChangeSorting={handleChangeSorting}
               isDelegatedPage={isDelegatedPage}
+              filtersApplied={filtersApplied}
+              onCleanFilters={filterNotificationsRef.current.cleanFilters}
             />
           )}
           {notifications.length > 0 && (

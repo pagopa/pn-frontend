@@ -10,6 +10,19 @@ import '@testing-library/jest-dom';
 
 import { LoginConfiguration } from './services/configuration.service';
 
+// jsdom does not implement Element.scrollTo, which is used by some MUI components
+// eslint-disable-next-line functional/immutable-data
+Element.prototype.scrollTo = vi.fn() as unknown as typeof Element.prototype.scrollTo;
+
+const originalWarn = console.warn;
+// eslint-disable-next-line functional/immutable-data
+console.warn = (...args) => {
+  if (typeof args[0] === 'string' && args[0].includes('React Router Future Flag Warning')) {
+    return;
+  }
+  originalWarn(...args);
+};
+
 beforeAll(async () => {
   Configuration.setForTest<LoginConfiguration>({
     MIXPANEL_TOKEN: 'ba1f5101fe34a61bb125cbfe587780d8',
@@ -21,16 +34,20 @@ beforeAll(async () => {
     SPID_VALIDATOR_ENV_ENABLED: true,
     SPID_CIE_ENTITY_ID: 'xx_servizicie_test',
     URL_API_LOGIN: 'https://hub-login.spid.dev.notifichedigitali.it',
-    APP_IO_SITE: 'https://io.italia.it/',
-    APP_IO_ANDROID: 'https://play.google.com/store/apps/details?id=it.pagopa.io.app',
-    APP_IO_IOS: 'https://apps.apple.com/it/app/io/id1501681835',
+    APP_IO_SITE: 'https://ioapp.it/',
+    APP_IO_DOWNLOAD: 'https://continua.ioapp.it/',
     IS_SMART_APP_BANNER_ENABLED: true,
     ACCESSIBILITY_LINK: 'https://accessibility-link.it',
     ONE_IDENTITY_LOGIN_ENABLED: true,
-    ONE_IDENTITY_CLIENT_ID: 'DFCUf4W3KHfKUl4USEVYrMgpMxvyKICHM_ZPiZ3ftm0',
     ONE_IDENTITY_BASE_URL: 'https://uat.oneid.pagopa.it',
     SERCQ_SERVICE_STATEMENT_LINK: 'https://fake.sercq-service-statement.pagopa.it',
+    DIGITAL_IDENTITY_LINK: 'https://identitadigitale.gov.it/',
+    ONE_IDENTITY_CDN_URL: 'https://assets.uat.oneid.pagopa.it',
+    SPID_REQUEST_LINK: 'https://www.spid.gov.it/cos-e-spid/come-attivare-spid/',
+    API_BASE_URL: 'https://mock-api-base-url/',
+    ONE_IDENTITY_CIE_ENTITY_ID: 'https://mock-cie-entityID.it',
   });
+
   // mock translations
   vi.mock('react-i18next', () => ({
     // this mock makes sure any components using the translate hook can use it without a warning being shown

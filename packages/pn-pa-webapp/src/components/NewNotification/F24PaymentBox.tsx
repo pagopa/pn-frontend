@@ -1,18 +1,10 @@
 import { FieldMetaProps } from 'formik';
 import { useTranslation } from 'react-i18next';
 
-import DeleteIcon from '@mui/icons-material/Delete';
-import {
-  Alert,
-  Box,
-  FormControlLabel,
-  FormHelperText,
-  Stack,
-  Switch,
-  TextField,
-} from '@mui/material';
+import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
+import { Box, FormControlLabel, FormHelperText, Stack, Switch, TextField } from '@mui/material';
 import { FileUpload, useIsMobile } from '@pagopa-pn/pn-commons';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { MIAlert, MIButton } from '@pagopa/mui-italia';
 
 import { NewNotificationF24Payment, NotificationFeePolicy } from '../../models/NewNotification';
 
@@ -127,9 +119,9 @@ const F24PaymentBox: React.FC<PaymentBoxProps> = ({
           )}
 
           {showDeleteButton && (
-            <ButtonNaked
-              color="primary"
-              startIcon={<DeleteIcon />}
+            <MIButton
+              variant="text"
+              startIcon={<DeleteRoundedIcon />}
               onClick={onDeletePayment}
               sx={{
                 justifyContent: { xs: 'flex-start', md: 'flex-end' },
@@ -138,15 +130,15 @@ const F24PaymentBox: React.FC<PaymentBoxProps> = ({
               data-testid="f24-delete-button"
             >
               {t('button.delete', { ns: 'common' })}
-            </ButtonNaked>
+            </MIButton>
           )}
         </Stack>
       )}
 
       {showDeleteButton && notificationFeePolicy === NotificationFeePolicy.DELIVERY_MODE && (
-        <Alert severity="warning" sx={{ mt: 4 }} data-testid="f24-installment-alert">
+        <MIAlert severity="warning" data-testid="f24-installment-alert" sx={{ mt: 4 }}>
           {t('new-notification.steps.debt-position-detail.payment-methods.apply-cost-installment')}
-        </Alert>
+        </MIAlert>
       )}
     </Box>
   );

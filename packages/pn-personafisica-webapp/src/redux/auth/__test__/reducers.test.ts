@@ -1,6 +1,11 @@
 import MockAdapter from 'axios-mock-adapter';
 
-import { mockLogin, mockLogout, userResponse } from '../../../__mocks__/Auth.mock';
+import {
+  mockLogin,
+  mockLogout,
+  oneIdentityUserResponse,
+  userResponse,
+} from '../../../__mocks__/Auth.mock';
 import {
   acceptTosPrivacyConsentBodyMock,
   privacyConsentMock,
@@ -9,24 +14,28 @@ import {
 } from '../../../__mocks__/Consents.mock';
 import { errorMock } from '../../../__mocks__/Errors.mock';
 import { apiClient, authClient } from '../../../api/apiClients';
-import { ONE_IDENTITY_TOKEN_EXCHANGE } from '../../../api/auth/auth.routes';
-import { LoginProvider } from '../../../models/User';
+import { FIMS_TOKEN_EXCHANGE, ONE_IDENTITY_TOKEN_EXCHANGE } from '../../../api/auth/auth.routes';
+import { SourceChannel } from '../../../models/User';
 import { store } from '../../store';
-import { acceptTosPrivacy, exchangeOneIdentityCode, getTosPrivacyApproval } from '../actions';
+import { acceptTosPrivacy, exchangeFimsToken, exchangeOneIdentityCode, getTosPrivacyApproval } from '../actions';
 
 describe('Auth redux state tests', () => {
-  let mock: MockAdapter;
+  let apiMock: MockAdapter;
+  let authMock: MockAdapter;
 
   beforeAll(() => {
-    mock = new MockAdapter(apiClient);
+    apiMock = new MockAdapter(apiClient);
+    authMock = new MockAdapter(authClient);
   });
 
   afterEach(() => {
-    mock.reset();
+    apiMock.reset();
+    authMock.reset();
   });
 
   afterAll(() => {
-    mock.restore();
+    apiMock.restore();
+    authMock.restore();
   });
 
   it('Initial state', () => {
@@ -61,7 +70,6 @@ describe('Auth redux state tests', () => {
         consentVersion: '',
       },
       tosPrivacyApiError: false,
-      loginProvider: LoginProvider.SPIDHUB,
       isFreshLogin: false,
     });
   });
@@ -70,30 +78,55 @@ describe('Auth redux state tests', () => {
     const action = await mockLogin();
     expect(action.type).toBe('exchangeToken/fulfilled');
     expect(action.payload).toEqual(userResponse);
-    expect(store.getState().userState.loginProvider).toBe('SPIDHUB');
+  });
+
+  it('Should be able to exchange FIMS token', async () => {
+    const fimsToken = 'mocked-fims-token';
+    const fimsUserResponse = {
+      ...userResponse,
+      source: {
+        channel: SourceChannel.WEB,
+        details: 'FIMS',
+      },
+    };
+
+    authMock
+      .onPost(FIMS_TOKEN_EXCHANGE(), { authorizationToken: fimsToken })
+      .reply(200, fimsUserResponse);
+    const action = await store.dispatch(exchangeFimsToken({ fimsToken }));
+
+    expect(action.type).toBe('exchangeFimsToken/fulfilled');
+    expect(action.payload).toEqual(fimsUserResponse);
   });
 
   it('Should be able to exchange code with One Identity', async () => {
-    const mock = new MockAdapter(authClient);
-    mock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(200, userResponse);
+    authMock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(200, oneIdentityUserResponse);
     const action = await store.dispatch(
       exchangeOneIdentityCode({
         code: 'mocked-code',
         state: 'mocked-state',
-        nonce: 'mocked-nonce',
-        redirectUri: 'www.test.it',
       })
     );
 
     expect(action.type).toBe('exchangeOneIdentityCode/fulfilled');
-    expect(action.payload).toEqual(userResponse);
+    expect(action.payload).toEqual(oneIdentityUserResponse);
+  });
 
-    const userFromStorage = sessionStorage.getItem('user');
-    expect(userFromStorage).toBeDefined();
-    expect(JSON.parse(userFromStorage!)).toEqual(userResponse);
+  it('Should strip idp, aar and retrievalId before saving One Identity user to redux and sessionStorage', async () => {
+    authMock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(200, oneIdentityUserResponse);
+    await store.dispatch(exchangeOneIdentityCode({ code: 'mocked-code', state: 'mocked-state' }));
 
-    expect(store.getState().userState.user).toEqual(userResponse);
-    expect(store.getState().userState.loginProvider).toBe('ONEIDENTITY');
+    const userFromStorage = JSON.parse(sessionStorage.getItem('user')!);
+    expect(userFromStorage.idp).toBeUndefined();
+    expect(userFromStorage.aar).toBeUndefined();
+    expect(userFromStorage.retrievalId).toBeUndefined();
+    expect(userFromStorage).toEqual(userResponse);
+
+    const userFromStore = store.getState().userState.user;
+    expect((userFromStore as any).idp).toBeUndefined();
+    expect((userFromStore as any).aar).toBeUndefined();
+    expect((userFromStore as any).retrievalId).toBeUndefined();
+    expect(userFromStore).toEqual(userResponse);
   });
 
   it('Should be able to logout', async () => {
@@ -117,7 +150,7 @@ describe('Auth redux state tests', () => {
   });
 
   it('Should fetch ToS and Privacy approved', async () => {
-    mock.onGet(/\/bff\/v2\/tos-privacy.*/).reply(200, tosPrivacyConsentMock(true, true));
+    apiMock.onGet(/\/bff\/v2\/tos-privacy.*/).reply(200, tosPrivacyConsentMock(true, true));
 
     const action = await store.dispatch(getTosPrivacyApproval());
     expect(action.type).toBe('getTosPrivacyApproval/fulfilled');
@@ -130,7 +163,7 @@ describe('Auth redux state tests', () => {
     const tosPrivacyErrorResponse = {
       response: errorMock,
     };
-    mock.onGet(/\/bff\/v2\/tos-privacy.*/).reply(errorMock.status, errorMock.data);
+    apiMock.onGet(/\/bff\/v2\/tos-privacy.*/).reply(errorMock.status, errorMock.data);
     const action = await store.dispatch(getTosPrivacyApproval());
     expect(action.type).toBe('getTosPrivacyApproval/rejected');
     expect(action.payload).toEqual(tosPrivacyErrorResponse);
@@ -145,7 +178,7 @@ describe('Auth redux state tests', () => {
   });
 
   it('Should be able to fetch tos and privacy acceptance', async () => {
-    mock.onPut('/bff/v2/tos-privacy').reply(200);
+    apiMock.onPut('/bff/v2/tos-privacy').reply(200);
 
     const action = await store.dispatch(acceptTosPrivacy(acceptTosPrivacyConsentBodyMock()));
 
@@ -155,7 +188,7 @@ describe('Auth redux state tests', () => {
   });
 
   it('Should NOT be able to fetch tos and privacy acceptance', async () => {
-    mock.onPut('/bff/v2/tos-privacy').reply(errorMock.status, errorMock.data);
+    apiMock.onPut('/bff/v2/tos-privacy').reply(errorMock.status, errorMock.data);
 
     const action = await store.dispatch(acceptTosPrivacy(acceptTosPrivacyConsentBodyMock()));
 

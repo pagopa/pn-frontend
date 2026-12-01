@@ -6,9 +6,9 @@ describe('buildSearchWithUtm', () => {
 
     const parsed = new URLSearchParams(result);
 
-    expect(parsed.get(UTM_KEY.CAMPAIGN)).toBe(AAR_UTM.utm_campaign);
-    expect(parsed.get(UTM_KEY.SOURCE)).toBe(AAR_UTM.utm_source);
-    expect(parsed.get(UTM_KEY.MEDIUM)).toBe(AAR_UTM.utm_medium);
+    expect(parsed.get(UTM_KEY.SOURCE)).toBe(AAR_UTM[UTM_KEY.SOURCE]);
+    expect(parsed.get(UTM_KEY.MEDIUM)).toBe(AAR_UTM[UTM_KEY.MEDIUM]);
+    expect(parsed.get(UTM_KEY.CAMPAIGN)).toBe(AAR_UTM[UTM_KEY.CAMPAIGN]);
     expect(parsed.get('generic_param')).toBe('value');
   });
 
@@ -20,9 +20,9 @@ describe('buildSearchWithUtm', () => {
 
     const parsed = new URLSearchParams(result);
 
-    expect(parsed.get(UTM_KEY.CAMPAIGN)).toBe(AAR_UTM[UTM_KEY.CAMPAIGN]);
     expect(parsed.get(UTM_KEY.SOURCE)).toBe(AAR_UTM[UTM_KEY.SOURCE]);
     expect(parsed.get(UTM_KEY.MEDIUM)).toBe(AAR_UTM[UTM_KEY.MEDIUM]);
+    expect(parsed.get(UTM_KEY.CAMPAIGN)).toBe(AAR_UTM[UTM_KEY.CAMPAIGN]);
     expect(parsed.get('generic_param')).toBe('value');
   });
 
@@ -43,9 +43,9 @@ describe('buildSearchWithUtm', () => {
 
     const parsed = new URLSearchParams(result);
 
-    expect(parsed.get(UTM_KEY.CAMPAIGN)).toBe(AAR_UTM[UTM_KEY.CAMPAIGN]);
     expect(parsed.get(UTM_KEY.SOURCE)).toBe(AAR_UTM[UTM_KEY.SOURCE]);
     expect(parsed.get(UTM_KEY.MEDIUM)).toBe(AAR_UTM[UTM_KEY.MEDIUM]);
+    expect(parsed.get(UTM_KEY.CAMPAIGN)).toBe(AAR_UTM[UTM_KEY.CAMPAIGN]);
     expect(parsed.get('utm_content')).toBe('hero-banner');
     expect(parsed.get('utm_term')).toBe('send');
     expect(parsed.get('generic_param')).toBe('value');

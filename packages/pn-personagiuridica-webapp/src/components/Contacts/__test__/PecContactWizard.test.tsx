@@ -9,7 +9,7 @@ import { NOTIFICHE } from '../../../navigation/routes.const';
 import PecContactWizard from '../PecContactWizard';
 import { fillCodeDialog } from './test-utils';
 
-let setShowPecWizardMock: ReturnType<typeof vi.fn>;
+let setShowPecWizardMock: ReturnType<typeof vi.fn<(showPecWizard: boolean) => void>>;
 
 describe('PecContactWizard', () => {
   const labelPrefix = 'legal-contacts.sercq-send-wizard.feedback';
@@ -115,6 +115,7 @@ describe('PecContactWizard', () => {
 
     const alertMessage = getByTestId('sercq-info-alert');
     expect(alertMessage).toBeInTheDocument();
+    expect(alertMessage).toHaveTextContent('legal-contacts.pec-contact-wizard.sercq-info-alert');
   });
 
   it('submits form and opens the code modal on valid PEC input', async () => {

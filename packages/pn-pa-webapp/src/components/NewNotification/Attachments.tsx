@@ -3,19 +3,11 @@ import { ChangeEvent, ForwardedRef, forwardRef, useImperativeHandle, useMemo } f
 import { useTranslation } from 'react-i18next';
 import * as yup from 'yup';
 
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import {
-  Alert,
-  Box,
-  FormControl,
-  SxProps,
-  TextField,
-  Typography,
-  useFormControl,
-} from '@mui/material';
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
+import { Box, FormControl, SxProps, TextField, Typography, useFormControl } from '@mui/material';
 import { FileUpload, useIsMobile } from '@pagopa-pn/pn-commons';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { MIAlert, MIButton } from '@pagopa/mui-italia';
 
 import { NewNotificationDocument } from '../../models/NewNotification';
 import { useAppDispatch } from '../../redux/hooks';
@@ -41,11 +33,13 @@ function NameFocusHelperText() {
 type AttachmentBoxProps = {
   id: string;
   title: string;
+  maxAttachmentsLabel?: string;
   sx?: SxProps;
   canBeDeleted?: boolean;
   onDelete?: () => void;
   fieldLabel: string;
   fieldValue: string;
+  required?: boolean;
   fieldTouched?: boolean;
   fieldErrors?: string;
   onFieldTouched: (e: ChangeEvent) => void;
@@ -63,11 +57,13 @@ const MAX_NUMBER_OF_ATTACHMENTS = 10;
 const AttachmentBox: React.FC<AttachmentBoxProps> = ({
   id,
   title,
+  maxAttachmentsLabel,
   sx,
   canBeDeleted = false,
   onDelete,
   fieldLabel,
   fieldValue,
+  required = false,
   fieldTouched,
   fieldErrors,
   onFieldTouched,
@@ -83,16 +79,22 @@ const AttachmentBox: React.FC<AttachmentBoxProps> = ({
       <Box display="flex" alignItems="center" sx={sx}>
         <FormBoxTitle text={title} />
         {canBeDeleted && (
-          <ButtonNaked
+          <MIButton
+            variant="text"
             onClick={onDelete}
             data-testid="deletebutton"
             aria-label={t('new-notification.steps.attachments.remove-document')}
             sx={{ ml: 2 }}
           >
-            <DeleteIcon color="error" />
-          </ButtonNaked>
+            <DeleteRoundedIcon color="error" />
+          </MIButton>
         )}
       </Box>
+      {maxAttachmentsLabel && (
+        <Typography variant="body2" mt={1}>
+          {maxAttachmentsLabel}
+        </Typography>
+      )}
       <FormControl fullWidth>
         <TextField
           id={`${id}.name`}
@@ -104,6 +106,7 @@ const AttachmentBox: React.FC<AttachmentBoxProps> = ({
           error={fieldTouched && Boolean(fieldErrors)}
           helperText={(fieldTouched && fieldErrors) || <NameFocusHelperText />}
           size="small"
+          required={required}
           margin="normal"
           data-testid="attachmentNameInput"
         />
@@ -338,13 +341,10 @@ const Attachments: React.FC<Props> = ({
         previousStepLabel={getPreviousStepLabel()}
         previousStepOnClick={() => handlePreviousStep()}
       >
-        <Typography variant="body2">
-          {t('max-attachments', { maxNumber: MAX_NUMBER_OF_ATTACHMENTS })}
-        </Typography>
         {hasAdditionalLang && (
-          <Alert severity="info" sx={{ mt: 2, mb: 2 }} data-testid="bannerAdditionalLanguages">
+          <MIAlert severity="info" sx={{ mt: 2, mb: 2 }} data-testid="bannerAdditionalLanguages">
             {t('banner-additional-languages')}
-          </Alert>
+          </MIAlert>
         )}
         <Typography variant="body2" mt={2}>
           {tc('required-fields')}
@@ -355,9 +355,13 @@ const Attachments: React.FC<Props> = ({
               key={d.id}
               id={d.id}
               title={i === 0 ? `${t('act-attachment')}` : `${t('doc-attachment')}`}
+              maxAttachmentsLabel={
+                i === 0 ? t('max-attachments', { maxNumber: MAX_NUMBER_OF_ATTACHMENTS }) : undefined
+              }
               canBeDeleted={i > 0}
               onDelete={() => deleteDocumentHandler(i)}
-              fieldLabel={`${t('doc-name')}*`}
+              fieldLabel={t('doc-name')}
+              required
               fieldValue={d.name}
               fileUploaded={d}
               fieldTouched={
@@ -376,15 +380,15 @@ const Attachments: React.FC<Props> = ({
             />
           ))}
           {formik.values.documents.length <= MAX_NUMBER_OF_ATTACHMENTS && (
-            <ButtonNaked
+            <MIButton
+              variant="text"
               onClick={addDocumentHandler}
-              color="primary"
-              startIcon={<AddIcon />}
+              startIcon={<AddRoundedIcon />}
               sx={{ mt: 4 }}
-              data-testid="add-another-doc"
+              data-testid="add-doc"
             >
-              {t('add-another-doc')}
-            </ButtonNaked>
+              {t('add-doc')}
+            </MIButton>
           )}
         </FormBox>
       </NewNotificationCard>

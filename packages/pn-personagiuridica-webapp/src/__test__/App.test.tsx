@@ -2,7 +2,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { vi } from 'vitest';
 
 import { ThemeProvider } from '@mui/material';
-import { theme } from '@pagopa/mui-italia';
+import { themeNext } from '@pagopa/mui-italia';
 
 import App from '../App';
 import { currentStatusDTO } from '../__mocks__/AppStatus.mock';
@@ -18,13 +18,15 @@ import { RenderResult, act, fireEvent, getByText, render, screen, waitFor } from
 
 vi.mock('../pages/Notifiche.page', () => ({ default: () => <div>Generic Page</div> }));
 
-const unmockedFetch = global.fetch;
+const unmockedFetch = globalThis.fetch;
 
-const Component = () => (
-  <ThemeProvider theme={theme}>
-    <App />
-  </ThemeProvider>
-);
+const Component = () => {
+  return (
+    <ThemeProvider theme={themeNext}>
+      <App />
+    </ThemeProvider>
+  );
+};
 
 const reduxInitialState = {
   userState: {
@@ -45,26 +47,29 @@ const reduxInitialState = {
   },
 };
 
-describe('App', async () => {
+describe('App', () => {
   let mock: MockAdapter;
   let mockAuth: MockAdapter;
   let result: RenderResult;
   const mockOpenFn = vi.fn();
-  const originalOpen = window.open;
 
   beforeAll(() => {
     mock = new MockAdapter(apiClient);
     mockAuth = new MockAdapter(authClient);
     // FooterPreLogin (mui-italia) component calls an api to fetch selfcare products list.
     // this causes an error, so we mock to avoid it
-    global.fetch = () =>
+    globalThis.fetch = () =>
       Promise.resolve({
         json: () => Promise.resolve([]),
       }) as Promise<Response>;
 
-    Object.defineProperty(window, 'open', {
-      configurable: true,
-      value: mockOpenFn,
+    vi.stubGlobal('open', mockOpenFn);
+  });
+
+  beforeEach(() => {
+    mock.onGet(/\/bff\/v1\/notifications\/received(?:\?.*)?$/).reply(200, {
+      resultsPage: [],
+      moreResult: false,
     });
   });
 
@@ -72,13 +77,14 @@ describe('App', async () => {
     mock.reset();
     mockAuth.reset();
     vi.clearAllMocks();
+    vi.restoreAllMocks();
   });
 
   afterAll(() => {
     mock.restore();
     mockAuth.restore();
-    global.fetch = unmockedFetch;
-    Object.defineProperty(window, 'open', { configurable: true, value: originalOpen });
+    globalThis.fetch = unmockedFetch;
+    vi.unstubAllGlobals();
   });
 
   it('render component - user not logged in', async () => {
@@ -121,7 +127,10 @@ describe('App', async () => {
     const sideMenu = result!.queryByTestId('side-menu');
     expect(sideMenu).toBeInTheDocument();
     expect(result!.container).toHaveTextContent('Generic Page');
-    expect(mock.history.get).toHaveLength(4);
+    expect(
+      mock.history.get.some((request) => request.url?.startsWith('/bff/v1/notifications/received'))
+    ).toBe(true);
+    expect(mock.history.get).toHaveLength(5);
   });
 
   it('sidemenu not included if error in API call to fetch TOS and privacy', async () => {
@@ -135,7 +144,7 @@ describe('App', async () => {
     const sideMenu = result!.queryByTestId('side-menu');
     expect(sideMenu).not.toBeInTheDocument();
     expect(result!.container).not.toHaveTextContent('Generic Page');
-    expect(mock.history.get).toHaveLength(4);
+    expect(mock.history.get).toHaveLength(5);
   });
 
   it('sidemenu not included if user has not accepted the TOS and PRIVACY', async () => {
@@ -151,7 +160,7 @@ describe('App', async () => {
     const tosPage = result!.queryByTestId('tos-acceptance-page');
     expect(tosPage).toBeInTheDocument();
     expect(result!.container).not.toHaveTextContent('Generic Page');
-    expect(mock.history.get).toHaveLength(4);
+    expect(mock.history.get).toHaveLength(5);
   });
 
   it('sidemenu items if user is admin', async () => {
@@ -189,7 +198,7 @@ describe('App', async () => {
         },
       });
     });
-    expect(mock.history.get).toHaveLength(3);
+    expect(mock.history.get).toHaveLength(4);
     const sideMenu = result!.getByTestId('side-menu');
     const sideMenuItems = sideMenu.querySelectorAll('[data-testid^=sideMenuItem-]');
     // link to delegated notifications + link to app status + link to delegations +
@@ -223,7 +232,7 @@ describe('App', async () => {
         },
       });
     });
-    expect(mock.history.get).toHaveLength(2);
+    expect(mock.history.get).toHaveLength(3);
     const sideMenu = result!.getByTestId('side-menu');
     const sideMenuItems = sideMenu.querySelectorAll('[data-testid^=sideMenuItem-]');
     // link to notifications + link to delegated notifications + link to app status +
@@ -258,7 +267,7 @@ describe('App', async () => {
         },
       });
     });
-    expect(mock.history.get).toHaveLength(2);
+    expect(mock.history.get).toHaveLength(3);
     const sideMenu = result!.getByTestId('side-menu');
     const sideMenuItems = sideMenu.querySelectorAll('[data-testid^=sideMenuItem-]');
     // link to delegated notifications + link to app status +

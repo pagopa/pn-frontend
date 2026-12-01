@@ -1,7 +1,8 @@
 import MockAdapter from 'axios-mock-adapter';
 import { vi } from 'vitest';
 
-import { ThemeProvider, createTheme } from '@mui/material';
+import { ThemeProvider } from '@mui/material';
+import { themeNext } from '@pagopa/mui-italia';
 
 import App from '../App';
 import { currentStatusDTO } from '../__mocks__/AppStatus.mock';
@@ -21,9 +22,8 @@ vi.mock('../pages/Dashboard.page', () => ({ default: () => <div>Generic Page</di
 
 const unmockedFetch = globalThis.fetch;
 
-const theme = createTheme({});
 const Component = () => (
-  <ThemeProvider theme={theme}>
+  <ThemeProvider theme={themeNext}>
     <App />
   </ThemeProvider>
 );
@@ -49,12 +49,11 @@ const reduxInitialState = {
   },
 };
 
-describe('App', async () => {
+describe('App', () => {
   let mock: MockAdapter;
   let mockAuth: MockAdapter;
   let result: RenderResult;
   const mockOpenFn = vi.fn();
-  const originalOpen = globalThis.open;
 
   beforeAll(() => {
     mock = new MockAdapter(apiClient);
@@ -66,15 +65,13 @@ describe('App', async () => {
         json: () => Promise.resolve([]),
       }) as Promise<Response>;
 
-    Object.defineProperty(globalThis, 'open', {
-      configurable: true,
-      value: mockOpenFn,
-    });
+    vi.stubGlobal('open', mockOpenFn);
   });
 
   afterEach(() => {
     mock.reset();
     mockAuth.reset();
+    mockOpenFn.mockClear();
     vi.restoreAllMocks();
   });
 
@@ -82,7 +79,7 @@ describe('App', async () => {
     mock.restore();
     mockAuth.restore();
     globalThis.fetch = unmockedFetch;
-    Object.defineProperty(globalThis, 'open', { configurable: true, value: originalOpen });
+    vi.unstubAllGlobals();
   });
 
   it('render component - user not logged in', async () => {
@@ -100,7 +97,6 @@ describe('App', async () => {
     expect(mockOpenFn).toHaveBeenCalledWith(url, '_self');
   });
 
-  // this test fails because SideMenu is defined inside pn-commons and test
   it('render component - user logged in', async () => {
     mock.onGet(/\/bff\/v2\/tos-privacy.*/).reply(200, tosPrivacyConsentMock(true, true));
     mock.onGet('/bff/v1/institutions').reply(200, institutionsDTO);
@@ -116,6 +112,11 @@ describe('App', async () => {
     expect(footer).toBeInTheDocument();
     const sideMenu = result.queryByTestId('side-menu');
     expect(sideMenu).toBeInTheDocument();
+
+    expect(result.getByText('menu.communications')).toBeInTheDocument();
+    fireEvent.click(result.getByText('menu.communications'));
+    expect(result.getByText('menu.campaigns')).toBeInTheDocument();
+
     expect(result.container).toHaveTextContent('Generic Page');
     expect(mock.history.get).toHaveLength(5);
   });

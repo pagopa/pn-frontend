@@ -1,5 +1,5 @@
 import { SendPaperDetails, TimelineCategory } from '../../models/NotificationDetail';
-import { getLocalizedOrDefaultLabel } from '../../utility/localization.utility';
+import { getLocalizedOrDefaultLabel, hasLocalizedLabel } from '../../utility/localization.utility';
 import { TimelineStep, TimelineStepInfo, TimelineStepPayload } from './TimelineStep';
 
 const SEND_ANALOG_FEEDBACK_OK_DETAIL_CODES = [
@@ -25,6 +25,27 @@ const SEND_ANALOG_FEEDBACK_KO_DETAIL_CODES = [
   'RECRI004C',
 ];
 
+// CODES (PF,PG,PA) with description: "C'è un nuovo documento allegato."
+const SEND_ANALOG_FLOW_NEW_ATTACHMENT_DETAIL_CODES = [
+  'RECRN001B',
+  'RECRN002B',
+  'RECRN002E',
+  'RECRN003B',
+  'RECRN004B',
+  'RECRN005B',
+  'RECAG001B',
+  'RECAG002B',
+  'RECAG003B',
+  'RECAG003E',
+  'RECAG005B',
+  'RECAG006B',
+  'RECAG007B',
+  'RECAG008B',
+  'RECAG011B',
+  'RECRI003B',
+  'RECRI004B',
+];
+
 function i18nLabelEntry(category: TimelineCategory, deliveryDetailCode: string | undefined) {
   const sendAnalogFeedbackEntry = () =>
     deliveryDetailCode
@@ -47,9 +68,16 @@ function i18nLabelEntry(category: TimelineCategory, deliveryDetailCode: string |
 export class SendAnalogFlowStep extends TimelineStep {
   getTimelineStepLabel(payload: TimelineStepPayload): string {
     const typedDetails = payload.step.details as SendPaperDetails;
+    const deliveryDetailCode = typedDetails.deliveryDetailCode;
+
+    // when a title specific to the status code is available, it wins over the category one
+    const codeLabelPath = `detail.timeline.send-analog-flow-${deliveryDetailCode}-title`;
+    if (deliveryDetailCode && hasLocalizedLabel('notifications', codeLabelPath)) {
+      return getLocalizedOrDefaultLabel('notifications', codeLabelPath);
+    }
 
     // to avoid cognitive complexity warning
-    const labelEntry = i18nLabelEntry(payload.step.category, typedDetails.deliveryDetailCode);
+    const labelEntry = i18nLabelEntry(payload.step.category, deliveryDetailCode);
 
     const defaultLabel =
       payload.step.category === TimelineCategory.SEND_ANALOG_PROGRESS
@@ -111,21 +139,29 @@ export class SendAnalogFlowStep extends TimelineStep {
       ? this.completePhysicalAddressFromStep(originatingStep)
       : {};
 
+    const attachments = (payload.step.details as SendPaperDetails).attachments;
+    const hideDescriptionNewAttachment =
+      !!deliveryDetailCode &&
+      SEND_ANALOG_FLOW_NEW_ATTACHMENT_DETAIL_CODES.includes(deliveryDetailCode) &&
+      !(attachments && attachments.length > 0);
+
     // eslint-disable-next-line functional/no-let
-    let description = getLocalizedOrDefaultLabel(
-      'notifications',
-      `detail.timeline.send-analog-flow-${deliveryDetailCode}-description${
-        payload.isMultiRecipient ? '-multirecipient' : ''
-      }`,
-      '',
-      {
-        ...this.nameAndTaxId(payload),
-        ...physicalAddress,
-        registeredLetterKind: registeredLetterKindText,
-        deliveryFailureCause: deliveryFailureCauseText,
-        registeredLetterNumber,
-      }
-    );
+    let description = '';
+    if (!hideDescriptionNewAttachment) {
+      description = this.localizeDescription(
+        `detail.timeline.send-analog-flow-${deliveryDetailCode}-description`,
+        payload.isMultiRecipient,
+        '',
+        {
+          ...this.nameAndTaxId(payload),
+          ...physicalAddress,
+          registeredLetterKind: registeredLetterKindText,
+          deliveryFailureCause: deliveryFailureCauseText,
+          registeredLetterNumber,
+        },
+        payload.delegatorName
+      );
+    }
 
     if (description.length === 0) {
       description = getLocalizedOrDefaultLabel(
