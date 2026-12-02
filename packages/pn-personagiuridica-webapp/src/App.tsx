@@ -46,7 +46,6 @@ import { PGAppErrorFactory } from './utility/AppError/PGAppErrorFactory';
 import PGEventStrategyFactory from './utility/MixpanelUtils/PGEventStrategyFactory';
 import { mapUserToRole } from './utility/MixpanelUtils/mappers/superPropertyMappers';
 import showLayoutParts from './utility/layout.utility';
-import './utility/onetrust';
 
 // Cfr. PN-6096
 // --------------------
