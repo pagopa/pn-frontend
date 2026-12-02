@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.28.0](https://github.com/pagopa/pn-frontend/compare/v2.28.0-RC.9...v2.28.0) (2026-12-02)
+
+**Note:** Version bump only for package pn-frontend
+
+
+
+
+
 # [2.28.0-RC.9](https://fbianchicodermine-GitHub/pagopa/pn-frontend/compare/v2.28.0-RC.8...v2.28.0-RC.9) (2026-11-27)
 
 ### Bug Fixes
