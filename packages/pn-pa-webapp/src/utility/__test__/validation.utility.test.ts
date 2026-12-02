@@ -41,6 +41,8 @@ describe('test custom validation for recipients', () => {
   it('physicalAddressTotalLength (errors - too long)', () => {
     expect(physicalAddressTotalLength(randomString(698), randomString(2))).toBe(false);
     expect(physicalAddressTotalLength(randomString(701), undefined)).toBe(false);
+    expect(physicalAddressTotalLength(randomString(697), '12 ')).toBe(false);
+    expect(physicalAddressTotalLength(` ${randomString(697)}`, '12')).toBe(false);
   });
 
   it('taxIdDependingOnRecipientType (PF no errors)', () => {

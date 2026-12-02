@@ -47,11 +47,22 @@ export function denominationLengthAndCharacters(
 
 export const PHYSICAL_ADDRESS_MAX_LENGTH = 700;
 
+function trimAsciiSpaces(value: string): string {
+  const start = value.search(/[^ ]/);
+  if (start === -1) {
+    return '';
+  }
+  const end = value.search(/[^ ] *$/) + 1;
+  return value.slice(start, end);
+}
+
 export function physicalAddressTotalLength(
   address: string | undefined,
   houseNumber: string | undefined
 ): boolean {
-  return `${address ?? ''} ${houseNumber ?? ''}`.trim().length <= PHYSICAL_ADDRESS_MAX_LENGTH;
+  return (
+    trimAsciiSpaces(`${address ?? ''} ${houseNumber ?? ''}`).length <= PHYSICAL_ADDRESS_MAX_LENGTH
+  );
 }
 
 export function taxIdDependingOnRecipientType(
