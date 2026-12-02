@@ -42,7 +42,16 @@ export function denominationLengthAndCharacters(
   if (denomination.length > 88) {
     return { messageKey: 'too-long-field-error', data: { maxLength: 88 } };
   }
-  return { messageKey: `forbidden-characters-error` };
+  return { messageKey: `forbidden-characters-denomination-error` };
+}
+
+export const PHYSICAL_ADDRESS_MAX_LENGTH = 700;
+
+export function physicalAddressTotalLength(
+  address: string | undefined,
+  houseNumber: string | undefined
+): boolean {
+  return `${address ?? ''} ${houseNumber ?? ''}`.trim().length <= PHYSICAL_ADDRESS_MAX_LENGTH;
 }
 
 export function taxIdDependingOnRecipientType(

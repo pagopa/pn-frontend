@@ -287,7 +287,7 @@ describe('Recipient Component with payment enabled', () => {
     // firstName
     const firstNameError = await testStringFieldValidation(form, 1, 'firstName');
     await testInput(form, 'recipients[1].firstName', 'text-with-invalid-char’');
-    expect(firstNameError).toHaveTextContent('forbidden-characters-error');
+    expect(firstNameError).toHaveTextContent('forbidden-characters-denomination-error');
     await testInput(form, 'recipients[1].firstName', randomString(89));
     expect(firstNameError).toHaveTextContent('too-long-field-error');
     // taxId empty
@@ -401,7 +401,7 @@ describe('Recipient Component with payment enabled', () => {
     // firstName
     const firstNameError = await testStringFieldValidation(form, 0, 'firstName');
     await testInput(form, 'recipients[0].firstName', 'text-with-invalid-char’');
-    expect(firstNameError).toHaveTextContent('forbidden-characters-error');
+    expect(firstNameError).toHaveTextContent('forbidden-characters-denomination-error');
     // lastName
     const lastNameError = await testStringFieldValidation(form, 0, 'lastName');
     await testInput(form, 'recipients[0].lastName', 'text-with-invalid-char’');
@@ -427,15 +427,32 @@ describe('Recipient Component with payment enabled', () => {
     expect(digitalDomicileError).toHaveTextContent('pec-error');
 
     // address
-    const addressError = await testStringFieldValidation(form, 0, 'address', 1025);
-    await testInput(form, 'recipients[0].address', 'Via Sant’Angelo');
-    expect(addressError).toHaveTextContent('forbidden-characters-error');
+    const addressError = await testStringFieldValidation(form, 0, 'address');
+    await testInput(form, 'recipients[0].address', 'Via Fittizia d’Esempio');
+    expect(addressError).toHaveTextContent('forbidden-characters-denomination-error');
     // houseNumber
     await testInput(form, 'recipients[0].houseNumber', '', true);
     const houseNumberError = form.querySelector('[id="recipients[0].houseNumber-helper-text"]');
     expect(houseNumberError).toHaveTextContent('required-field');
     await testInput(form, 'recipients[0].houseNumber', '12–14');
-    expect(houseNumberError).toHaveTextContent('forbidden-characters-error');
+    expect(houseNumberError).toHaveTextContent('forbidden-characters-denomination-error');
+    // address + houseNumber
+    const houseNumberInput = form.querySelector('input[name="recipients[0].houseNumber"]');
+    await testInput(form, 'recipients[0].houseNumber', '12');
+    await testInput(form, 'recipients[0].address', randomString(698));
+    expect(addressError).toHaveTextContent('too-long-field-error');
+    expect(houseNumberInput).toHaveAttribute('aria-invalid', 'true');
+    await testInput(form, 'recipients[0].address', randomString(697));
+    expect(form.querySelector('[id="recipients[0].address-helper-text"]')).not.toBeInTheDocument();
+    expect(houseNumberInput).toHaveAttribute('aria-invalid', 'false');
+    // addressDetails
+    await testInput(form, 'recipients[0].addressDetails', 'Scala Fittizia ‘A’', true);
+    const addressDetailsError = form.querySelector(
+      '[id="recipients[0].addressDetails-helper-text"]'
+    );
+    expect(addressDetailsError).toHaveTextContent('forbidden-characters-denomination-error');
+    await testInput(form, 'recipients[0].addressDetails', randomString(701));
+    expect(addressDetailsError).toHaveTextContent('too-long-field-error');
     // zip
     await testInput(form, 'recipients[0].zip', '20100&', true);
     const zipError = form.querySelector('[id="recipients[0].zip-helper-text"]');
@@ -448,12 +465,22 @@ describe('Recipient Component with payment enabled', () => {
     expect(municipalityDetailsError).toHaveTextContent('no-spaces-at-edges');
     await testInput(form, 'recipients[0].municipalityDetails', randomString(257));
     expect(municipalityDetailsError).toHaveTextContent('too-long-field-error');
+    await testInput(form, 'recipients[0].municipalityDetails', 'Frazione Fittizia™');
+    expect(municipalityDetailsError).toHaveTextContent('forbidden-characters-denomination-error');
     // municipality
-    await testStringFieldValidation(form, 0, 'municipality', 257);
+    const municipalityError = await testStringFieldValidation(form, 0, 'municipality', 257);
+    await testInput(form, 'recipients[0].municipality', 'X');
+    expect(municipalityError).toHaveTextContent('too-short-field-error');
+    await testInput(form, 'recipients[0].municipality', 'Comune Fittizio€');
+    expect(municipalityError).toHaveTextContent('forbidden-characters-denomination-error');
     // province
-    await testStringFieldValidation(form, 0, 'province', 257);
+    const provinceError = await testStringFieldValidation(form, 0, 'province', 257);
+    await testInput(form, 'recipients[0].province', 'Provincia Fittizia—');
+    expect(provinceError).toHaveTextContent('forbidden-characters-denomination-error');
     // foreignState
-    await testStringFieldValidation(form, 0, 'foreignState');
+    const foreignStateError = await testStringFieldValidation(form, 0, 'foreignState');
+    await testInput(form, 'recipients[0].foreignState', 'Stato Fittizio…');
+    expect(foreignStateError).toHaveTextContent('forbidden-characters-denomination-error');
   }, 10000);
 });
 
