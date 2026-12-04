@@ -1,4 +1,4 @@
-import { TFunction } from 'react-i18next';
+import { TFunction } from 'i18next';
 import * as yup from 'yup';
 
 import type { TextFieldProps } from '@mui/material';
@@ -40,7 +40,7 @@ export const contactAlreadyExists = (
   senderId: string,
   channelType: ChannelType
 ): boolean =>
-  !!digitalAddresses.find(
+  !!digitalAddresses.some(
     (elem) =>
       elem.value !== '' &&
       elem.value === value &&

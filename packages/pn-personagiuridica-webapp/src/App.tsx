@@ -54,17 +54,17 @@ import './utility/onetrust';
 // Cfr. comment in packages/pn-personafisica-webapp/src/App.tsx
 // --------------------
 const App = () => {
-  const { t, i18n } = useTranslation(['common', 'notifiche']);
+  const { i18n } = useTranslation(['common', 'notifiche']);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     if (!isInitialized) {
       setIsInitialized(true);
       // init localization
-      initLocalization((namespace, path, data) => t(path, { ns: namespace, ...data }));
+      initLocalization((namespace, path, data) => i18n.t(path, { ns: namespace, ...data }));
       initLocalizationExists((namespace, path) => i18n.exists(path, { ns: namespace }));
       // eslint-disable-next-line functional/immutable-data
-      errorFactoryManager.factory = new PGAppErrorFactory((path, ns) => t(path, { ns }));
+      errorFactoryManager.factory = new PGAppErrorFactory((path, ns) => i18n.t(path, { ns }));
     }
   }, [isInitialized]);
 
