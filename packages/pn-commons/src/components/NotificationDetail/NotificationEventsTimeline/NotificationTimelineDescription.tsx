@@ -1,3 +1,4 @@
+import { TFunction } from 'i18next';
 import { Trans } from 'react-i18next';
 
 import { Box, Link, Typography, TypographyProps } from '@mui/material';
@@ -129,7 +130,7 @@ const NotificationTimelineDescription: React.FC<Props> = ({
         {description && (
           <Trans
             i18nKey="description" // this is fake and is needed to run trans functionality
-            t={() => description}
+            t={(() => description) as TFunction}
             components={[legalFactSlot, perfectionLinkSlot, <strong key="bold" />]}
           />
         )}
