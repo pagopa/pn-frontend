@@ -12,6 +12,7 @@ import {
   identicalIUV,
   identicalSHA,
   identicalTaxIds,
+  physicalAddressTotalLength,
   taxIdDependingOnRecipientType,
 } from '../validation.utility';
 
@@ -29,6 +30,19 @@ describe('test custom validation for recipients', () => {
   it('denominationTotalLength (errors - forbidden characters)', () => {
     const result = denominationLengthAndCharacters(randomString(56), 'D’Arco');
     expect(result).toStrictEqual({ messageKey: 'forbidden-characters-denomination-error' });
+  });
+
+  it('physicalAddressTotalLength (no errors)', () => {
+    expect(physicalAddressTotalLength(randomString(697), randomString(2))).toBe(true);
+    expect(physicalAddressTotalLength(` ${randomString(697)}`, `${randomString(2)} `)).toBe(true);
+    expect(physicalAddressTotalLength(undefined, undefined)).toBe(true);
+  });
+
+  it('physicalAddressTotalLength (errors - too long)', () => {
+    expect(physicalAddressTotalLength(randomString(698), randomString(2))).toBe(false);
+    expect(physicalAddressTotalLength(randomString(701), undefined)).toBe(false);
+    expect(physicalAddressTotalLength(randomString(697), '12 ')).toBe(false);
+    expect(physicalAddressTotalLength(` ${randomString(697)}`, '12')).toBe(false);
   });
 
   it('taxIdDependingOnRecipientType (PF no errors)', () => {
