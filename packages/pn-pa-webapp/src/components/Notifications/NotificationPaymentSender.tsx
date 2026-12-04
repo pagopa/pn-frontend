@@ -1,5 +1,6 @@
+import { TFunction } from 'i18next';
 import { ChangeEvent, useState } from 'react';
-import { TFunction, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 import { Box, Divider, MenuItem, Stack, SxProps, TextField, Typography } from '@mui/material';
 import {
