@@ -94,6 +94,17 @@ describe('Institutions page', () => {
     expect(name).toHaveStyle({ whiteSpace: 'pre-wrap' });
   });
 
+  it('hides the search when there are no institutions', async () => {
+    getInstitutionsSpy.mockImplementationOnce((params) =>
+      Promise.resolve({ ...getInstitutionsResponse(params), items: [] })
+    );
+
+    await renderPage();
+
+    expect(screen.getByText('table.empty.title')).toBeInTheDocument();
+    expect(screen.queryByTestId('institutionsSearch')).not.toBeInTheDocument();
+  });
+
   it('shows the skeleton rows while the institutions are loading', async () => {
     let resolveRequest: () => void = () => {};
     getInstitutionsSpy.mockImplementationOnce(

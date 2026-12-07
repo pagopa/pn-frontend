@@ -52,7 +52,6 @@ import { RootState } from './redux/store';
 import { getConfiguration } from './services/configuration.service';
 import { PAAppErrorFactory } from './utility/AppError/PAAppErrorFactory';
 import PAEventStrategyFactory from './utility/MixpanelUtils/PAEventStrategyFactory';
-import './utility/onetrust';
 import { getMenuItems } from './utility/role.utility';
 
 // ATTENTION - a similar logic to choose the icon and its color is implemented in AppStatusBar (in pn-commons)

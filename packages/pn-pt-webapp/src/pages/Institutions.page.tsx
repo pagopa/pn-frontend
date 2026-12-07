@@ -62,7 +62,10 @@ const InstitutionsPage: React.FC = () => {
   const lastRequestId = useRef(0);
   const { hasApiErrors } = useErrors();
   const showSearch =
-    hasSearched || (!loading && !hasApiErrors(INSTITUTIONS_ACTIONS.GET_INSTITUTIONS));
+    hasSearched ||
+    (!loading &&
+      !hasApiErrors(INSTITUTIONS_ACTIONS.GET_INSTITUTIONS) &&
+      institutions.items.length > 0);
 
   const institutionsColumns: Array<SmartTableData<InstitutionRow>> = [
     {
