@@ -19,8 +19,11 @@ import {
   SmartTable,
   SmartTableData,
   TitleBox,
+  appStateActions,
   calculatePages,
+  dataRegex,
   formatDate,
+  useErrors,
 } from '@pagopa-pn/pn-commons';
 import { IllusMIDataSecurity, MIAlert, MIButton, MIChip, MITextField } from '@pagopa/mui-italia';
 
@@ -55,12 +58,20 @@ const InstitutionsPage: React.FC = () => {
 
   const { t } = useTranslation(['enti', 'common']);
   const [loading, setLoading] = useState(true);
+  const [hasSearched, setHasSearched] = useState(false);
   const lastRequestId = useRef(0);
+  const { hasApiErrors } = useErrors();
+  const showSearch =
+    hasSearched ||
+    (!loading &&
+      !hasApiErrors(INSTITUTIONS_ACTIONS.GET_INSTITUTIONS) &&
+      institutions.items.length > 0);
 
   const institutionsColumns: Array<SmartTableData<InstitutionRow>> = [
     {
       id: 'institutionName',
       label: t('table.columns.institution-name'),
+      mode: 'wrap',
       tableConfiguration: {
         cellProps: { width: '33%' },
       },
@@ -93,7 +104,8 @@ const InstitutionsPage: React.FC = () => {
   const validationSchema = yup.object({
     search: yup
       .string()
-      .trim()
+      // the be ignores the leading and trailing spaces: the user must remove them
+      .matches(dataRegex.noSpaceAtEdges, 'search.no-spaces-at-edges')
       .test('min-length', 'search.min-length', (value) => !value || value.length >= 3)
       .max(SEARCH_MAX_LENGTH, 'search.max-length'),
   });
@@ -104,7 +116,8 @@ const InstitutionsPage: React.FC = () => {
     validateOnChange: false,
     validateOnBlur: false,
     onSubmit: (values) => {
-      dispatch(setSearch(values.search.trim()));
+      setHasSearched(true);
+      dispatch(setSearch(values.search));
     },
   });
 
@@ -126,16 +139,18 @@ const InstitutionsPage: React.FC = () => {
     // eslint-disable-next-line functional/immutable-data
     const requestId = ++lastRequestId.current;
     setLoading(true);
+    dispatch(appStateActions.removeErrorsByAction(INSTITUTIONS_ACTIONS.GET_INSTITUTIONS));
     void dispatch(
       getInstitutions({
         search: search || undefined,
         limit: pagination.size,
         lastKey: pagination.page === 0 ? undefined : pagination.nextPagesKey[pagination.page - 1],
       })
-    ).finally(() => {
-      if (requestId === lastRequestId.current) {
-        setLoading(false);
+    ).then(() => {
+      if (requestId !== lastRequestId.current) {
+        return;
       }
+      setLoading(false);
     });
   }, [search, pagination.page, pagination.size]);
 
@@ -187,7 +202,7 @@ const InstitutionsPage: React.FC = () => {
     }
     if (columnId === 'institutionName') {
       return (
-        <Typography component="span" fontWeight={600}>
+        <Typography component="span" fontWeight={600} sx={{ whiteSpace: 'pre-wrap' }}>
           {row.institutionName}
         </Typography>
       );
@@ -237,50 +252,54 @@ const InstitutionsPage: React.FC = () => {
         {t('work-in-progress')}
       </MIAlert>
 
-      <Box
-        component="form"
-        onSubmit={formik.handleSubmit}
-        noValidate
-        role="search"
-        data-testid="institutionsSearch"
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
-          alignItems: { xs: 'stretch', sm: 'flex-start' },
-          gap: 2,
-          mt: 4,
-          mb: 3,
-        }}
-      >
+      {showSearch ? (
         <Box
-          sx={{ flexBasis: { sm: '55%' } }}
-          onFocus={() => setIsSearchFocused(true)}
-          onBlur={handleSearchBlur}
-          // prevents the input blur when clicking the clear button
-          onMouseDown={(e) => {
-            if ((e.target as HTMLElement).closest('button')) {
-              e.preventDefault();
-            }
+          component="form"
+          onSubmit={formik.handleSubmit}
+          noValidate
+          role="search"
+          data-testid="institutionsSearch"
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'stretch', sm: 'flex-start' },
+            gap: 2,
+            mt: 4,
+            mb: 3,
           }}
         >
-          <MITextField
-            id="search"
-            name="search"
-            label={t('search.label')}
-            inputRef={searchInputRef}
-            value={formik.values.search}
-            onChange={formik.handleChange}
-            error={Boolean(formik.errors.search)}
-            helperText={
-              formik.errors.search && t(formik.errors.search, { maxLength: SEARCH_MAX_LENGTH })
-            }
-            onDelete={isSearchFocused && formik.values.search ? handleClearSearch : undefined}
-          />
+          <Box
+            sx={{ flexBasis: { sm: '55%' } }}
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={handleSearchBlur}
+            // prevents the input blur when clicking the clear button
+            onMouseDown={(e) => {
+              if ((e.target as HTMLElement).closest('button')) {
+                e.preventDefault();
+              }
+            }}
+          >
+            <MITextField
+              id="search"
+              name="search"
+              label={t('search.label')}
+              inputRef={searchInputRef}
+              value={formik.values.search}
+              onChange={formik.handleChange}
+              error={Boolean(formik.errors.search)}
+              helperText={
+                formik.errors.search && t(formik.errors.search, { maxLength: SEARCH_MAX_LENGTH })
+              }
+              onDelete={isSearchFocused && formik.values.search ? handleClearSearch : undefined}
+            />
+          </Box>
+          <MIButton type="submit" variant="outlined" data-testid="searchButton">
+            {t('search.button')}
+          </MIButton>
         </Box>
-        <MIButton type="submit" variant="outlined" data-testid="searchButton">
-          {t('search.button')}
-        </MIButton>
-      </Box>
+      ) : (
+        <Box sx={{ mt: 3 }} />
+      )}
 
       <ApiErrorWrapper
         apiId={INSTITUTIONS_ACTIONS.GET_INSTITUTIONS}

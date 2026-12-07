@@ -213,7 +213,7 @@
       "prepare-analog-domicile-failure-ZZZ-description": "Veljavnega naslova ni bilo mogoče najti, da bi se dogovoril za drug poskus pošiljanja - razlog ni naveden.",
       "prepare-analog-domicile-failure-ZZZ-description-multirecipient": "Za prejemnika {{name}} {{taxId}} ni bil najden veljaven naslov, da bi se dogovoril za drug poskus pošiljanja – razlog ni naveden.",
       "radd": {
-        "description": "Prejemnik ali pooblaščena oseba je prevzela papirno kopijo vročenih dokumentov pri izvajalcu, pooblaščenem za njihovo dostavo.",
+        "description": "Prejemnik ali pooblaščena oseba je pri izvajalcu, pooblaščenem za dostavo, prevzel papirnato kopijo vročenih dokumentov. Za več informacij <0>preveri načine zaključka</0>.",
         "title": "Dokumenti so bili prevzeti"
       },
       "registered-letter": "Priporočeno pismo",
@@ -230,8 +230,8 @@
       "send-analog-domicile-890": "Pošiljanje po priporočeni pošti 890",
       "send-analog-domicile-890-description": "Obvestilo se pošlje na naslov {{address}} po priporočeni pošti 890.",
       "send-analog-domicile-890-description-multirecipient": "Obvestilo se pošlje {{name}} {{taxId}} na naslov {{address}} po priporočeni pošti 890.",
-      "send-analog-domicile-890-group-label": "Pošiljanje s priporočeno pošiljko (zakon št. 890/82)",
-      "send-analog-domicile-890-second-attempt-group-label": "Drugo pošiljanje s priporočeno pošiljko (zakon št. 890/82)",
+      "send-analog-domicile-890-group-label": "Pošiljanje s priporočeno pošto v skladu z Zakonom št. 890/1982",
+      "send-analog-domicile-890-second-attempt-group-label": "Drugo pošiljanje s priporočeno pošto v skladu z Zakonom št. 890/1982",
       "send-analog-domicile-ar": "Pošiljanje s priporočenim pismom s povratnico",
       "send-analog-domicile-ar-description": "Obvestilo se pošlje na naslov {{address}} s priporočenim pismom s povratnico.",
       "send-analog-domicile-ar-description-multirecipient": "Obvestilo se pošlje {{name}} {{taxId}} na naslov {{address}} s priporočenim pismom s povratnico.",

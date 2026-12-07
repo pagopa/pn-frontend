@@ -213,7 +213,7 @@
       "prepare-analog-domicile-failure-ZZZ-description": "A valid address could not be found to arrange another attempt at sending – reason not specified.",
       "prepare-analog-domicile-failure-ZZZ-description-multirecipient": "A valid address was not found for the recipient {{name}} {{taxId}} to arrange another attempt at sending – reason not specified.",
       "radd": {
-        "description": "The recipient, or their delegate, collected a paper copy of the notified documents from an operator authorized to deliver them.",
+        "description": "The recipient, or a delegated person, has collected a paper copy of the notified documents from an operator authorized to deliver them. For more information, <0>check the finalization methods</0>.",
         "title": "The documents were collected"
       },
       "registered-letter": "Registered post",
@@ -230,8 +230,8 @@
       "send-analog-domicile-890": "Sending by 890 registered letter",
       "send-analog-domicile-890-description": "The sending of the notification to the address {{address}} by 890 registered letter has started.",
       "send-analog-domicile-890-description-multirecipient": "The sending of the notification to {{name}} {{taxId}} at the address {{address}} via 890 registered letter has started.",
-      "send-analog-domicile-890-group-label": "Sending via registered mail (Law no. 890/82)",
-      "send-analog-domicile-890-second-attempt-group-label": "Second sending via registered mail (Law no. 890/82)",
+      "send-analog-domicile-890-group-label": "Sending via registered mail pursuant to Law No. 890/1982",
+      "send-analog-domicile-890-second-attempt-group-label": "Second sending via registered mail pursuant to Law No. 890/1982",
       "send-analog-domicile-ar": "Sending by registered letter with acknowledgment of receipt",
       "send-analog-domicile-ar-description": "The sending of the notification to the address {{address}} by registered letter with acknowledgment of receipt has started.",
       "send-analog-domicile-ar-description-multirecipient": "The sending of the notification to {{name}} {{taxId}} at the address {{address}} via registered letter with acknowledgment of receipt has started.",
