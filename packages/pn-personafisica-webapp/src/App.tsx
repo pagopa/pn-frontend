@@ -50,7 +50,6 @@ import { getConfiguration } from './services/configuration.service';
 import { PFAppErrorFactory } from './utility/AppError/PFAppErrorFactory';
 import PFEventStrategyFactory from './utility/MixpanelUtils/PFEventStrategyFactory';
 import showLayoutParts from './utility/layout.utility';
-import './utility/onetrust';
 
 // TODO: get products list from be (?)
 const productsList: Array<ProductEntity> = [
