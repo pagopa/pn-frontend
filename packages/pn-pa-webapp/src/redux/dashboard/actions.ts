@@ -38,6 +38,7 @@ export const getSentNotifications = createAsyncThunk(
             NotificationStatus,
             | NotificationStatus.CANCELLATION_IN_PROGRESS
             | NotificationStatus.NOTIFICATION_TIMELINE_REWORKED
+            | NotificationStatus.MULTIRECIPIENT
           >) || undefined,
         iunMatch: params.iunMatch || undefined,
       };

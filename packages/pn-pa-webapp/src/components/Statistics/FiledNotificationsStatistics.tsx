@@ -1,6 +1,6 @@
 /* eslint-disable functional/immutable-data */
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Grid, Paper, Typography, useTheme } from '@mui/material';
 import { NotificationStatus, useIsMobile } from '@pagopa-pn/pn-commons';
@@ -32,6 +32,7 @@ const FiledNotificationsStatistics: React.FC<Props> = ({
 
   const acceptedSum = statisticsData[NotificationStatus.ACCEPTED].count;
   const refusedSum = statisticsData[NotificationStatus.REFUSED].count;
+  const multirecipientSum = statisticsData[NotificationStatus.MULTIRECIPIENT].count;
 
   const data: Array<AggregateAndTrendData> = [
     {
@@ -46,7 +47,7 @@ const FiledNotificationsStatistics: React.FC<Props> = ({
     },
   ];
 
-  const notificationsAmount = acceptedSum;
+  const notificationsAmount = acceptedSum + multirecipientSum;
   const notificationsPercent =
     acceptedSum > 0 ? Math.floor((acceptedSum / (acceptedSum + refusedSum)) * 1000) / 10 : 0;
 
@@ -71,6 +72,9 @@ const FiledNotificationsStatistics: React.FC<Props> = ({
           </Typography>
           <Typography sx={{ fontSize: 50, fontWeight: 'bold' }} color={graphColors.blue}>
             {notificationsAmount.toLocaleString()}
+          </Typography>
+          <Typography variant="body1" color="text.primary">
+            <Trans ns="statistics" i18nKey={'filed.multirecipient_description'} values={{ multirecipientSum }} />
           </Typography>
           <Typography color={graphColors.blue}>
             <b>{notificationsPercent.toLocaleString()}%</b> {t('filed.description2')}

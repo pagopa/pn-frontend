@@ -117,6 +117,7 @@ export interface IStatisticsTrendData {
 export interface IFiledStatistics {
   [NotificationStatus.ACCEPTED]: IStatisticsTrendData;
   [NotificationStatus.REFUSED]: IStatisticsTrendData;
+    [NotificationStatus.MULTIRECIPIENT]: IStatisticsTrendData;
 }
 
 export interface ILastStateStatistics {

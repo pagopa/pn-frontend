@@ -30,6 +30,10 @@ export class FiledStatisticsData extends StatisticsData {
       count: 0,
       details: [],
     },
+    [NotificationStatus.MULTIRECIPIENT]: {
+      count: 0,
+      details: [],
+    },
   };
 
   public getName(): StatisticsDataTypes {
@@ -49,9 +53,6 @@ export class FiledStatisticsData extends StatisticsData {
     // parse only if chunk is a NotificationOverview
     if ('notification_status' in chunk) {
       const status = chunk.notification_request_status;
-      if (status === '-') {
-        return;
-      }
       const send_date = chunk.notification_send_date;
       const count = +chunk.notifications_count;
       this.data[status].count += count;
@@ -74,6 +75,10 @@ export class FiledStatisticsData extends StatisticsData {
         details: [],
       },
       [NotificationStatus.REFUSED]: {
+        count: 0,
+        details: [],
+      },
+      [NotificationStatus.MULTIRECIPIENT]: {
         count: 0,
         details: [],
       },

@@ -247,6 +247,7 @@ export const parsedResponseMock: StatisticsParsedResponse = {
         ],
       },
       [NotificationStatus.REFUSED]: { count: 0, details: [] },
+      [NotificationStatus.MULTIRECIPIENT]: { count: 0, details: [] },
     },
     [StatisticsDataTypes.LastStateStatistics]: {
       [NotificationStatus.ACCEPTED]: 0,
@@ -312,6 +313,7 @@ export const parsedEmptyResponseMock: StatisticsParsedResponse = {
         details: [],
       },
       [NotificationStatus.REFUSED]: { count: 0, details: [] },
+      [NotificationStatus.MULTIRECIPIENT]: { count: 0, details: [] },
     },
     [StatisticsDataTypes.LastStateStatistics]: {
       [NotificationStatus.ACCEPTED]: 0,
