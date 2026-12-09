@@ -64,7 +64,9 @@ describe('testing EmailContactItem', () => {
     const form = container.querySelector('form');
     const phoneValue = getById(form!, 'default_email-typography');
     expect(phoneValue).toHaveTextContent(defaultAddress?.value!);
-    const editButton = getByRole('button', { name: 'button.modifica' });
+    const editButton = getByRole('button', {
+      name: 'button.modifica',
+    });
     fireEvent.click(editButton);
     const input = container.querySelector(`[name="default_email"]`);
     const saveButton = getByRole('button', { name: 'button.conferma' });
@@ -171,7 +173,9 @@ describe('testing EmailContactItem', () => {
     const form = result.container.querySelector('form');
     let mailValue = getById(form!, 'default_email-typography');
     expect(mailValue).toHaveTextContent(defaultAddress!.value);
-    let editButton = result.getByRole('button', { name: 'button.modifica' });
+    let editButton = result.getByRole('button', {
+      name: 'button.modifica',
+    });
     fireEvent.click(editButton);
     const input = result.container.querySelector(`[name="default_email"]`);
     const saveButton = result.getByRole('button', { name: 'button.conferma' });
@@ -364,7 +368,7 @@ describe('testing EmailContactItem', () => {
   });
 
   it('delete email - SERCQ enabled as special contact', async () => {
-    mock.onDelete('/bff/v1/addresses/LEGAL/tribunale-milano/SERCQ_SEND').reply(204);
+    mock.onDelete('/bff/v1/addresses/LEGAL/tribunale-test/SERCQ_SEND').reply(204);
     mock.onDelete('/bff/v1/addresses/COURTESY/default/EMAIL').reply(204);
 
     const sercqEnabledNoSpecialEmails = digitalAddressesSercq.filter(
@@ -380,8 +384,8 @@ describe('testing EmailContactItem', () => {
       addr.channelType === ChannelType.SERCQ_SEND
         ? {
             ...addr,
-            senderId: 'tribunale-milano',
-            senderName: 'Tribunale di Milano',
+            senderId: 'tribunale-test',
+            senderName: 'Tribunale di Test',
           }
         : addr
     );
@@ -440,10 +444,10 @@ describe('testing EmailContactItem', () => {
       expect(mock.history.delete).toHaveLength(2);
     });
     const urls = mock.history.delete.map((r) => r.url);
-    expect(urls).toContain('/bff/v1/addresses/LEGAL/tribunale-milano/SERCQ_SEND');
+    expect(urls).toContain('/bff/v1/addresses/LEGAL/tribunale-test/SERCQ_SEND');
     expect(urls).toContain('/bff/v1/addresses/COURTESY/default/EMAIL');
     expect(urls.indexOf('/bff/v1/addresses/COURTESY/default/EMAIL')).toBeGreaterThan(
-      urls.indexOf('/bff/v1/addresses/LEGAL/tribunale-milano/SERCQ_SEND')
+      urls.indexOf('/bff/v1/addresses/LEGAL/tribunale-test/SERCQ_SEND')
     );
   });
 

@@ -21,7 +21,7 @@ export const dataRegex = {
   // ------------------------------------
   // Carlos Lombardi, 2023.01.23
 
-  name: /^[\p{L}\-'" 0-9.]+$/u,
+  name: /^[\p{L}\-'" 0-9.,]+$/u,
   publicKeyName: /^[a-zA-Z0-9-\\s]+$/i,
   lettersAndNumbers: /^[A-Za-z0-9]+$/,
   // this for string that have numbers, characters, - and _
@@ -39,6 +39,7 @@ export const dataRegex = {
   taxonomyCode: /^(\d{6}[A-Z]{1})$/,
   denomination: /^([\x20-\xFF]{1,88})$/,
   denominationSearch: /([\x20-\xFF]*)/g,
+  physicalAddress: /^[\x20-\x7E\xA0-\xFF]*$/,
   noticeCode: /^\d{18}$/,
   zipCode: /^(\w|\ |\-)*$/,
   email:

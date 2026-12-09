@@ -13,6 +13,7 @@ import * as yup from 'yup';
 import { Add, Delete } from '@mui/icons-material';
 import {
   Box,
+  Button,
   FormControl,
   FormControlLabel,
   FormLabel,
@@ -23,7 +24,7 @@ import {
   Typography,
 } from '@mui/material';
 import { PhysicalAddressLookup, RecipientType, dataRegex } from '@pagopa-pn/pn-commons';
-import { ButtonNaked, MIAlert } from '@pagopa/mui-italia';
+import { MIAlert, MIButton } from '@pagopa/mui-italia';
 
 import {
   NewNotificationDigitalAddressType,
@@ -34,8 +35,10 @@ import { useAppDispatch } from '../../redux/hooks';
 import { saveRecipients } from '../../redux/newNotification/reducers';
 import { getConfiguration } from '../../services/configuration.service';
 import {
+  PHYSICAL_ADDRESS_MAX_LENGTH,
   denominationLengthAndCharacters,
   identicalTaxIds,
+  physicalAddressTotalLength,
   requiredStringFieldValidation,
   taxIdDependingOnRecipientType,
 } from '../../utility/validation.utility';
@@ -170,15 +173,38 @@ const Recipient: React.FC<Props> = ({
       .max(320, tc('too-long-field-error', { maxLength: 320 }))
       .matches(dataRegex.noSpaceAtEdges, tc('no-spaces-at-edges'))
       .matches(dataRegex.email, t('pec-error')),
-    address: conditionalPhysicalAddress(requiredStringFieldValidation(tc, 1024)),
+    address: conditionalPhysicalAddress(
+      requiredStringFieldValidation(tc)
+        .matches(dataRegex.physicalAddress, t('forbidden-characters-denomination-error'))
+        .test({
+          name: 'physicalAddressTotalLength',
+          message: tc('too-long-field-error', { maxLength: PHYSICAL_ADDRESS_MAX_LENGTH }),
+          test(value?: string) {
+            return physicalAddressTotalLength(value, this.parent.houseNumber);
+          },
+        })
+    ),
     addressDetails: conditionalPhysicalAddress(
-      yup.string().max(1024, tc('too-long-field-error', { maxLength: 1024 }))
+      yup
+        .string()
+        .max(
+          PHYSICAL_ADDRESS_MAX_LENGTH,
+          tc('too-long-field-error', { maxLength: PHYSICAL_ADDRESS_MAX_LENGTH })
+        )
+        .matches(dataRegex.physicalAddress, t('forbidden-characters-denomination-error'))
     ),
     houseNumber: conditionalPhysicalAddress(
       yup
         .string()
         .required(tc('required-field'))
-        .max(1024, tc('too-long-field-error', { maxLength: 1024 }))
+        .matches(dataRegex.physicalAddress, t('forbidden-characters-denomination-error'))
+        .test({
+          name: 'physicalAddressTotalLength',
+          message: ' ',
+          test(value?: string) {
+            return physicalAddressTotalLength(this.parent.address, value);
+          },
+        })
     ),
     zip: conditionalPhysicalAddress(
       yup
@@ -192,10 +218,26 @@ const Recipient: React.FC<Props> = ({
         .string()
         .max(256, tc('too-long-field-error', { maxLength: 256 }))
         .matches(dataRegex.noSpaceAtEdges, tc('no-spaces-at-edges'))
+        .matches(dataRegex.physicalAddress, t('forbidden-characters-denomination-error'))
     ),
-    municipality: conditionalPhysicalAddress(requiredStringFieldValidation(tc, 256)),
-    province: conditionalPhysicalAddress(requiredStringFieldValidation(tc, 256)),
-    foreignState: conditionalPhysicalAddress(requiredStringFieldValidation(tc, 256)),
+    municipality: conditionalPhysicalAddress(
+      requiredStringFieldValidation(tc, 256, 2).matches(
+        dataRegex.physicalAddress,
+        t('forbidden-characters-denomination-error')
+      )
+    ),
+    province: conditionalPhysicalAddress(
+      requiredStringFieldValidation(tc, 256).matches(
+        dataRegex.physicalAddress,
+        t('forbidden-characters-denomination-error')
+      )
+    ),
+    foreignState: conditionalPhysicalAddress(
+      requiredStringFieldValidation(tc, 256).matches(
+        dataRegex.physicalAddress,
+        t('forbidden-characters-denomination-error')
+      )
+    ),
     physicalAddressLookup: yup
       .mixed<PhysicalAddressLookup>()
       .oneOf(Object.values(PhysicalAddressLookup)),
@@ -350,7 +392,8 @@ const Recipient: React.FC<Props> = ({
                   <Stack direction="row" justifyContent="space-between">
                     <FormBoxTitle text={`${t('legal-entity')}`} />
                     {values.recipients.length > 1 && (
-                      <ButtonNaked
+                      <MIButton
+                        variant="text"
                         data-testid="DeleteRecipientIcon"
                         aria-label={t('remove-recipient')}
                         onClick={() =>
@@ -364,7 +407,7 @@ const Recipient: React.FC<Props> = ({
                         }
                       >
                         <Delete color="error" />
-                      </ButtonNaked>
+                      </MIButton>
                     )}
                   </Stack>
                   <FormBoxSubtitle text={t('recipient-info-subtitle')} />
@@ -486,9 +529,10 @@ const Recipient: React.FC<Props> = ({
                       <MIAlert
                         severity="error"
                         sx={{ mb: 2 }}
-                        description={t('address-physical-lookup-down')}
                         data-testid="alert-physicalAddressLookupDown"
-                      />
+                      >
+                        {t('address-physical-lookup-down')}
+                      </MIAlert>
                     )}
 
                     {PHYSICAL_ADDRESS_LOOKUP !== PhysicalAddressLookupConfig.OFF && (
@@ -562,18 +606,18 @@ const Recipient: React.FC<Props> = ({
                 </FormBox>
                 {values.recipients.length < 5 && values.recipients.length - 1 === index && (
                   <Stack mt={2} direction="row" justifyContent="space-between">
-                    <ButtonNaked
+                    <Button
+                      variant="text"
                       id="add-recipient"
                       startIcon={<Add />}
                       onClick={() => {
                         handleAddRecipient(values, setFieldValue);
                       }}
-                      color="primary"
-                      disabled={values.recipients.length >= 5}
                       data-testid="add-recipient"
+                      disabled={values.recipients.length >= 5}
                     >
                       {t('add-recipient')}
-                    </ButtonNaked>
+                    </Button>
                   </Stack>
                 )}
               </Fragment>

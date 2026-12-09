@@ -1,0 +1,58 @@
+import { NotificationDetailRecipient } from '../../../models/NotificationDetail';
+import {
+  NotificationTimelineLegacyStatusHistory,
+  NotificationTimelineStatusHistory,
+} from '../../../models/NotificationTimeline';
+import { getNotificationStatusInfos } from '../../../utility/notification.utility';
+import { getRecipientPerStep } from '../../../utility/notificationTimeline.utility';
+import { getTimelineItemPresentation } from './notificationTimelineStatus.config';
+
+export type TimelineItem = {
+  status: NotificationTimelineStatusHistory;
+  label: string;
+  description: string;
+  recipientPerStep: Array<NotificationDetailRecipient | undefined>;
+  legacyStatus: NotificationTimelineLegacyStatusHistory;
+} & ReturnType<typeof getTimelineItemPresentation>;
+
+/**
+ * Builds the view model of each MITimelineItem
+ */
+export const getTimelineItems = (
+  statusHistory: Array<NotificationTimelineStatusHistory>,
+  legacyStatusHistory: Array<NotificationTimelineLegacyStatusHistory>,
+  recipients: Array<NotificationDetailRecipient>,
+  taxId?: string,
+  isSenderTimeline?: boolean,
+  delegateView?: {
+    mandateId: string;
+    delegatorName: string;
+    delegatorTaxId: string;
+  }
+): Array<TimelineItem> => {
+  const isMultiRecipient = recipients.length > 1;
+
+  return statusHistory.map((status, index) => {
+    const legacyStatus = legacyStatusHistory[index];
+    const { label, description } = getNotificationStatusInfos(legacyStatus, {
+      statusHistory: legacyStatusHistory,
+      recipients,
+      isParty: isSenderTimeline,
+      mandateId: delegateView?.mandateId,
+      delegator: delegateView
+        ? { displayName: delegateView.delegatorName, fiscalCode: delegateView.delegatorTaxId }
+        : undefined,
+      userTaxId: taxId,
+    });
+
+    return {
+      status,
+      label,
+      description,
+      legacyStatus,
+      recipientPerStep:
+        isMultiRecipient && isSenderTimeline ? getRecipientPerStep(status.steps, recipients) : [],
+      ...getTimelineItemPresentation(status.status, index === 0),
+    };
+  });
+};

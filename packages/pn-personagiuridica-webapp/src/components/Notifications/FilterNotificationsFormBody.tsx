@@ -2,11 +2,22 @@ import { FormikErrors, FormikTouched, FormikValues } from 'formik';
 import { ChangeEvent, Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Grid, TextField } from '@mui/material';
+import ClearRoundedIcon from '@mui/icons-material/ClearRounded';
+import VerifiedRounded from '@mui/icons-material/VerifiedRounded';
+import {
+  Box,
+  Grid,
+  IconButton,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
+  TextField,
+} from '@mui/material';
 import {
   CustomDatePicker,
   DATE_FORMAT,
   DatePickerTypes,
+  NotificationCommunicationType,
   formatIun,
   tenYearsAgo,
   today,
@@ -26,11 +37,44 @@ type Props = {
     errors: FormikErrors<FormikValues>;
     setErrors: (errors: FormikErrors<FormikValues>) => void;
   };
+  showCommunicationType: boolean;
 };
 
-const FilterNotificationsFormBody = ({ formikInstance }: Props) => {
+type CommunicationTypeLabels = {
+  LEGAL: string;
+  INFORMAL: string;
+};
+
+const renderCommunicationTypeValue = (
+  value: unknown,
+  communicationTypeLabels: CommunicationTypeLabels
+) => {
+  if (value === NotificationCommunicationType.LEGAL) {
+    return (
+      <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <VerifiedRounded sx={{ color: 'primary.main', fontSize: '16px' }} />
+        {communicationTypeLabels.LEGAL}
+      </Box>
+    );
+  }
+  return communicationTypeLabels[value as keyof CommunicationTypeLabels] || '';
+};
+
+const getGridSizes = (showCommunicationType: boolean) => ({
+  communicationType: true,
+  iun: true,
+  date: showCommunicationType ? 1.75 : 2,
+});
+
+// eslint-disable-next-line sonarjs/cognitive-complexity
+const FilterNotificationsFormBody = ({ formikInstance, showCommunicationType }: Props) => {
   const { t, i18n } = useTranslation(['notifiche']);
   const isMobile = useIsMobile();
+  const communicationTypeLabels = {
+    LEGAL: t('filters.communication-type-options.legal'),
+    INFORMAL: t('filters.communication-type-options.informal'),
+  };
+  const gridSizes = getGridSizes(showCommunicationType);
 
   const handlePaste = async (e: React.ClipboardEvent) => {
     e.preventDefault();
@@ -67,9 +111,62 @@ const FilterNotificationsFormBody = ({ formikInstance }: Props) => {
     }
   };
 
+  const communicationTypeIcon = () =>
+    formikInstance.values.communicationType
+      ? () => (
+          <IconButton
+            size="small"
+            aria-label={t('button.clear-field', { ns: 'common' })}
+            onClick={(e) => {
+              e.stopPropagation();
+              void formikInstance.setFieldValue('communicationType', '', false);
+            }}
+            sx={{
+              pointerEvents: 'auto',
+              position: 'absolute',
+              right: 8,
+            }}
+          >
+            <ClearRoundedIcon fontSize="small" />
+          </IconButton>
+        )
+      : undefined;
+
   return (
     <Fragment>
-      <Grid item lg xs={12}>
+      {showCommunicationType && (
+        <Grid item lg={gridSizes.communicationType} xs={12}>
+          <TextField
+            id="communicationType"
+            data-testid="communicationType"
+            name="communicationType"
+            label={t('filters.communication-type')}
+            select
+            value={formikInstance.values.communicationType}
+            onChange={(e) => {
+              void formikInstance.setFieldValue('communicationType', e.target.value, false);
+            }}
+            SelectProps={{
+              renderValue: (value) => renderCommunicationTypeValue(value, communicationTypeLabels),
+              IconComponent: communicationTypeIcon(),
+            }}
+            fullWidth
+            sx={{ marginBottom: isMobile ? '20px' : '0' }}
+            size="small"
+          >
+            <MenuItem value={NotificationCommunicationType.LEGAL}>
+              <ListItemIcon>
+                <VerifiedRounded sx={{ color: 'primary.main', fontSize: '16px' }} />
+              </ListItemIcon>
+              <ListItemText>{communicationTypeLabels.LEGAL}</ListItemText>
+            </MenuItem>
+            <MenuItem value={NotificationCommunicationType.INFORMAL}>
+              <ListItemText>{communicationTypeLabels.INFORMAL}</ListItemText>
+            </MenuItem>
+          </TextField>
+        </Grid>
+      )}
+      <Grid item lg={gridSizes.iun} xs={12}>
         <TextField
           id="iunMatch"
           value={formikInstance.values.iunMatch}
@@ -89,7 +186,7 @@ const FilterNotificationsFormBody = ({ formikInstance }: Props) => {
           inputProps={{ maxLength: 25 }}
         />
       </Grid>
-      <Grid item lg={2} xs={12}>
+      <Grid item lg={gridSizes.date} xs={12}>
         <CustomDatePicker
           language={i18n.language}
           label={t('filters.data_da', { ns: 'notifiche' })}
@@ -120,7 +217,7 @@ const FilterNotificationsFormBody = ({ formikInstance }: Props) => {
           maxDate={formikInstance.values.endDate ?? null}
         />
       </Grid>
-      <Grid item lg={2} xs={12}>
+      <Grid item lg={gridSizes.date} xs={12}>
         <CustomDatePicker
           language={i18n.language}
           label={t('filters.data_a', { ns: 'notifiche' })}

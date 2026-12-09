@@ -162,8 +162,8 @@ describe('EmailStep - Mixpanel events', () => {
 
     mock.onPost('/bff/v1/addresses/COURTESY/default/EMAIL').reply(200, { result: 'OK' });
 
-    const dialogButtons = dialog.querySelectorAll('button');
-    await userEvent.click(dialogButtons[1]);
+    const confirmButton = within(dialog).getByTestId('codeConfirmButton');
+    await userEvent.click(confirmButton);
 
     expect(triggerEventSpy).toHaveBeenCalledWith(
       PFEventsType.SEND_ONBOARDING_EMAIL_OTP_VERIFICATION,
@@ -176,7 +176,11 @@ describe('EmailStep - Mixpanel events', () => {
     const { getByRole } = render(<EmailStep {...props} />);
 
     await act(async () => {
-      fireEvent.click(getByRole('button', { name: 'button.modifica' }));
+      fireEvent.click(
+        getByRole('button', {
+          name: 'button.modifica',
+        })
+      );
     });
 
     expect(triggerEventSpy).toHaveBeenCalledWith(
@@ -191,7 +195,11 @@ describe('EmailStep - Mixpanel events', () => {
 
     // Enter edit mode
     await act(async () => {
-      fireEvent.click(getByRole('button', { name: 'button.modifica' }));
+      fireEvent.click(
+        getByRole('button', {
+          name: 'button.modifica',
+        })
+      );
     });
 
     // Confirm without changing value (no API call needed)

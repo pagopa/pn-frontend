@@ -2,13 +2,13 @@
 import { useTranslation } from 'react-i18next';
 
 import { People, SupervisedUserCircle } from '@mui/icons-material';
-import AltRouteIcon from '@mui/icons-material/AltRoute';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ErrorIcon from '@mui/icons-material/Error';
-import HelpIcon from '@mui/icons-material/Help';
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
-import MarkunreadMailboxIcon from '@mui/icons-material/MarkunreadMailbox';
-import SettingsEthernet from '@mui/icons-material/SettingsEthernet';
+import AltRouteRoundedIcon from '@mui/icons-material/AltRouteRounded';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import ErrorRoundedIcon from '@mui/icons-material/ErrorRounded';
+import HelpRoundedIcon from '@mui/icons-material/HelpRounded';
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
+import MarkunreadMailboxRoundedIcon from '@mui/icons-material/MarkunreadMailboxRounded';
+import SettingsEthernetRounded from '@mui/icons-material/SettingsEthernetRounded';
 import { SideMenuItem } from '@pagopa-pn/pn-commons';
 
 import { PGEventsType } from '../models/PGEventsType';
@@ -20,19 +20,24 @@ import PGEventStrategyFactory from '../utility/MixpanelUtils/PGEventStrategyFact
 
 export const useMenuItems = (userHasAdminPermissions: boolean) => {
   const { IS_B2B_ENABLED } = getConfiguration();
-  const { t, i18n } = useTranslation(['common', 'notifiche']);
+  const { t, i18n } = useTranslation('common');
   const loggedUser = useAppSelector((state: RootState) => state.userState.user);
   const currentStatus = useAppSelector((state: RootState) => state.appStatus.currentStatus);
   const pendingDelegators = useAppSelector(
     (state: RootState) => state.generalInfoState.pendingDelegators
+  );
+  const hasNewNotifications = useAppSelector(
+    (state: RootState) => state.generalInfoState.hasNewNotifications
   );
   const organization = loggedUser.organization;
 
   const notificationMenuItems: Array<SideMenuItem> | undefined = !loggedUser.hasGroup
     ? [
         {
-          label: t('menu.notifiche-impresa'),
+          label: t('menu.notifiche-impresa', { organization: organization?.name }),
           route: routes.NOTIFICHE,
+          additionalRoutes: [routes.COMUNICAZIONE],
+          dotNotification: hasNewNotifications,
         },
         {
           label: t('menu.notifiche-delegato'),
@@ -44,8 +49,9 @@ export const useMenuItems = (userHasAdminPermissions: boolean) => {
   const menuItems: Array<SideMenuItem> = [
     {
       label: !loggedUser.hasGroup ? t('menu.notifiche') : t('menu.notifiche-delegato'),
-      icon: MailOutlineIcon,
+      icon: MailOutlineRoundedIcon,
       route: !loggedUser.hasGroup ? routes.NOTIFICHE : routes.NOTIFICHE_DELEGATO,
+      additionalRoutes: [routes.COMUNICAZIONE],
       children: notificationMenuItems,
       notSelectable: notificationMenuItems && notificationMenuItems.length > 0,
     },
@@ -54,12 +60,12 @@ export const useMenuItems = (userHasAdminPermissions: boolean) => {
       icon: () =>
         currentStatus ? (
           currentStatus.appIsFullyOperative ? (
-            <CheckCircleIcon sx={{ color: 'success.main' }} />
+            <CheckCircleRoundedIcon sx={{ color: 'success.main' }} />
           ) : (
-            <ErrorIcon sx={{ color: 'error.main' }} />
+            <ErrorRoundedIcon sx={{ color: 'error.main' }} />
           )
         ) : (
-          <HelpIcon />
+          <HelpRoundedIcon />
         ),
       route: routes.APP_STATUS,
     },
@@ -68,7 +74,7 @@ export const useMenuItems = (userHasAdminPermissions: boolean) => {
   if (userHasAdminPermissions) {
     menuItems.splice(1, 0, {
       label: t('menu.deleghe'),
-      icon: () => <AltRouteIcon />,
+      icon: () => <AltRouteRoundedIcon />,
       route: routes.DELEGHE,
       rightBadgeNotification: pendingDelegators ? pendingDelegators : undefined,
     });
@@ -77,7 +83,7 @@ export const useMenuItems = (userHasAdminPermissions: boolean) => {
   if (userHasAdminPermissions && !loggedUser.hasGroup) {
     menuItems.splice(2, 0, {
       label: t('menu.contacts'),
-      icon: MarkunreadMailboxIcon,
+      icon: MarkunreadMailboxRoundedIcon,
       route: routes.RECAPITI,
     });
   }
@@ -85,7 +91,7 @@ export const useMenuItems = (userHasAdminPermissions: boolean) => {
   if (IS_B2B_ENABLED) {
     menuItems.splice(3, 0, {
       label: t('menu.integrazione-api'),
-      icon: SettingsEthernet,
+      icon: SettingsEthernetRounded,
       route: routes.INTEGRAZIONE_API,
     });
   }

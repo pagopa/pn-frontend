@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-import { Chip } from '@mui/material';
+import { MIChip } from '@pagopa/mui-italia';
 
 import { fireEvent, render } from '../../../../__test__/test-utils';
 import OnboardingContactItem from '../OnboardingContactItem';
@@ -40,7 +40,7 @@ describe('OnboardingContactItem', () => {
       expect(getByRole('button', { name: 'mock-submit' })).toBeInTheDocument();
       expect(getByText('mock-footer')).toBeInTheDocument();
       expect(getByRole('button', { name: 'mock-collapse' })).toBeInTheDocument();
-      expect(getByText('mock-error')).toBeInTheDocument();
+      expect(getByLabelText('mock-input-label')).toHaveAccessibleDescription('mock-error');
 
       fireEvent.change(getByLabelText('mock-input-label'), {
         target: { value: 'a' },
@@ -76,6 +76,87 @@ describe('OnboardingContactItem', () => {
 
       expect(getAllByRole('button')).toHaveLength(1);
     });
+
+    it('renders the submit button inline (next to the input) by default', () => {
+      const { getByRole, getByLabelText } = render(
+        <OnboardingContactItem
+          mode="entry"
+          inputLabel="mock-input-label"
+          value=""
+          buttonLabel="mock-submit"
+          footer="mock-footer"
+          onChange={vi.fn()}
+          onSubmit={vi.fn()}
+        />
+      );
+
+      const submitButton = getByRole('button', { name: 'mock-submit' });
+      const inputRow = getByLabelText('mock-input-label').closest('.MuiStack-root');
+
+      // in inline mode the button lives in the same row as the input
+      expect(inputRow?.contains(submitButton)).toBe(true);
+    });
+
+    it('renders the submit button below the input when buttonPlacement is "below"', () => {
+      const { getByRole, getByLabelText, getByText } = render(
+        <OnboardingContactItem
+          mode="entry"
+          inputLabel="mock-input-label"
+          value=""
+          buttonLabel="mock-submit"
+          buttonPlacement="below"
+          footer="mock-footer"
+          onChange={vi.fn()}
+          onSubmit={vi.fn()}
+        />
+      );
+
+      const submitButton = getByRole('button', { name: 'mock-submit' });
+      const inputRow = getByLabelText('mock-input-label').closest('.MuiStack-root');
+
+      expect(inputRow?.contains(submitButton)).toBe(false);
+
+      const footer = getByText('mock-footer');
+      expect(
+        footer.compareDocumentPosition(submitButton) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+  });
+
+  it('keeps the validation error visible and accessible when it changes', () => {
+    const props = {
+      mode: 'entry' as const,
+      inputLabel: 'mock-input-label',
+      value: '',
+      buttonLabel: 'mock-submit',
+      onChange: vi.fn(),
+      onSubmit: vi.fn(),
+    };
+
+    const { getByLabelText, getByText, queryByRole, queryByText, rerender } = render(
+      <OnboardingContactItem {...props} />
+    );
+
+    const input = getByLabelText('mock-input-label');
+
+    expect(queryByRole('alert')).not.toBeInTheDocument();
+
+    rerender(<OnboardingContactItem {...props} touched error="mock-error" />);
+
+    expect(getByText('mock-error')).toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription('mock-error');
+    expect(queryByRole('alert')).not.toBeInTheDocument();
+
+    rerender(<OnboardingContactItem {...props} touched />);
+
+    expect(queryByText('mock-error')).not.toBeInTheDocument();
+    expect(queryByRole('alert')).not.toBeInTheDocument();
+
+    rerender(<OnboardingContactItem {...props} touched error="mock-error" />);
+
+    expect(getByText('mock-error')).toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription('mock-error');
+    expect(queryByRole('alert')).not.toBeInTheDocument();
   });
 
   describe('view mode', () => {
@@ -87,7 +168,7 @@ describe('OnboardingContactItem', () => {
           introText="mock-intro"
           label="mock-label"
           value={mockEmail}
-          secondaryContent={<Chip label="SEND" size="small" />}
+          secondaryContent={<MIChip label="SEND" />}
         />
       );
 
@@ -102,7 +183,7 @@ describe('OnboardingContactItem', () => {
         <OnboardingContactItem
           mode="view"
           label="mock-label"
-          secondaryContent={<Chip label="SEND" size="small" />}
+          secondaryContent={<MIChip label="SEND" />}
         />
       );
 

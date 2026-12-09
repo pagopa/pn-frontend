@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { vi } from 'vitest';
 
 import { ThemeProvider } from '@mui/material';
-import { theme } from '@pagopa/mui-italia';
+import { themeNext } from '@pagopa/mui-italia';
 
 import App from '../../App';
 import { currentStatusDTO } from '../../__mocks__/AppStatus.mock';
@@ -12,20 +12,21 @@ import { tosPrivacyConsentMock } from '../../__mocks__/Consents.mock';
 import { mandatesByDelegate } from '../../__mocks__/Delegations.mock';
 import { apiClient, authClient } from '../../api/apiClients';
 import { PFEventsType } from '../../models/PFEventsType';
-import { LoginProvider } from '../../models/User';
 import PFEventStrategyFactory from '../../utility/MixpanelUtils/PFEventStrategyFactory';
 import { PFTriggerEventSpy, act, fireEvent, render, screen, waitFor, within } from '../test-utils';
 
 vi.mock('../../pages/Notifiche.page', () => ({ default: () => <div>Generic Page</div> }));
 vi.mock('../../pages/Profile.page', () => ({ default: () => <div>Profile Page</div> }));
 
-const Component = () => (
-  <ThemeProvider theme={theme}>
-    <Suspense fallback="loading...">
-      <App />
-    </Suspense>
-  </ThemeProvider>
-);
+const Component = () => {
+  return (
+    <ThemeProvider theme={themeNext}>
+      <Suspense fallback="loading...">
+        <App />
+      </Suspense>
+    </ThemeProvider>
+  );
+};
 
 const reduxInitialState = {
   userState: {
@@ -35,7 +36,6 @@ const reduxInitialState = {
     tosConsent: { accepted: false, isFirstAccept: false, currentVersion: 'mocked-version-1' },
     privacyConsent: { accepted: false, isFirstAccept: false, currentVersion: 'mocked-version-1' },
     tosPrivacyApiError: false,
-    loginProvider: LoginProvider.SPIDHUB,
   },
 };
 

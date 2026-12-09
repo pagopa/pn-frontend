@@ -5,13 +5,14 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { useTranslation } from 'react-i18next';
 import * as yup from 'yup';
 
+import FilterIcon from '@mui/icons-material/FilterAltOutlined';
 import { DialogActions, DialogContent, Stack } from '@mui/material';
 import {
   CustomMobileDialog,
   CustomMobileDialogContent,
   CustomMobileDialogToggle,
   GetNotificationsParams,
-  IUN_regex,
+  LEGAL_IUN_regex,
   dataRegex,
   dateIsDefined,
   filtersApplied,
@@ -82,7 +83,7 @@ const FilterNotifications = forwardRef(({ showFilters }: Props, ref) => {
     recipientId: yup
       .string()
       .matches(dataRegex.pIvaAndFiscalCode, t('filters.errors.fiscal-code', { ns: 'notifiche' })),
-    iunMatch: yup.string().matches(IUN_regex, t('filters.errors.iun', { ns: 'notifiche' })),
+    iunMatch: yup.string().matches(LEGAL_IUN_regex, t('filters.errors.iun', { ns: 'notifiche' })),
     // the formik validations for dates (which control the enable status of the "filtra" button)
     // must coincide with the input field validations (which control the color of the frame around each field)
     startDate: yup
@@ -197,6 +198,7 @@ const FilterNotifications = forwardRef(({ showFilters }: Props, ref) => {
         }}
         hasCounterBadge
         bagdeCount={filtersCount}
+        startIcon={<FilterIcon fontSize="small" />}
       >
         {t('button.filtra')}
       </CustomMobileDialogToggle>
@@ -221,8 +223,8 @@ const FilterNotifications = forwardRef(({ showFilters }: Props, ref) => {
       <Stack
         direction={'row'}
         sx={{
-          marginTop: 5,
-          marginBottom: 5,
+          marginTop: 3,
+          marginBottom: 3,
           verticalAlign: 'top',
           '& .MuiTextField-root': { mr: 1, width: '100%' },
         }}

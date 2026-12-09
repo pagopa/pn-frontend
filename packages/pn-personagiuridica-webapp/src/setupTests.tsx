@@ -26,6 +26,10 @@ console.warn = (...args) => {
   originalWarn(...args);
 };
 
+export const mockLanguageConfig = {
+  current: 'it',
+};
+
 beforeAll(async () => {
   Configuration.setForTest<PgConfiguration>({
     API_BASE_URL: 'https://webapi.test.notifichedigitali.it/',
@@ -59,6 +63,9 @@ beforeAll(async () => {
     FACSIMILE_FR: 'https://fake.facsimile-fr.pagopa.it',
     FACSIMILE_DE: 'https://fake.facsimile-de.pagopa.it',
     FACSIMILE_SL: 'https://fake.facsimile-sl.pagopa.it',
+    NOTIFICATION_PERFECTION_LINK: 'https://fake.notification-perfection.pagopa.it',
+    IS_NEW_TIMELINE_ENABLED: true,
+    IS_NEW_TIMELINE_COPY_ENABLED: false,
   });
   initStore(false);
   initAxiosClients();
@@ -73,7 +80,7 @@ beforeAll(async () => {
         return str;
       },
       i18n: {
-        language: 'it',
+        language: mockLanguageConfig.current,
         changeLanguage: () => new Promise(() => {}),
       },
     }),

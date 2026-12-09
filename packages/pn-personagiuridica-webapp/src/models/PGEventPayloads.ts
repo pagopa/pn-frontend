@@ -2,27 +2,43 @@ import type {
   AppResponse,
   AppResponseError,
   Downtime,
+  EventDeliveryFlowType,
+  EventDeliveryModeType,
+  EventPageType,
+  InformalNotificationStatus,
   LegalFactId,
-  Notification,
-  NotificationDetailOtherDocument,
+  NotificationCommunicationType,
+  NotificationDocumentType,
   NotificationStatusHistory,
+  PaymentAttachmentSName,
   PaymentsData,
+  RecipientNotification,
+  UnifiedNotificationStatus,
 } from '@pagopa-pn/pn-commons';
 import {
   EventDowntimeType,
   EventNotificationSource,
   NotificationStatus,
 } from '@pagopa-pn/pn-commons';
-import {
-  EventDeliveryFlowType,
-  EventDeliveryModeType,
-  EventPageType,
-} from '@pagopa-pn/pn-commons/src/models/MixpanelEvents';
 
+import type { BffFullInformalNotificationV1 } from '../generated-client/informal-notifications';
 import { PGEventsType } from './PGEventsType';
 import type { ChannelType, DigitalAddress } from './contacts';
 
 export type YesNo = 'yes' | 'no';
+
+export enum EventDefaultValue {
+  NOT_SET = 'not_set',
+}
+
+export const MIXPANEL_NOTIFICATION_TYPE_MAP = {
+  LEGAL: 'notifica',
+  INFORMAL: 'comunicazione bonaria',
+} as const satisfies Record<NotificationCommunicationType, string>;
+
+export type MixpanelNotificationType =
+  (typeof MIXPANEL_NOTIFICATION_TYPE_MAP)[keyof typeof MIXPANEL_NOTIFICATION_TYPE_MAP];
+
 export type PGUserRole = 'admin' | 'group_admin' | 'operator' | 'group_operator';
 
 export type DigitalDomicileType = ChannelType.PEC | ChannelType.SERCQ_SEND | 'not_available';
@@ -31,32 +47,60 @@ export type MandatePersonType = 'PF' | 'PG';
 
 export type MandatePartySelection = 'tuttiGliEnti' | 'entiSelezionati';
 
+export type ApiKeyType = 'personal' | 'public';
+
 /**
  * Application-level data passed by pages/components to the tracking layer.
  * These types should not mirror Mixpanel properties necessarily.
  * They, instead, follow the domain model.
  */
 
+export type PGApiKeyEventData = {
+  API_type: ApiKeyType;
+};
+
 export type PGNotificationsListEventData = {
-  notifications: Array<Notification>;
+  notifications: Array<RecipientNotification>;
   pageNumber: number;
   domicileBannerType?: string;
 };
 
-export type PGNotificationDetailEventData = {
-  downtimeEvents: Array<Downtime>;
-  mandateId: string | undefined;
-  notificationStatus: NotificationStatus;
-  checkIfUserHasPayments: boolean;
-  userPayments: PaymentsData;
-  notificationStatusHistory: Array<NotificationStatusHistory>;
-  source: EventNotificationSource;
-  flow: EventDeliveryFlowType;
-  deliveryMode: EventDeliveryModeType;
-};
+export type PGNotificationDetailEventData =
+  | {
+      notificationType: NotificationCommunicationType.LEGAL;
+      downtimeEvents: Array<Downtime>;
+      mandateId: string | undefined;
+      notificationStatus: NotificationStatus;
+      checkIfUserHasPayments: boolean;
+      userPayments: PaymentsData;
+      notificationStatusHistory: Array<NotificationStatusHistory>;
+      source: EventNotificationSource;
+      flow: EventDeliveryFlowType;
+      deliveryMode: EventDeliveryModeType;
+    }
+  | {
+      notificationType: NotificationCommunicationType.INFORMAL;
+      notificationStatus: InformalNotificationStatus;
+      paymentCount: number;
+      timeline: BffFullInformalNotificationV1['timeline'];
+    };
 
-export type PGNotificationAttachmentEventData = {
-  document: string | NotificationDetailOtherDocument | undefined;
+type PGInformalNotificationAttachmentType =
+  | NotificationDocumentType.ATTACHMENT
+  | PaymentAttachmentSName;
+
+export type PGNotificationAttachmentEventData =
+  | {
+      notificationType: NotificationCommunicationType.LEGAL;
+      documentType: PGInformalNotificationAttachmentType | NotificationDocumentType.AAR;
+    }
+  | {
+      notificationType: NotificationCommunicationType.INFORMAL;
+      documentType: PGInformalNotificationAttachmentType;
+    };
+
+export type PGStartPaymentEventData = {
+  notificationType: NotificationCommunicationType;
 };
 
 export type PGTimelineLegalFactEventData = {
@@ -105,7 +149,12 @@ export type PGDocumentDownloadPayload = {
   document_type: string;
 };
 
+export type PGNotificationAttachmentPayload = PGDocumentDownloadPayload & {
+  notification_type: MixpanelNotificationType;
+};
+
 export type PGStartPaymentPayload = {
+  notification_type: MixpanelNotificationType;
   psp: string;
 };
 
@@ -128,21 +177,32 @@ export type PGNotificationsListPayload = {
   not_found_count: number;
   cancelled_count: number;
   effective_date_count: number;
+  filed_count: number;
+  sending_count: number;
+  back_to_sender_count: number;
+
+  total_combo_count: number;
+  unread_combo_count: number;
+  delivered_combo_count: number;
+  opened_combo_count: number;
+  not_found_combo_count: number;
+
   banner?: string;
 };
 
 export type PGNotificationDetailPayload = {
+  notification_type: MixpanelNotificationType;
   notification_owner: boolean;
-  notification_status: NotificationStatus;
+  notification_status: UnifiedNotificationStatus;
   contains_payment: boolean;
-  disservice_status: EventDowntimeType;
+  disservice_status: EventDowntimeType | EventDefaultValue.NOT_SET;
   contains_multipayment: YesNo;
   count_payment: number;
   contains_f24: YesNo;
   first_time_opening: boolean;
   source: EventNotificationSource;
   elapsed_time: number;
-  flow: EventDeliveryFlowType;
+  flow: EventDeliveryFlowType | EventDefaultValue.NOT_SET;
   delivery_mode: EventDeliveryModeType;
 };
 
@@ -188,8 +248,8 @@ export type PGUserRolePayload = {
 export type PGEventPayloads = {
   /* API KEYS */
   [PGEventsType.SEND_PG_API_INTEGRATION]: undefined;
-  [PGEventsType.SEND_PG_ADD_API_START]: undefined;
-  [PGEventsType.SEND_PG_ADD_API_UX_SUCCESS]: undefined;
+  [PGEventsType.SEND_PG_ADD_API_START]: PGApiKeyEventData;
+  [PGEventsType.SEND_PG_ADD_API_UX_SUCCESS]: PGApiKeyEventData;
 
   /* CONTACT */
   [PGEventsType.SEND_PG_YOUR_CONTACT_DETAILS]: PGContactDetailsEventData;
@@ -230,9 +290,8 @@ export type PGEventPayloads = {
   [PGEventsType.SEND_PG_NOTIFICATION_DELEGATED]: PGNotificationsListEventData;
   [PGEventsType.SEND_PG_NOTIFICATION_DETAIL]: PGNotificationDetailEventData;
   [PGEventsType.SEND_PG_NOTIFICATION_DOWNLOAD_ATTACHMENT]: PGNotificationAttachmentEventData;
-  [PGEventsType.SEND_PG_START_PAYMENT]: undefined;
+  [PGEventsType.SEND_PG_START_PAYMENT]: PGStartPaymentEventData;
   [PGEventsType.SEND_PG_TIMELINE_DOWNLOAD]: PGTimelineLegalFactEventData;
-  [PGEventsType.SEND_PG_TIMELINE_SHOW_HISTORY]: undefined;
   [PGEventsType.SEND_PG_TIMELINE_SHOW_MORE]: undefined;
   [PGEventsType.SEND_PG_YOUR_NOTIFICATION]: PGNotificationsListEventData;
 

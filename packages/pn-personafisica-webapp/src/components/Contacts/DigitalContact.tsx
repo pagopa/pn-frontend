@@ -10,14 +10,12 @@ import {
 import { useTranslation } from 'react-i18next';
 import * as yup from 'yup';
 
-import CheckIcon from '@mui/icons-material/Check';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CloseIcon from '@mui/icons-material/Close';
-import CreateIcon from '@mui/icons-material/Create';
-import DeleteIcon from '@mui/icons-material/Delete';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import CreateRoundedIcon from '@mui/icons-material/CreateRounded';
+import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import {
-  Button,
-  ButtonProps,
   InputAdornment,
   Stack,
   SvgIconProps,
@@ -26,8 +24,8 @@ import {
   Typography,
   TypographyProps,
 } from '@mui/material';
-import { useIsMobile } from '@pagopa-pn/pn-commons';
-import { ButtonNaked } from '@pagopa/mui-italia';
+import { A11yMessage, useEventEmitter, useIsMobile } from '@pagopa-pn/pn-commons';
+import { MIButton, MIButtonProps } from '@pagopa/mui-italia';
 
 import { ChannelType } from '../../models/contacts';
 import {
@@ -43,13 +41,13 @@ type Props = {
   channelType: ChannelType;
   slots?: {
     label?: JSXElementConstructor<TypographyProps>;
-    editButton?: JSXElementConstructor<ButtonProps>;
+    editButton?: JSXElementConstructor<MIButtonProps>;
     leadingEditIcon?: JSXElementConstructor<SvgIconProps>;
   };
   slotsProps?: {
     container?: CSSProperties;
     textField?: Partial<TextFieldProps>;
-    button?: Partial<ButtonProps>;
+    button?: Partial<Omit<MIButtonProps, 'href'>>;
     leadingEditIcon?: Partial<SvgIconProps>;
   };
   showLabelOnEdit?: boolean;
@@ -92,11 +90,12 @@ const DigitalContact = forwardRef<{ toggleEdit: () => void }, Props>(
   ) => {
     const { t } = useTranslation(['common', 'recapiti']);
     const isMobile = useIsMobile();
+    const { publishEvent } = useEventEmitter<A11yMessage>('a11y-message');
     const [editMode, setEditMode] = useState(false);
     const contactType = channelType.toLowerCase();
 
     const Label = slots?.label || Typography;
-    const EditButton = slots?.editButton || ButtonNaked;
+    const EditButton = slots?.editButton || MIButton;
     const LeadingEditIcon = slots?.leadingEditIcon;
 
     // value contains the prefix
@@ -169,25 +168,39 @@ const DigitalContact = forwardRef<{ toggleEdit: () => void }, Props>(
       },
     }));
 
-    const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const fieldName = `${senderId}_${contactType}`;
+
       if (beforeValidationCallback) {
-        beforeValidationCallback(
-          formik.values[`${senderId}_${contactType}`],
-          formik.errors[`${senderId}_${contactType}`]
-        );
+        beforeValidationCallback(formik.values[fieldName], formik.errors[fieldName]);
       }
 
       if (value && onEditConfirmCallback) {
         onEditConfirmCallback();
       }
 
-      formik.handleSubmit(e);
+      await formik.setFieldTouched(fieldName, true, false);
+      const errors = await formik.validateForm(formik.values);
+      const validationError = errors[fieldName];
+
+      if (typeof validationError === 'string' && validationError) {
+        publishEvent({ message: validationError });
+      }
+
+      await formik.submitForm();
     };
 
     // INSERT MODE
     if (!value) {
       return (
-        <form onSubmit={handleFormSubmit} data-testid={`${senderId}_${contactType}Contact`}>
+        <form
+          noValidate
+          onSubmit={handleFormSubmit}
+          data-testid={`${senderId}_${contactType}Contact`}
+        >
           <Label
             id={`${senderId}_${contactType}-custom-label`}
             variant="body2"
@@ -224,27 +237,23 @@ const DigitalContact = forwardRef<{ toggleEdit: () => void }, Props>(
               {...slotsProps?.textField}
               {...semanticTextFieldProps}
             />
-            <Button
+            <MIButton
+              {...slotsProps?.button}
+              type="submit"
               id={`${senderId}_${contactType}-button`}
               variant="contained"
               fullWidth={isMobile}
-              type="submit"
               data-testid={`${senderId}_${contactType}-button`}
-              sx={{ height: '43px', fontWeight: 700, flexBasis: { xs: 'unset', lg: '16.67%' } }}
-              size="small"
-              {...slotsProps?.button}
+              sx={{
+                height: '43px',
+              }}
             >
               {insertButtonLabel}
-            </Button>
+            </MIButton>
             {onCancelInsert && (
-              <ButtonNaked
-                color="error"
-                onClick={onCancelInsert}
-                sx={{ fontWeight: 700, color: 'error.dark' }}
-                size="medium"
-              >
+              <MIButton variant="text" color="error" onClick={onCancelInsert}>
                 {t('button.annulla')}
-              </ButtonNaked>
+              </MIButton>
             )}
           </Stack>
         </form>
@@ -254,6 +263,7 @@ const DigitalContact = forwardRef<{ toggleEdit: () => void }, Props>(
     // EDIT MODE
     return (
       <form
+        noValidate
         onSubmit={handleFormSubmit}
         data-testid={`${senderId}_${contactType}Contact`}
         style={{ width: isMobile ? '100%' : '50%', ...slotsProps?.container }}
@@ -298,30 +308,27 @@ const DigitalContact = forwardRef<{ toggleEdit: () => void }, Props>(
               {...semanticTextFieldProps}
             />
             <Stack direction={{ xs: 'column', lg: 'row' }} spacing={2}>
-              <ButtonNaked
+              <MIButton
+                variant="text"
                 key="saveButton"
-                color="primary"
                 type="submit"
-                sx={{ fontWeight: 700, justifyContent: 'left' }}
+                sx={{ justifyContent: 'left' }}
                 id={`saveContact-${senderId}_${contactType}`}
-                size="medium"
-                startIcon={<CheckIcon />}
+                startIcon={<CheckRoundedIcon />}
               >
                 {t('button.conferma')}
-              </ButtonNaked>
-              <ButtonNaked
+              </MIButton>
+              <MIButton
                 color="error"
                 onClick={onCancelEdit}
                 sx={{
-                  fontWeight: 700,
-                  color: 'error.dark',
                   justifyContent: 'left',
                 }}
-                size="medium"
-                startIcon={<CloseIcon />}
+                variant="text"
+                startIcon={<CloseRoundedIcon />}
               >
                 {t('button.annulla')}
-              </ButtonNaked>
+              </MIButton>
             </Stack>
           </>
         )}
@@ -359,7 +366,12 @@ const DigitalContact = forwardRef<{ toggleEdit: () => void }, Props>(
                 {value}
               </Typography>
               {showVerifiedIcon && (
-                <CheckCircleIcon sx={{ ml: 1 }} fontSize="small" color="success" />
+                <CheckCircleRoundedIcon
+                  sx={{ ml: 1 }}
+                  fontSize="small"
+                  color="success"
+                  titleAccess={t('digital-contact.verified-aria-label', { ns: 'recapiti' })}
+                />
               )}
             </Stack>
             <Stack
@@ -371,31 +383,30 @@ const DigitalContact = forwardRef<{ toggleEdit: () => void }, Props>(
             >
               <EditButton
                 key="editButton"
-                color="primary"
+                variant="text"
                 onClick={() => {
                   if (onEditButtonClickCallback) {
                     onEditButtonClickCallback(!editMode);
                   }
                   toggleEdit();
                 }}
-                startIcon={<CreateIcon />}
-                sx={{ fontWeight: 700, justifyContent: 'left' }}
+                startIcon={<CreateRoundedIcon />}
+                sx={{ justifyContent: 'left' }}
                 id={`modifyContact-${senderId}_${contactType}`}
-                size="medium"
               >
                 {t('button.modifica')}
               </EditButton>
               {onDelete && (
-                <ButtonNaked
+                <MIButton
+                  variant="text"
                   id={`cancelContact-${senderId}_${contactType}`}
                   color="error"
                   onClick={onDelete}
-                  startIcon={<DeleteIcon />}
-                  sx={{ fontWeight: 700, justifyContent: 'left', color: 'error.dark' }}
-                  size="medium"
+                  startIcon={<DeleteRoundedIcon />}
+                  sx={{ justifyContent: 'left' }}
                 >
                   {t('button.elimina')}
-                </ButtonNaked>
+                </MIButton>
               )}
             </Stack>
           </Stack>

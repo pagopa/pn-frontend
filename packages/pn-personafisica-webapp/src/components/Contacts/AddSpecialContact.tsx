@@ -8,10 +8,9 @@ import { ChangeEvent, forwardRef, useEffect, useImperativeHandle, useRef, useSta
 import { Trans, useTranslation } from 'react-i18next';
 import * as yup from 'yup';
 
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import AccountBalanceRoundedIcon from '@mui/icons-material/AccountBalance';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import {
-  Alert,
   Box,
   Checkbox,
   DialogContentText,
@@ -35,7 +34,7 @@ import {
   TosPrivacyConsent,
   searchStringLimitReachedText,
 } from '@pagopa-pn/pn-commons';
-import { Autocomplete, theme } from '@pagopa/mui-italia';
+import { Autocomplete, MIAlert } from '@pagopa/mui-italia';
 
 import { PFEventsType } from '../../models/PFEventsType';
 import {
@@ -94,7 +93,12 @@ const ErrorBanner: React.FC<{ type: ErrorBannerType | undefined; contactValue?: 
 }) => {
   if (type === ErrorBannerType.ALREADY_EXISTS) {
     return (
-      <Alert severity="warning" sx={{ mt: 2 }} data-testid="alreadyExistsAlert" aria-live="polite">
+      <MIAlert
+        severity="warning"
+        data-testid="alreadyExistsAlert"
+        aria-live="polite"
+        sx={{ mt: 2 }}
+      >
         <Trans
           ns="recapiti"
           i18nKey="special-contacts.contact-already-exists"
@@ -106,15 +110,15 @@ const ErrorBanner: React.FC<{ type: ErrorBannerType | undefined; contactValue?: 
             contactValue,
           }}
         />
-      </Alert>
+      </MIAlert>
     );
   } else if (type === ErrorBannerType.VALIDATING_PEC) {
     return (
-      <Alert
+      <MIAlert
         severity="warning"
-        sx={{ mt: 2 }}
         data-testid="validatingPecForSenderAlert"
         aria-live="assertive"
+        sx={{ mt: 2 }}
       >
         <Trans
           ns="recapiti"
@@ -124,7 +128,7 @@ const ErrorBanner: React.FC<{ type: ErrorBannerType | undefined; contactValue?: 
             <Typography key="paragraph_2" variant="body2" />,
           ]}
         />
-      </Alert>
+      </MIAlert>
     );
   }
   return null;
@@ -209,7 +213,7 @@ const AddSpecialContact = forwardRef<AddSpecialContactRef, Props>(
 
     const renderOption = (option: Party) => (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <AccountBalanceIcon fontSize="small" sx={{ color: '#BBC2D6' }} />
+        <AccountBalanceRoundedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
         {option.name}
       </Box>
     );
@@ -703,12 +707,12 @@ const AddSpecialContact = forwardRef<AddSpecialContactRef, Props>(
                         'aria-invalid':
                           formik.touched.s_disclaimer && Boolean(formik.errors.s_disclaimer),
                       }}
-                      sx={{
+                      sx={(theme) => ({
                         color:
                           formik.touched.s_disclaimer && Boolean(formik.errors.s_disclaimer)
-                            ? theme.palette.error.dark
+                            ? theme.palette.error.main
                             : theme.palette.text.secondary,
-                      }}
+                      })}
                     />
                   }
                   label={<Trans ns="recapiti" i18nKey="special-contacts.pec-disclaimer" />}
@@ -738,7 +742,7 @@ const AddSpecialContact = forwardRef<AddSpecialContactRef, Props>(
                 >
                   {defaultEMAILAddress?.value}
                 </Typography>
-                <CheckCircleIcon sx={{ color: 'success.main' }} />
+                <CheckCircleRoundedIcon sx={{ color: 'success.main' }} />
               </Stack>
             </Stack>
           )}

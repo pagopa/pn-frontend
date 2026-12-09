@@ -1,5 +1,6 @@
 import { SERCQ_SEND_VALUE } from '../../models/Contacts';
 import { DigitalDomicileType, SendDigitalDetails } from '../../models/NotificationDetail';
+import { hasLocalizedLabel } from '../localization.utility';
 import { TimelineStep, TimelineStepInfo, TimelineStepPayload } from './TimelineStep';
 
 export class SendDigitalDomicileStep extends TimelineStep {
@@ -13,18 +14,28 @@ export class SendDigitalDomicileStep extends TimelineStep {
       details.digitalAddress?.type === DigitalDomicileType.SERCQ &&
       details.digitalAddress?.address.startsWith(SERCQ_SEND_VALUE)
     ) {
-      return {
-        ...this.localizeTimelineStatus(
-          'send-digital-domicile-SERCQ-SEND',
-          payload.isMultiRecipient,
-          undefined,
-          undefined,
-          {
-            ...this.nameAndTaxId(payload),
-            address: details.digitalAddress?.address,
-          }
-        ),
-      };
+      const statusInfo = this.localizeTimelineStatus(
+        'send-digital-domicile-SERCQ-SEND',
+        payload.isMultiRecipient,
+        undefined,
+        undefined,
+        {
+          ...this.nameAndTaxId(payload),
+          address: details.digitalAddress?.address,
+        },
+        payload.delegatorName
+      );
+
+      if (payload.isNewTimelineCopyEnabled) {
+        const showDelegateDescription =
+          !!payload.delegatorName &&
+          hasLocalizedLabel(
+            'notifications',
+            'detail.timeline.send-digital-domicile-SERCQ-SEND-description-delegate'
+          );
+        return showDelegateDescription ? statusInfo : { ...statusInfo, description: '' };
+      }
+      return statusInfo;
     }
     return {
       ...this.localizeTimelineStatus(
@@ -35,7 +46,8 @@ export class SendDigitalDomicileStep extends TimelineStep {
         {
           ...this.nameAndTaxId(payload),
           address: details.digitalAddress?.address,
-        }
+        },
+        payload.delegatorName
       ),
     };
   }
