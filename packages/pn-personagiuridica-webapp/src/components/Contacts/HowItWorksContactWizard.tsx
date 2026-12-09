@@ -37,7 +37,7 @@ const HowItWorksContactWizard: React.FC<Props> = ({ goToNextStep, setShowPecWiza
 
   return (
     <Box data-testid="sercqSendContactWizard">
-      <Typography fontSize="22px" fontWeight={700} mb={2}>
+      <Typography component="h2" fontSize="22px" fontWeight={700} mb={2}>
         {t('legal-contacts.sercq-send-wizard.step_1.title')}
       </Typography>
 

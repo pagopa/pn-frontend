@@ -427,7 +427,7 @@ const DebtPositionDetail: React.FC<Props> = ({
         previousStepOnClick={handlePreviousStep}
       >
         <Paper sx={{ padding: '24px', marginTop: '40px' }} elevation={0}>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography component="h2" variant="h6" fontWeight={700}>
             {t('title')}
           </Typography>
           <FormBox>
