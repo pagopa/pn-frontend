@@ -18,7 +18,17 @@ phases:
       - echo launching yarn install in $SUB_PRJ_NAME...
       - cd $SUB_PRJ_NAME
       - yarn install
-      - if [[ "$SUB_PRJ_NAME" == 'packages/pn-pa-webapp' || "$SUB_PRJ_NAME" == 'packages/pn-personafisica-webapp' || "$SUB_PRJ_NAME" == 'packages/pn-personagiuridica-webapp'|| "$SUB_PRJ_NAME" == 'packages/pn-pt-webapp' ]] ; then echo Generate clients... && yarn generate ;fi
+      - >
+        if [[ "$SUB_PRJ_NAME" == 'packages/pn-pa-webapp' || "$SUB_PRJ_NAME" == 'packages/pn-personafisica-webapp' || "$SUB_PRJ_NAME" == 'packages/pn-personagiuridica-webapp' || "$SUB_PRJ_NAME" == 'packages/pn-pt-webapp' ]] ; then
+          echo "Downloading openapi-generator-cli from CodeArtifact..."
+          OAG_VERSION=$(node -p "require('./openapitools.json')['generator-cli'].version")
+          OAG_DIR=$(dirname "$(node -p "require.resolve('@openapitools/openapi-generator-cli/package.json')")")/versions
+          CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token --domain $CODEARTIFACT_DOMAIN_NAME --query authorizationToken --output text)
+          mkdir -p "$OAG_DIR"
+          curl -fsSL -H "Authorization: Bearer $CODEARTIFACT_AUTH_TOKEN" "https://${CODEARTIFACT_DOMAIN_FULL}/maven/${CODEARTIFACT_REPO}/org/openapitools/openapi-generator-cli/${OAG_VERSION}/openapi-generator-cli-${OAG_VERSION}.jar" -o "$OAG_DIR/${OAG_VERSION}.jar"           
+          echo "Generate clients..."
+          yarn generate
+        fi
       - echo Running tests.. && yarn test
   build:
     on-failure: ABORT
