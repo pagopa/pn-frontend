@@ -35,8 +35,10 @@ import { useAppDispatch } from '../../redux/hooks';
 import { saveRecipients } from '../../redux/newNotification/reducers';
 import { getConfiguration } from '../../services/configuration.service';
 import {
+  PHYSICAL_ADDRESS_MAX_LENGTH,
   denominationLengthAndCharacters,
   identicalTaxIds,
+  physicalAddressTotalLength,
   requiredStringFieldValidation,
   taxIdDependingOnRecipientType,
 } from '../../utility/validation.utility';
@@ -171,15 +173,38 @@ const Recipient: React.FC<Props> = ({
       .max(320, tc('too-long-field-error', { maxLength: 320 }))
       .matches(dataRegex.noSpaceAtEdges, tc('no-spaces-at-edges'))
       .matches(dataRegex.email, t('pec-error')),
-    address: conditionalPhysicalAddress(requiredStringFieldValidation(tc, 1024)),
+    address: conditionalPhysicalAddress(
+      requiredStringFieldValidation(tc)
+        .matches(dataRegex.physicalAddress, t('forbidden-characters-denomination-error'))
+        .test({
+          name: 'physicalAddressTotalLength',
+          message: tc('too-long-field-error', { maxLength: PHYSICAL_ADDRESS_MAX_LENGTH }),
+          test(value?: string) {
+            return physicalAddressTotalLength(value, this.parent.houseNumber);
+          },
+        })
+    ),
     addressDetails: conditionalPhysicalAddress(
-      yup.string().max(1024, tc('too-long-field-error', { maxLength: 1024 }))
+      yup
+        .string()
+        .max(
+          PHYSICAL_ADDRESS_MAX_LENGTH,
+          tc('too-long-field-error', { maxLength: PHYSICAL_ADDRESS_MAX_LENGTH })
+        )
+        .matches(dataRegex.physicalAddress, t('forbidden-characters-denomination-error'))
     ),
     houseNumber: conditionalPhysicalAddress(
       yup
         .string()
         .required(tc('required-field'))
-        .max(1024, tc('too-long-field-error', { maxLength: 1024 }))
+        .matches(dataRegex.physicalAddress, t('forbidden-characters-denomination-error'))
+        .test({
+          name: 'physicalAddressTotalLength',
+          message: ' ',
+          test(value?: string) {
+            return physicalAddressTotalLength(this.parent.address, value);
+          },
+        })
     ),
     zip: conditionalPhysicalAddress(
       yup
@@ -193,10 +218,26 @@ const Recipient: React.FC<Props> = ({
         .string()
         .max(256, tc('too-long-field-error', { maxLength: 256 }))
         .matches(dataRegex.noSpaceAtEdges, tc('no-spaces-at-edges'))
+        .matches(dataRegex.physicalAddress, t('forbidden-characters-denomination-error'))
     ),
-    municipality: conditionalPhysicalAddress(requiredStringFieldValidation(tc, 256)),
-    province: conditionalPhysicalAddress(requiredStringFieldValidation(tc, 256)),
-    foreignState: conditionalPhysicalAddress(requiredStringFieldValidation(tc, 256)),
+    municipality: conditionalPhysicalAddress(
+      requiredStringFieldValidation(tc, 256, 2).matches(
+        dataRegex.physicalAddress,
+        t('forbidden-characters-denomination-error')
+      )
+    ),
+    province: conditionalPhysicalAddress(
+      requiredStringFieldValidation(tc, 256).matches(
+        dataRegex.physicalAddress,
+        t('forbidden-characters-denomination-error')
+      )
+    ),
+    foreignState: conditionalPhysicalAddress(
+      requiredStringFieldValidation(tc, 256).matches(
+        dataRegex.physicalAddress,
+        t('forbidden-characters-denomination-error')
+      )
+    ),
     physicalAddressLookup: yup
       .mixed<PhysicalAddressLookup>()
       .oneOf(Object.values(PhysicalAddressLookup)),
