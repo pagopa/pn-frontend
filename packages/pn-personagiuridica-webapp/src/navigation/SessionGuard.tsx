@@ -9,8 +9,8 @@ import {
   LoadingPage,
   SessionModal,
   adaptedTokenExchangeError,
-  isJwtExpired,
   sanitizeString,
+  performLogout,
   useErrors,
   useSessionCheck,
 } from '@pagopa-pn/pn-commons';
@@ -93,13 +93,16 @@ const SessionGuard = () => {
     return true;
   };
 
-  const exit = async () => {
-    if (sessionToken && !isJwtExpired(expDate)) {
-      await dispatch(apiLogout(sessionToken));
-    }
-    dispatch(resetState());
-    goToLoginPortal({ search: location.search });
-  };
+  const exit = () =>
+    performLogout({
+      sessionToken,
+      exp: expDate,
+      callLogoutApi: (token) => dispatch(apiLogout(token)),
+      onLogoutCompleted: () => {
+        dispatch(resetState());
+        goToLoginPortal({ search: location.search });
+      },
+    });
 
   useEffect(() => {
     const aar = params.get(AppRouteParams.AAR);
