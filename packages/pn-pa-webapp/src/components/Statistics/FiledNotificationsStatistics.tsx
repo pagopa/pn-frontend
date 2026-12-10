@@ -73,9 +73,15 @@ const FiledNotificationsStatistics: React.FC<Props> = ({
           <Typography sx={{ fontSize: 50, fontWeight: 'bold' }} color={graphColors.blue}>
             {notificationsAmount.toLocaleString()}
           </Typography>
-          <Typography variant="body1" color="text.primary">
-            <Trans ns="statistics" i18nKey={'filed.multirecipient_description'} values={{ multirecipientSum }} />
-          </Typography>
+          {multirecipientSum > 0 && (
+            <Typography variant="body1" color="text.primary">
+              <Trans
+                ns="statistics"
+                i18nKey="filed.multirecipient_description"
+                values={{ multirecipientSum }}
+              />
+            </Typography>
+          )}
           <Typography color={graphColors.blue}>
             <b>{notificationsPercent.toLocaleString()}%</b> {t('filed.description2')}
           </Typography>
