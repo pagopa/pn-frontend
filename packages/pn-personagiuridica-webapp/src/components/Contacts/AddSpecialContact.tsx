@@ -447,6 +447,7 @@ const AddSpecialContact = forwardRef<AddSpecialContactRef, Props>(
         </ConfirmationModal>
         <Typography
           variant="h6"
+          component="h2"
           fontSize={{ xs: '22px', lg: '24px' }}
           fontWeight={700}
           mb={2}

@@ -114,7 +114,9 @@ const NewApiKey = () => {
                     <Paper sx={{ padding: '24px', marginTop: '40px' }} elevation={0}>
                       <SectionHeading>{tkp('other-info')}</SectionHeading>
                       <Box sx={{ marginTop: '24px' }}>
-                        <Typography fontWeight="bold">{tkp('form-label-name')}</Typography>
+                        <Typography component="h3" fontWeight="bold">
+                          {tkp('form-label-name')}
+                        </Typography>
                         <TextField
                           id="name"
                           label={`${tkp('form-placeholder-name')}`}
@@ -129,7 +131,9 @@ const NewApiKey = () => {
                           margin="normal"
                           sx={{ mb: '24px', mt: '8px' }}
                         />
-                        <Typography fontWeight="bold">{tkp('form-label-groups')}</Typography>
+                        <Typography component="h3" fontWeight="bold">
+                          {tkp('form-label-groups')}
+                        </Typography>
                         <Autocomplete
                           id="groups"
                           multiple

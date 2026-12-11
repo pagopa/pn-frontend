@@ -52,7 +52,6 @@ const TitleBox: React.FC<Props> = ({
         <Typography
           id={`${title}-page`}
           data-testid="titleBox"
-          role="heading"
           variant={variantTitle}
           component={componentTitle}
           display="inline-block"
