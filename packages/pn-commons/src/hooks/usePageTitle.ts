@@ -69,9 +69,11 @@ const getDocumentTitle = (pageTitle: string) =>
  * - if the page has already placed it inside its content or inside a dialog;
  * - if the user has moved it after the navigation started (e.g. while the page was loading).
  */
-const focusTitleAfterNavigation = (title: HTMLElement) => {
+const focusTitleAfterNavigation = (title: HTMLElement, replacesPage: boolean) => {
   const historyKey = getHistoryKey();
-  if (historyKey === navigationState.lastKey) {
+  // a content that replaces the page without a navigation (e.g. the confirmation shown after
+  // a form is sent) is a new page for the user, even if the history key is the same
+  if (historyKey === navigationState.lastKey && !replacesPage) {
     return;
   }
   // eslint-disable-next-line functional/immutable-data
@@ -94,11 +96,21 @@ const focusTitleAfterNavigation = (title: HTMLElement) => {
   getPageTitleAnchor().focus();
 };
 
+type Options = {
+  /**
+   * The component replaces the content of the page without a navigation (same url), e.g. the
+   * confirmation shown after a form is sent: its title is announced when it is shown.
+   */
+  replacesPage?: boolean;
+};
+
 /**
  * Returns the ref to set on the title (h1) of the page. Its text is used as document title and
  * it is announced when the page is shown (see focusTitleAfterNavigation).
  */
-export const usePageTitle = <T extends HTMLElement = HTMLElement>() => {
+export const usePageTitle = <T extends HTMLElement = HTMLElement>({
+  replacesPage = false,
+}: Options = {}) => {
   const titleRef = useRef<T>(null);
 
   // every page must have a title that describes it (WCAG 2.4.2): "Page title - App title".
@@ -117,7 +129,7 @@ export const usePageTitle = <T extends HTMLElement = HTMLElement>() => {
 
   useEffect(() => {
     if (titleRef.current) {
-      focusTitleAfterNavigation(titleRef.current);
+      focusTitleAfterNavigation(titleRef.current, replacesPage);
     }
   }, []);
 
