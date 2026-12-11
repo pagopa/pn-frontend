@@ -232,9 +232,18 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
     fetchNotifications();
   }, [fetchNotifications, isDelegatedPage, filters, dispatch, storedIsDelegatedPage]);
 
-  // Announce every time loading goes from true -> false
+  // Search shown when the page is opened, or last search announced: the result is announced
+  // only when the user changes filters, sorting or page, because when the page is opened
+  // the screen reader already reads the page title and the two messages would overlap
+  const searchKey = JSON.stringify({ filters, sort, page: pagination.page, size: pagination.size });
+  const announcedSearchKey = useRef(searchKey);
+
+  // Announce every time loading goes from true -> false after a new search
   useEffect(() => {
     if (loading) {
+      return;
+    }
+    if (searchKey === announcedSearchKey.current) {
       return;
     }
 
@@ -244,6 +253,10 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
         : t('filters.loading_completed_no_results');
 
     const timeoutId = setTimeout(() => {
+      // the search is saved only when the message is published: if the timeout is cleared
+      // because the search changed again, the new result is still announced
+      // eslint-disable-next-line functional/immutable-data
+      announcedSearchKey.current = searchKey;
       publishEvent({ message: msg });
     }, 800);
 

@@ -1,7 +1,9 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode } from 'react';
 
 import { Grid, GridProps, GridSize, SxProps, Theme, Typography } from '@mui/material';
 import { Variant } from '@mui/material/styles/createTypography';
+
+import { usePageTitle } from '../hooks/usePageTitle';
 
 type Props = {
   /** Title of the page to render */
@@ -29,6 +31,11 @@ type Props = {
   children?: React.ReactNode;
 };
 
+// This part now lives in hooks/usePageTitle.ts, with the fixes (focus on a hidden start point
+// before the header instead of the h1, page name announced also on the first page and after a
+// redirect, no focus move if the user has moved it while the new page was loading).
+// Previous version, kept as reference:
+/*
 type HistoryState = { key?: string } | null;
 
 const getHistoryKey = () => (window.history.state as HistoryState)?.key;
@@ -41,11 +48,9 @@ const navigationState = { lastFocusedKey: getHistoryKey() };
 const getDocumentTitle = (pageTitle: string) =>
   defaultDocumentTitle ? `${pageTitle} - ${defaultDocumentTitle}` : pageTitle;
 
-/**
- * Moves the focus to the page title after a client side navigation, so that screen readers
- * announce the new page instead of losing the focus on an element that is no longer rendered.
- * The focus is not moved if the page has already placed it inside its content or inside a dialog.
- */
+// Moves the focus to the page title after a client side navigation, so that screen readers
+// announce the new page instead of losing the focus on an element that is no longer rendered.
+// The focus is not moved if the page has already placed it inside its content or inside a dialog.
 const focusTitleAfterNavigation = (heading: HTMLElement) => {
   const historyKey = getHistoryKey();
   if (historyKey === navigationState.lastFocusedKey) {
@@ -65,24 +70,8 @@ const focusTitleAfterNavigation = (heading: HTMLElement) => {
   heading.focus({ preventScroll: true });
 };
 
-/**
- * TitleBox element. It renders a Title (default variant is h1) and a subtitle (default variant is h5).
- * The title is also used as document title and receives the focus after a navigation.
- */
-const TitleBox: React.FC<Props> = ({
-  title,
-  titleButton,
-  subTitle,
-  mbTitle = 2,
-  propsTitle,
-  mtGrid,
-  mbSubTitle,
-  variantTitle = 'h4',
-  componentTitle = 'h1',
-  variantSubTitle = 'h5',
-  sx,
-  children,
-}) => {
+Inside the component:
+
   const titleRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -106,6 +95,28 @@ const TitleBox: React.FC<Props> = ({
     },
     []
   );
+*/
+
+/**
+ * TitleBox element. It renders a Title (default variant is h1) and a subtitle (default variant is h5).
+ * The title is also used as document title and announced after a navigation (see hooks/usePageTitle.ts).
+ */
+const TitleBox: React.FC<Props> = ({
+  title,
+  titleButton,
+  subTitle,
+  mbTitle = 2,
+  propsTitle,
+  mtGrid,
+  mbSubTitle,
+  variantTitle = 'h4',
+  componentTitle = 'h1',
+  variantSubTitle = 'h5',
+  sx,
+  children,
+}) => {
+  // document title and announcement after a navigation: see hooks/usePageTitle.ts
+  const titleRef = usePageTitle();
 
   return (
     <Grid id="page-header-container" container mt={mtGrid} sx={sx}>
@@ -116,15 +127,10 @@ const TitleBox: React.FC<Props> = ({
             id={`${title}-page`}
             data-testid="titleBox"
             role="heading"
-            tabIndex={-1}
             variant={variantTitle}
             component={componentTitle}
             display="inline-block"
-            sx={{
-              verticalAlign: 'middle',
-              overflowWrap: 'anywhere',
-              '&:focus': { outline: 'none' },
-            }}
+            sx={{ verticalAlign: 'middle', overflowWrap: 'anywhere' }}
           >
             {title}
           </Typography>

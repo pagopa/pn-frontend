@@ -4,7 +4,7 @@ import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import { Box, Paper, PaperProps, Stack, StackProps, Typography } from '@mui/material';
 import { IllusMICompleted, IllustrationProps, MIButton, MIButtonProps } from '@pagopa/mui-italia';
 
-import { useIsMobile } from '../../hooks';
+import { useIsMobile, usePageTitle } from '../../hooks';
 import { checkChildren } from '../../utility/children.utility';
 import { getLocalizedOrDefaultLabel } from '../../utility/localization.utility';
 import PnWizardStep, { PnWizardStepProps } from './PnWizardStep';
@@ -65,6 +65,8 @@ const PnWizard: React.FC<Props> = ({
   const ExitButton = slots?.exitButton || MIButton;
   const FeedbackIcon = slots?.feedbackIcon || IllusMICompleted;
   const isMobile = useIsMobile();
+  // called before the early return of the feedback step: hooks must always be called in the same order
+  const titleRef = usePageTitle<HTMLDivElement>();
   const childrens = React.Children.toArray(children);
   const steps = childrens
     .filter(
@@ -150,7 +152,14 @@ const PnWizard: React.FC<Props> = ({
         >
           {getLocalizedOrDefaultLabel('common', 'button.exit', 'Esci')}
         </ExitButton>
-        <Box sx={{ mt: 2, mb: 3 }} data-testid="wizard-title">
+        <Box
+          ref={titleRef}
+          // the wizard title is the main title of the page (level 1 heading)
+          role="heading"
+          aria-level={1}
+          sx={{ mt: 2, mb: 3 }}
+          data-testid="wizard-title"
+        >
           {title}
         </Box>
 
