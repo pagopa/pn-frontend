@@ -3,7 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import { Box, Divider, Grid, Link, Typography } from '@mui/material';
-import { AppRouteParams, useIsMobile } from '@pagopa-pn/pn-commons';
+import { AppRouteParams, useIsMobile, usePageTitle } from '@pagopa-pn/pn-commons';
 import { type IDP, MISpidSelectOIDialog } from '@pagopa/mui-italia';
 
 import { OneIdentityApi } from '../../api/OneIdentity/OneIdentity.api';
@@ -24,6 +24,8 @@ const LOGO_HEADER_HEIGHT_PX = 81;
 
 const OneIdentityLogin: React.FC = () => {
   const { t } = useTranslation(['login']);
+  // the page title is used as document title and announced when the page is shown
+  const titleRef = usePageTitle<HTMLHeadingElement>();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
 
@@ -152,6 +154,7 @@ const OneIdentityLogin: React.FC = () => {
           >
             <Grid item px={3} width={{ xs: '100%', lg: '520px' }}>
               <Typography
+                ref={titleRef}
                 id="login-mode-page-title"
                 component="h1"
                 textAlign="center"

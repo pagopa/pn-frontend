@@ -7,6 +7,7 @@ import {
   Layout,
   PRIVACY_LINK_RELATIVE_PATH as PRIVACY_POLICY,
   useIsMobile,
+  usePageTitle,
 } from '@pagopa-pn/pn-commons';
 import { CieIcon, SpidIcon } from '@pagopa/mui-italia/icons';
 
@@ -31,6 +32,8 @@ const LoginButton = styled(Button)(() => ({
 const Login = () => {
   const [showIDPS, setShowIDPS] = useState(false);
   const { t, i18n } = useTranslation(['login']);
+  // the page title is used as document title and announced when the page is shown
+  const titleRef = usePageTitle<HTMLHeadingElement>();
   const isMobile = useIsMobile('md');
   const theme = useTheme();
   const rapidAccess = useRapidAccessParam();
@@ -127,6 +130,7 @@ const Login = () => {
           </Grid>
           <Grid item>
             <Typography
+              ref={titleRef}
               id="login-mode-page-title"
               variant="h5"
               component="h1"

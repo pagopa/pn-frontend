@@ -19,6 +19,7 @@ import {
   downloadDocument,
   useErrors,
   useIsCancelled,
+  usePageTitle,
 } from '@pagopa-pn/pn-commons';
 import { useDismissToastOnError } from '@pagopa-pn/pn-commons/src/hooks/useDismissToastOnError';
 import {
@@ -57,6 +58,8 @@ const NotificationTimeline: React.FC = () => {
    * Carlos Lombardi, 2023.02.03
    */
   const { t, i18n } = useTranslation(['common', 'notifiche', 'appStatus']);
+  // the page title is used as document title and announced when the page is shown
+  const titleRef = usePageTitle<HTMLHeadingElement>();
   const {
     NOTIFICATION_CANCELLED_HELP_LINK,
     NOTIFICATION_PERFECTION_LINK,
@@ -322,7 +325,7 @@ const NotificationTimeline: React.FC = () => {
           >
             {properBreadcrumb}
             <Stack>
-              <Typography variant="h4" component="h1">
+              <Typography variant="h4" component="h1" ref={titleRef}>
                 {t('detail.notification-timeline-section.title', { ns: 'notifiche' })}
               </Typography>
               {cancelledAlert}

@@ -3,6 +3,8 @@ import { ReactNode } from 'react';
 import { Grid, GridProps, GridSize, SxProps, Theme, Typography } from '@mui/material';
 import { Variant } from '@mui/material/styles/createTypography';
 
+import { usePageTitle } from '../hooks/usePageTitle';
+
 type Props = {
   /** Title of the page to render */
   title: ReactNode;
@@ -30,7 +32,8 @@ type Props = {
 };
 
 /**
- * TitleBox element. It renders a Title (default variant is h1) and a subtitle (default variant is h5)
+ * TitleBox element. It renders a Title (default variant is h1) and a subtitle (default variant is h5).
+ * The title is also used as document title and announced after a navigation (see hooks/usePageTitle.ts).
  */
 const TitleBox: React.FC<Props> = ({
   title,
@@ -45,42 +48,48 @@ const TitleBox: React.FC<Props> = ({
   variantSubTitle = 'h5',
   sx,
   children,
-}) => (
-  <Grid id="page-header-container" container mt={mtGrid} sx={sx}>
-    {title && (
-      <Grid id="item" item xs={12} mb={mbTitle} {...propsTitle}>
-        <Typography
-          id={`${title}-page`}
-          data-testid="titleBox"
-          role="heading"
-          variant={variantTitle}
-          component={componentTitle}
-          display="inline-block"
-          sx={{ verticalAlign: 'middle', overflowWrap: 'anywhere' }}
-        >
-          {title}
-        </Typography>
-        {titleButton}
-      </Grid>
-    )}
-    {subTitle && (
-      <Grid item xs={12} mb={mbSubTitle}>
-        <Typography
-          id="subtitle-page"
-          variant={variantSubTitle}
-          sx={{ fontSize: '18px' }}
-          component={typeof subTitle !== 'string' ? 'div' : 'p'}
-        >
-          {subTitle}
-        </Typography>
-      </Grid>
-    )}
-    {children && (
-      <Grid item xs={12}>
-        <Typography sx={{ fontSize: '18px' }}>{children}</Typography>
-      </Grid>
-    )}
-  </Grid>
-);
+}) => {
+  // document title and announcement after a navigation: see hooks/usePageTitle.ts
+  const titleRef = usePageTitle();
+
+  return (
+    <Grid id="page-header-container" container mt={mtGrid} sx={sx}>
+      {title && (
+        <Grid id="item" item xs={12} mb={mbTitle} {...propsTitle}>
+          <Typography
+            ref={titleRef}
+            id={`${title}-page`}
+            data-testid="titleBox"
+            role="heading"
+            variant={variantTitle}
+            component={componentTitle}
+            display="inline-block"
+            sx={{ verticalAlign: 'middle', overflowWrap: 'anywhere' }}
+          >
+            {title}
+          </Typography>
+          {titleButton}
+        </Grid>
+      )}
+      {subTitle && (
+        <Grid item xs={12} mb={mbSubTitle}>
+          <Typography
+            id="subtitle-page"
+            variant={variantSubTitle}
+            sx={{ fontSize: '18px' }}
+            component={typeof subTitle !== 'string' ? 'div' : 'p'}
+          >
+            {subTitle}
+          </Typography>
+        </Grid>
+      )}
+      {children && (
+        <Grid item xs={12}>
+          <Typography sx={{ fontSize: '18px' }}>{children}</Typography>
+        </Grid>
+      )}
+    </Grid>
+  );
+};
 
 export default TitleBox;

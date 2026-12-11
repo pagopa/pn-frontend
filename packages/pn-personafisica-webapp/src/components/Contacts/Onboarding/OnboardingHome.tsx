@@ -15,7 +15,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { ConfirmationModal, EventAction, useIsMobile } from '@pagopa-pn/pn-commons';
+import { ConfirmationModal, EventAction, useIsMobile, usePageTitle } from '@pagopa-pn/pn-commons';
 import {
   IllusMIAward,
   IllusMIBell,
@@ -103,6 +103,8 @@ const OnboardingHome: React.FC = () => {
   const { courtesyAddresses } = useAppSelector(contactsSelectors.selectAddresses);
   const hasIoEnabled = hasCourtesyContacts(courtesyAddresses);
   const { t } = useTranslation('recapiti');
+  // the page title is used as document title and announced when the page is shown
+  const titleRef = usePageTitle<HTMLHeadingElement>();
 
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -209,7 +211,7 @@ const OnboardingHome: React.FC = () => {
 
   return (
     <>
-      <Typography component="h1" variant="h4">
+      <Typography component="h1" variant="h4" ref={titleRef}>
         {t('onboarding.title')}
       </Typography>
       <Typography component="p" variant="body1">

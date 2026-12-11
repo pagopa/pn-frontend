@@ -2,6 +2,11 @@ import { ReactNode } from 'react';
 import { vi } from 'vitest';
 
 import '@testing-library/jest-dom';
+import { configure } from '@testing-library/react';
+
+// The start point of the page (hooks/usePageTitle.ts in pn-commons) repeats on purpose the page
+// title for screen readers: the queries by text must find only the title shown in the page
+configure({ defaultIgnore: 'script, style, #page-title-anchor' });
 
 beforeAll(() => {
   // mock translations: keep the real react-i18next implementation but stub the

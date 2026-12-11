@@ -15,14 +15,21 @@ describe('LoadingOverlay Component', () => {
   it('renders loading overlay (false)', () => {
     // render component
     const result = render(<LoadingOverlay />, setLoadingState(false));
-    const spinner = result.queryByRole('loadingSpinner');
+    const spinner = result.queryByRole('progressbar');
     expect(spinner).not.toBeInTheDocument();
   });
 
   it('renders loading overlay (true)', () => {
     // render component
     const result = render(<LoadingOverlay />, setLoadingState(true));
-    const spinner = result?.getByRole('loadingSpinner');
-    expect(spinner).toBeInTheDocument();
+    // only one loading indicator for screen readers, with a name
+    const spinners = result.getAllByRole('progressbar');
+    expect(spinners).toHaveLength(1);
+    expect(spinners[0]).toHaveAccessibleName('Caricamento in corso');
+  });
+
+  it('gives the focus to the loading indicator, not to an element without a name', () => {
+    const result = render(<LoadingOverlay />, setLoadingState(true));
+    expect(result.getByRole('progressbar')).toHaveFocus();
   });
 });
