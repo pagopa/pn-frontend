@@ -1,3 +1,4 @@
+import { TFunction } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
 
 import {
@@ -34,10 +35,11 @@ const SercqSendIODialog: React.FC<Props> = ({ open, onDiscard }) => {
   const isMobile = useIsMobile();
   const dispatch = useAppDispatch();
 
-  const sercqSendIoList: Array<string> = t('legal-contacts.sercq-send-io-list', {
+  const sercqSendIoList = t('legal-contacts.sercq-send-io-list', {
     defaultValue: [],
     ns: 'recapiti',
-  });
+    returnObjects: true,
+  }) as Array<string>;
 
   const handleConfirm = () => {
     PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_ACTIVE_IO_START);
@@ -82,7 +84,7 @@ const SercqSendIODialog: React.FC<Props> = ({ open, onDiscard }) => {
                 <ListItem key={index} sx={{ display: 'list-item', p: 0 }}>
                   <ListItemText disableTypography>
                     <Typography variant="body2" fontSize="18px">
-                      <Trans i18nKey={item} t={(s: string) => s} />
+                      <Trans i18nKey={item} t={((s: string) => s) as TFunction} />
                     </Typography>
                   </ListItemText>
                 </ListItem>
