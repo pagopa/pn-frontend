@@ -17,7 +17,15 @@ export function LoadingOverlay() {
       aria-live="polite"
       aria-busy={loading}
     >
+      {/*
+        The modal moves the focus to this element while the page is loading (e.g. when a document
+        is downloaded), so it must be announced by screen readers as a loading indicator with a
+        name, not as an empty element. When the loading ends the modal gives the focus back
+        to the element that had it before.
+      */}
       <Box
+        role="progressbar"
+        aria-label={getLocalizedOrDefaultLabel('common', 'loading', 'Caricamento in corso')}
         sx={{
           position: 'absolute',
           top: '50%',
@@ -26,12 +34,8 @@ export function LoadingOverlay() {
           outline: 0,
         }}
       >
-        <CircularProgress
-          id="spinner-loading"
-          role="loadingSpinner"
-          aria-label={getLocalizedOrDefaultLabel('common', 'loading')}
-          sx={{ color: 'white' }}
-        />
+        {/* only visual: the loading indicator for screen readers is the element above */}
+        <CircularProgress id="spinner-loading" aria-hidden sx={{ color: 'white' }} />
       </Box>
     </Modal>
   );
