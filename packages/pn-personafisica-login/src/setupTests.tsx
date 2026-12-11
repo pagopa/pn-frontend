@@ -7,8 +7,13 @@ import { vi } from 'vitest';
 
 import { Configuration } from '@pagopa-pn/pn-commons';
 import '@testing-library/jest-dom';
+import { configure } from '@testing-library/react';
 
 import { LoginConfiguration } from './services/configuration.service';
+
+// The start point of the page (hooks/usePageTitle.ts in pn-commons) repeats on purpose the page
+// title for screen readers: the queries by text must find only the title shown in the page
+configure({ defaultIgnore: 'script, style, #page-title-anchor' });
 
 // jsdom does not implement Element.scrollTo, which is used by some MUI components
 // eslint-disable-next-line functional/immutable-data

@@ -15,6 +15,19 @@ describe('OneIdentityLoginError component', () => {
     expect(getById(errorPage, 'close-button')).toHaveTextContent('button.close');
   });
 
+  it('uses the title as page title and announces it when the page is shown', () => {
+    const { getByRole } = render(<OneIdentityLoginError />, {
+      route: `/?error=${OneIdentityErrorCode.SERVER_ERROR}`,
+    });
+    expect(
+      getByRole('heading', { level: 1, name: 'one-identity-login-error.title' })
+    ).toBeInTheDocument();
+    expect(document.title).toMatch(/^one-identity-login-error\.title/);
+    const anchor = document.getElementById('page-title-anchor');
+    expect(anchor).toHaveFocus();
+    expect(anchor).toHaveTextContent('one-identity-login-error.title');
+  });
+
   it('shows the error page without redirecting when authorize fails', async () => {
     // act async flushes any pending navigation triggered by the mount effect
     const { router } = await act(async () =>

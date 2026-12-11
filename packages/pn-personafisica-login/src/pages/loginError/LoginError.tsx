@@ -79,10 +79,23 @@ const LoginError = () => {
   }, []);
 
   return (
-    <Dialog fullScreen={true} open={true} aria-labelledby="dialog-per-messaggi-di-errore">
+    // the dialog receives the focus when the page is shown: screen readers announce it
+    // with its title and its message
+    <Dialog
+      fullScreen={true}
+      open={true}
+      aria-labelledby="login-error-title"
+      aria-describedby="message"
+    >
       <Box m="auto" sx={{ textAlign: 'center', width: '100%' }} id="errorDialog">
         <IllusMIError />
-        <Typography variant="h5" sx={{ fontSize: '18px', fontWeight: '600' }} mt={5}>
+        <Typography
+          id="login-error-title"
+          variant="h5"
+          component="h1"
+          sx={{ fontSize: '18px', fontWeight: '600' }}
+          mt={5}
+        >
           {t('loginError.title')}
         </Typography>
         <Typography variant="body2" id="message" mb={8}>

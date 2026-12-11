@@ -29,6 +29,19 @@ describe('LoginError component', () => {
     });
   });
 
+  it('the dialog is announced with its title and message', () => {
+    spidErrorCode = '2';
+    const { getByRole } = render(<LoginError />, { route: createMockedErrorUrl() });
+    const dialog = getByRole('dialog');
+    expect(dialog).toHaveAccessibleName('loginError.title');
+    expect(dialog).toHaveAccessibleDescription('loginError.message');
+    expect(getByRole('heading', { level: 1, name: 'loginError.title' })).toBeInTheDocument();
+    // the focus is inside the dialog, so the screen reader announces it when the page is shown
+    expect(dialog.closest('[role="presentation"]')).toContainElement(
+      document.activeElement as HTMLElement
+    );
+  });
+
   it('login too many retry error - code 19', async () => {
     spidErrorCode = '19';
     render(<LoginError />, { route: createMockedErrorUrl() });
