@@ -16,6 +16,7 @@ import {
   SideMenuItem,
   initLocalization,
   initLocalizationExists,
+  performLogout,
 } from '@pagopa-pn/pn-commons';
 import { MIButton, PartyEntity } from '@pagopa/mui-italia';
 
@@ -125,12 +126,17 @@ const ActualApp = () => {
     setIsLogoutModalOpen(true);
   };
 
-  const performLogout = async () => {
-    await dispatch(apiLogout(sessionToken));
-    dispatch(resetState());
-    goToSelfcareLogout();
-    setIsLogoutModalOpen(false);
-  };
+  const confirmLogout = () =>
+    performLogout({
+      sessionToken,
+      exp: loggedUser.desired_exp,
+      callLogoutApi: (token) => dispatch(apiLogout(token)),
+      onLogoutCompleted: () => {
+        dispatch(resetState());
+        goToSelfcareLogout();
+        setIsLogoutModalOpen(false);
+      },
+    });
 
   const { pathname } = useLocation();
   const rootPath = pathname.split('/')[1] ? `/${pathname.split('/')[1]}` : '/';
@@ -167,7 +173,7 @@ const ActualApp = () => {
             >
               {t('button.annulla')}
             </MIButton>
-            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={confirmLogout}>
               {t('header.logout')}
             </MIButton>
           </PnDialogActions>
