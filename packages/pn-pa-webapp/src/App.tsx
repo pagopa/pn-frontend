@@ -187,13 +187,6 @@ const ActualApp = () => {
       },
     ];
 
-    const communicationMenuItems: Array<SideMenuItem> = [
-      {
-        label: t('menu.campaigns'),
-        route: routes.CAMPAIGNS,
-      },
-    ];
-
     if (IS_STATISTICS_ENABLED) {
       // eslint-disable-next-line functional/immutable-data
       notificationMenuItems.push({
@@ -201,6 +194,14 @@ const ActualApp = () => {
         route: routes.STATISTICHE,
       });
     }
+    
+    const communicationMenuItems: Array<SideMenuItem> = [
+      {
+        label: t('menu.campaigns'),
+        route: routes.CAMPAIGNS,
+      },
+    ];
+
     const basicMenuItems: Array<SideMenuItem> = [
       {
         label: t('menu.notifications-send'),
@@ -208,6 +209,7 @@ const ActualApp = () => {
         route: routes.DASHBOARD,
         children: notificationMenuItems,
         notSelectable: notificationMenuItems.length > 0,
+        additionalRoutes: [routes.STATISTICHE],
       },
       {
         label: t('menu.communications'),
