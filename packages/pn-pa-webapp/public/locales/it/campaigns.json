@@ -28,6 +28,7 @@
         "all": "Tutti",
         "delivered": "Consegnata",
         "not-available": "Esito non disponibile",
+        "paid": "Pagata",
         "viewed": "Letta"
       },
       "remove-filters": "Rimuovi filtri",
