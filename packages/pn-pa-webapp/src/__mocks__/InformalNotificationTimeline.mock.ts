@@ -13,11 +13,11 @@ export const INFORMAL_NOTIFICATION_TIMELINE_MOCK: BffFullSentInformalNotificatio
       },
       physicalAddress: {
         at: 'presso',
-        address: 'Via Roma',
+        address: 'Via dei Test',
         addressDetails: '',
-        zip: '20100',
-        municipality: 'Roma',
-        province: 'RM',
+        zip: '00000',
+        municipality: 'Comune di Test',
+        province: 'XX',
         foreignState: 'ITALIA',
       },
       payments: [
@@ -47,8 +47,8 @@ export const INFORMAL_NOTIFICATION_TIMELINE_MOCK: BffFullSentInformalNotificatio
         primaryMessage: {
           subject: 'È stata emessa una nuova fattura per te',
           longBody:
-            "Test S.p.a. ti informa che è stata emessa una fattura per l'utenza n.1812121.\n",
-          shortBody: 'SEND, ti informa che hai ricevuto\nuna comunicazione da Test S.p.A.\n',
+            "Comune di Test ti informa che è stata emessa una fattura per l'utenza n.1812121.\n",
+          shortBody: 'SEND, ti informa che hai ricevuto\nuna comunicazione da Comune di Test.\n',
           language: 'IT',
         },
       },
