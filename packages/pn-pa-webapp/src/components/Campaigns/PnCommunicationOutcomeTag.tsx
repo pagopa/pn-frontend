@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { DraftsOutlined, MarkEmailReadOutlined } from '@mui/icons-material';
+import { DraftsOutlined, EuroOutlined, MarkEmailReadOutlined } from '@mui/icons-material';
 import { useTheme } from '@mui/material';
 import { Tag } from '@pagopa/mui-italia';
 
@@ -8,6 +8,7 @@ const PnCommunicationOutcomeTag = ({
   outcomes,
 }: {
   outcomes?: {
+    paid?: boolean;
     viewed?: boolean;
     delivered?: boolean;
   };
@@ -16,6 +17,12 @@ const PnCommunicationOutcomeTag = ({
   const theme = useTheme();
 
   const getTagProps = () => {
+    if (outcomes?.paid === true) {
+      return {
+        icon: EuroOutlined,
+        value: t('detail.communications.outcomes.paid'),
+      };
+    }
     if (outcomes?.viewed) {
       return {
         icon: DraftsOutlined,
