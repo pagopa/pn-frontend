@@ -176,7 +176,7 @@ const DelegationsOfTheCompany = () => {
     /* eslint-disable-next-line functional/immutable-data */
     smartCfg.push({
       id: 'menu',
-      label: '',
+      label: t('deleghe.table.menu-aria-label'),
       tableConfiguration: {
         cellProps: { width: '5%' },
       },
@@ -444,6 +444,7 @@ const DelegationsOfTheCompany = () => {
                   key={column.id.toString()}
                   columnId={column.id}
                   sortable={column.tableConfiguration.sortable}
+                  hideLabel={column.id === 'menu'}
                 >
                   {column.label}
                 </SmartHeaderCell>

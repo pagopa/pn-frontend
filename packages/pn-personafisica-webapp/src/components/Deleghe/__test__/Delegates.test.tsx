@@ -39,6 +39,10 @@ describe('Delegates Component', () => {
     });
     const delegatesTable = getByTestId('delegatesTable');
     expect(delegatesTable).toBeInTheDocument();
+    const menuHeader = within(delegatesTable).getByRole('columnheader', {
+      name: 'deleghe.table.menu-aria-label',
+    });
+    expect(menuHeader).toBeInTheDocument();
     const delegatesRows = getAllByTestId('delegatesTable.body.row');
     expect(delegatesRows).toHaveLength(mandatesByDelegator.length);
     delegatesRows.forEach((row, index) => {

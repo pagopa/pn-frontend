@@ -129,7 +129,7 @@ const DelegatesByCompany = () => {
     },
     {
       id: 'menu',
-      label: '',
+      label: t('deleghe.table.menu-aria-label'),
       tableConfiguration: {
         cellProps: { width: '5%' },
       },
@@ -201,6 +201,7 @@ const DelegatesByCompany = () => {
                   key={column.id.toString()}
                   columnId={column.id}
                   sortable={column.tableConfiguration.sortable}
+                  hideLabel={column.id === 'menu'}
                   cellProps={column.tableConfiguration.cellProps}
                 >
                   {column.label}

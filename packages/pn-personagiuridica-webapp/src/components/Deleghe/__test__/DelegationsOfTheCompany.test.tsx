@@ -96,6 +96,10 @@ describe('DelegationsOfTheCompany Component', () => {
     expect(container).toHaveTextContent(/deleghe.table.status/i);
     const table = getByTestId('delegationsDesktop');
     expect(table).toBeInTheDocument();
+    const menuHeader = within(table).getByRole('columnheader', {
+      name: 'deleghe.table.menu-aria-label',
+    });
+    expect(menuHeader).toBeInTheDocument();
     const rows = getAllByTestId('delegationsBodyRowDesktop');
     expect(rows).toHaveLength(mandatesByDelegate.length);
     rows.forEach((row, index) => {

@@ -29,6 +29,17 @@ describe('PnTableHeaderCell', () => {
     expect(sortBtn).not.toBeInTheDocument();
   });
 
+  it('hides the label visually when hideLabel is set', () => {
+    const { getByText } = render(
+      <PnTableHeaderCell columnId={'mock-column-id'} testId="headerCell" hideLabel>
+        mock-column-label
+      </PnTableHeaderCell>
+    );
+    const label = getByText('mock-column-label');
+    expect(label.tagName).toBe('SPAN');
+    expect(label).toHaveStyle({ position: 'absolute', width: '1px', height: '1px' });
+  });
+
   it('sort', () => {
     const { getByTestId } = render(
       <PnTableHeaderCell
