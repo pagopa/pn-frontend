@@ -14,6 +14,7 @@ import {
   ResponseEventDispatcher,
   SideMenu,
   SideMenuItem,
+  addParamToUrl,
   initLocalization,
   initLocalizationExists,
 } from '@pagopa-pn/pn-commons';
@@ -26,6 +27,7 @@ import * as routes from './navigation/routes.const';
 import { apiLogout, getProductsOfInstitution } from './redux/auth/actions';
 import { authSelectors, resetState } from './redux/auth/reducers';
 import { useAppDispatch, useAppSelector } from './redux/hooks';
+import { RootState } from './redux/store';
 import { getConfiguration } from './services/configuration.service';
 import { getProductsList, selfcareMenuItems } from './utility/menu.utility';
 
@@ -56,7 +58,9 @@ const ActualApp = () => {
     SERCQ_SERVICE_STATEMENT_LINK,
     PAGOPA_HELP_EMAIL,
     SELFCARE_SEND_PROD_ID,
+    SELFCARE_BASE_URL,
   } = getConfiguration();
+  const lastError = useAppSelector((state: RootState) => state.appState.lastError);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
   const { sessionToken, organization } = loggedUser;
@@ -113,8 +117,13 @@ const ActualApp = () => {
   }, [sessionToken, organization.id]);
 
   const handleAssistanceClick = () => {
+    const url = addParamToUrl(
+      `${SELFCARE_BASE_URL}/assistenza?productId=${productId}`,
+      'data',
+      JSON.stringify(lastError)
+    );
     /* eslint-disable-next-line functional/immutable-data */
-    window.location.href = `mailto:${PAGOPA_HELP_EMAIL}`;
+    window.location.href = sessionToken ? url : `mailto:${PAGOPA_HELP_EMAIL}`;
   };
 
   const changeLanguageHandler = async (langCode: string) => {
