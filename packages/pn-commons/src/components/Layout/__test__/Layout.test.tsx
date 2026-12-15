@@ -50,4 +50,25 @@ describe('Layout Component', () => {
     const mockedChildren = getByTestId('mockedChild');
     expect(mockedChildren).toHaveTextContent(/Mocked Child/i);
   });
+
+  it('the main content can be reached by the "skip to main content" link', () => {
+    const { getByRole } = render(
+      <Layout
+        currentLanguage={'it'}
+        productsList={productsList}
+        loggedUser={loggedUser}
+        accessibilityLink="link-test"
+        sercqServiceStatementLink="sercq-service-statement-link.it"
+      >
+        <div>Mocked Child</div>
+      </Layout>
+    );
+    const main = getByRole('main');
+    expect(main).toHaveAttribute('id', 'main-content');
+    // TODO A2-5309: enable after the mui-italia release that adds MISkipLink
+    // const skipLink = getByRole('link', { name: 'Vai al contenuto principale' });
+    // expect(skipLink).toHaveAttribute('href', '#main-content');
+    // fireEvent.click(skipLink);
+    // expect(main).toHaveFocus();
+  });
 });
