@@ -1,4 +1,7 @@
+import { useState } from 'react';
+
 import { DialogTitle } from '@mui/material';
+import userEvent from '@testing-library/user-event';
 
 import { createMatchMedia, render, waitFor } from '../../../test-utils';
 import PnDialog from '../PnDialog';
@@ -93,5 +96,35 @@ describe('PnDialog Component', () => {
     const dialog = getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(dialog).not.toHaveFocus();
+  });
+
+  it('restores the focus to the trigger when the dialog closes', async () => {
+    const DialogWithTrigger = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Open</button>
+          <PnDialog open={open} onClose={() => setOpen(false)}>
+            <DialogTitle>Title</DialogTitle>
+            <PnDialogContent>
+              <button onClick={() => setOpen(false)}>Close</button>
+            </PnDialogContent>
+          </PnDialog>
+        </>
+      );
+    };
+    const { getByRole, getByText, queryByRole } = render(<DialogWithTrigger />);
+
+    const trigger = getByText('Open');
+    await userEvent.click(trigger);
+    await waitFor(() => {
+      expect(getByRole('dialog')).toHaveFocus();
+    });
+
+    await userEvent.click(getByText('Close'));
+    await waitFor(() => {
+      expect(queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(trigger).toHaveFocus();
   });
 });
