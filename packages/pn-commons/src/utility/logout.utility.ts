@@ -37,7 +37,8 @@ export const performLogout = async ({
       await callLogoutApi(sessionToken);
     }
   } catch (e) {
-    console.log('Error during logout', e);
+    const error = e as { code?: string; response?: { status?: number } } | undefined;
+    console.log('Error during logout', { code: error?.code, status: error?.response?.status });
   } finally {
     onLogoutCompleted();
   }
