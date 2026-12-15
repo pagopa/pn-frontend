@@ -17,7 +17,7 @@
       },
       "bff-info-pa": {
         "generatorName": "typescript-axios",
-        "inputSpec": "https://raw.githubusercontent.com/pagopa/pn-bff/a4e34637d004a04f6cccdf5ef95632feec3cfd20/docs/openapi/api-external-pn-bff-pa-info.yaml",
+        "inputSpec": "https://raw.githubusercontent.com/pagopa/pn-bff/9e7e0b8eb9ddc93eaa2f77e14a9b3982d7cab10a/docs/openapi/api-external-pn-bff-pa-info.yaml",
         "output": "./src/generated-client/info-pa",
         "additionalProperties": {
           "supportsES6": true,
