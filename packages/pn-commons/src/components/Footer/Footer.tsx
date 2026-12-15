@@ -73,10 +73,14 @@ const Footer: React.FC<Props> = ({
       languages={languagesFlat}
       currentLangCode={currentLangCode}
       onLanguageChanged={changeLanguageHandler}
-      productsTitle={getLocalizedOrDefaultLabel(
-        'common',
-        'footer.products-title'
-      )}
+      // TODO A2-5292: enable after the mui-italia release that adds langSwitchAriaLabel.
+      // Accessible name of the language button, in the language of the page
+      // langSwitchAriaLabel={getLocalizedOrDefaultLabel(
+      //   'common',
+      //   'footer.select-language',
+      //   'Seleziona lingua'
+      // )}
+      productsTitle={getLocalizedOrDefaultLabel('common', 'footer.products-title')}
     />
   );
 };
