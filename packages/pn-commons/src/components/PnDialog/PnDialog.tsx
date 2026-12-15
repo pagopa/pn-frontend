@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement } from 'react';
+import { Children, cloneElement, isValidElement, useRef } from 'react';
 
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { Dialog, DialogProps, DialogTitle, IconButton } from '@mui/material';
@@ -27,6 +27,17 @@ const PnDialog: React.FC<PnDialogProps> = ({
 }) => {
   const isMobile = useIsMobile('sm');
   const paddingSize = isMobile ? 3 : 4;
+  const paperRef = useRef<HTMLDivElement>(null);
+
+  // MUI focuses an unnamed container outside the role="dialog" element, so screen readers
+  // announce an empty element. Focusing the dialog makes them announce its title instead.
+  const handleEnter = (node: HTMLElement, isAppearing: boolean) => {
+    const paper = paperRef.current;
+    if (paper && !props.disableAutoFocus && !paper.contains(document.activeElement)) {
+      paper.focus();
+    }
+    props.TransitionProps?.onEnter?.(node, isAppearing);
+  };
 
   const illustration: ReactComponent = Children.toArray(props.children).find(
     (child) => isValidElement(child) && child.type === PnDialogIllustration
@@ -79,7 +90,17 @@ const PnDialog: React.FC<PnDialogProps> = ({
   };
 
   return (
-    <Dialog data-testid="dialog" {...props}>
+    <Dialog
+      data-testid="dialog"
+      {...props}
+      PaperProps={{
+        tabIndex: -1,
+        ...props.PaperProps,
+        ref: paperRef,
+        style: { outline: 'none', ...props.PaperProps?.style },
+      }}
+      TransitionProps={{ ...props.TransitionProps, onEnter: handleEnter }}
+    >
       {showCloseButton && (
         <IconButton
           aria-label={
