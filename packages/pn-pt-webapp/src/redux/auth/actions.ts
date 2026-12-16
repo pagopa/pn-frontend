@@ -41,7 +41,7 @@ export const apiLogout = createAsyncThunk<void, string>('apiLogout', async (toke
   try {
     return await AuthApi.logout(token);
   } catch (e: any) {
-    console.log('Error during logout', e);
+    console.log('Error during logout', { code: e?.code, status: e?.response?.status });
   }
 });
 
