@@ -291,10 +291,10 @@ const App = () => {
     if (!isInitialized) {
       setIsInitialized(true);
       // init localization
-      initLocalization((namespace, path, data) => t(path, { ns: namespace, ...data }));
+      initLocalization((namespace, path, data) => i18n.t(path, { ns: namespace, ...data }));
       initLocalizationExists((namespace, path) => i18n.exists(path, { ns: namespace }));
       // eslint-disable-next-line functional/immutable-data
-      errorFactoryManager.factory = new PFAppErrorFactory((path, ns) => t(path, { ns }));
+      errorFactoryManager.factory = new PFAppErrorFactory((path, ns) => i18n.t(path, { ns }));
     }
   }, [isInitialized]);
 

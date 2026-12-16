@@ -44,14 +44,11 @@ const EmptyLegalContacts = () => {
   const isMobile = useIsMobile();
 
   const infoIcons = [IllusMIDesktop, IllusMISavingMoney, IllusMIEmailValidation];
-  const sercqSendInfoList: Array<{ title: string; description: string }> = t(
-    'legal-contacts.sercq-send-info-list',
-    {
-      returnObjects: true,
-      defaultValue: [],
-      ns: 'recapiti',
-    }
-  );
+  const sercqSendInfoList = t('legal-contacts.sercq-send-info-list', {
+    returnObjects: true,
+    defaultValue: [],
+    ns: 'recapiti',
+  }) as Array<{ title: string; description: string }>;
 
   const handleStartActivation = () => {
     PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_ADD_SERCQ_SEND_ENTER_FLOW, {
