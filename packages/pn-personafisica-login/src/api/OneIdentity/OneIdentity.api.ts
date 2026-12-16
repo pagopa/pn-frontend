@@ -14,21 +14,18 @@ export const OneIdentityApi = {
 
     return idps.map((idp) => ({
       ...idp,
-      friendlyName: friendlyNames[idp.entityID] ?? idp.friendlyName,
+      friendlyName: friendlyNames[idp.entityID] ?? idp.entityID,
     }));
   },
   getIdpFriendlyNames: async (): Promise<Record<string, string>> => {
     const { ONE_IDENTITY_CDN_URL } = getConfiguration();
-    try {
-      const response = await fetch(`${ONE_IDENTITY_CDN_URL}/assets/idpFriendlyNameList.json`);
-      if (!response.ok) {
-        return {};
-      }
-      return (await response.json()) as Record<string, string>;
-    } catch {
-      // friendly names are optional: fall back to the names returned by the idps endpoint
-      return {};
+    const response = await fetch(`${ONE_IDENTITY_CDN_URL}/assets/idpFriendlyNameList.json`);
+
+    if (!response.ok) {
+      throw new Error('Error during IDP friendly names fetch');
     }
+
+    return response.json() as Promise<Record<string, string>>;
   },
   authorize: async ({
     entityId,

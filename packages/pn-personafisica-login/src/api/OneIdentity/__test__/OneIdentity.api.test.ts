@@ -35,12 +35,22 @@ describe('OneIdentity api tests', () => {
       expect(res).toStrictEqual([{ ...IDPS_MOCK[0], friendlyName: 'Fake IDP Name' }]);
     });
 
-    it('keeps original friendly names when the CDN list is not available', async () => {
-      mockFetch(new Error('network error'));
-      expect(await OneIdentityApi.getIdps()).toStrictEqual(IDPS_MOCK);
+    it('uses entityID when the IDP is missing from the friendly name list', async () => {
+      mockFetch({ ok: true, json: () => Promise.resolve({}) });
 
+      const res = await OneIdentityApi.getIdps();
+
+      expect(res).toStrictEqual([{ ...IDPS_MOCK[0], friendlyName: IDPS_MOCK[0].entityID }]);
+    });
+
+    it('throws when the friendly name list is not available', async () => {
       mockFetch({ ok: false });
-      expect(await OneIdentityApi.getIdps()).toStrictEqual(IDPS_MOCK);
+      await expect(OneIdentityApi.getIdps()).rejects.toThrow(
+        'Error during IDP friendly names fetch'
+      );
+
+      mockFetch(new Error('network error'));
+      await expect(OneIdentityApi.getIdps()).rejects.toThrow('network error');
     });
   });
 
