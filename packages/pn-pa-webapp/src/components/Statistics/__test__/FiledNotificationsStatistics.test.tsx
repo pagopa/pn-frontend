@@ -84,24 +84,20 @@ describe('FiledNotificationsStatistics component tests', () => {
     });
   });
 
-  it('does not render the multi-recipient subtext when there are none', () => {
-    const { container } = render(<FiledNotificationsStatistics {...filedNotificationsDataMock} />);
-    expect(container).not.toHaveTextContent('filed.multirecipient_description');
+  it('does not render the multi-recipient info when there are none', () => {
+    const { queryByTestId } = render(
+      <FiledNotificationsStatistics {...filedNotificationsDataMock} />
+    );
+    expect(queryByTestId('multirecipientInfo')).not.toBeInTheDocument();
   });
 
-  it('adds multi-recipient notifications to the total and renders the subtext', () => {
-    const acceptedCount = filedNotificationsDataMock.data[NotificationStatus.ACCEPTED].count;
-    const multirecipientCount = 5;
-    const { container } = render(
+  it('renders the multi-recipient info when there are some', () => {
+    const { getByTestId } = render(
       <FiledNotificationsStatistics
         {...filedNotificationsDataMock}
-        data={{
-          ...filedNotificationsDataMock.data,
-          [NotificationStatus.MULTIRECIPIENT]: { count: multirecipientCount, details: [] },
-        }}
+        data={{ ...filedNotificationsDataMock.data, multirecipientCount: 5 }}
       />
     );
-    expect(container).toHaveTextContent((acceptedCount + multirecipientCount).toLocaleString());
-    expect(container).toHaveTextContent('filed.multirecipient_description');
+    expect(getByTestId('multirecipientInfo')).toHaveTextContent('filed.multirecipient_info');
   });
 });

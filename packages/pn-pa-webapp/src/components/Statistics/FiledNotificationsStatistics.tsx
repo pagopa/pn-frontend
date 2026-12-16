@@ -2,7 +2,8 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Grid, Paper, Typography, useTheme } from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { Grid, Paper, Stack, Typography, useTheme } from '@mui/material';
 import { NotificationStatus, useIsMobile } from '@pagopa-pn/pn-commons';
 import { PnEChartsProps } from '@pagopa-pn/pn-data-viz';
 
@@ -32,7 +33,7 @@ const FiledNotificationsStatistics: React.FC<Props> = ({
 
   const acceptedSum = statisticsData[NotificationStatus.ACCEPTED].count;
   const refusedSum = statisticsData[NotificationStatus.REFUSED].count;
-  const multirecipientSum = statisticsData[NotificationStatus.MULTIRECIPIENT].count;
+  const multirecipientCount = statisticsData.multirecipientCount;
 
   const data: Array<AggregateAndTrendData> = [
     {
@@ -47,7 +48,7 @@ const FiledNotificationsStatistics: React.FC<Props> = ({
     },
   ];
 
-  const notificationsAmount = acceptedSum + multirecipientSum;
+  const notificationsAmount = acceptedSum;
   const notificationsPercent =
     acceptedSum > 0 ? Math.floor((acceptedSum / (acceptedSum + refusedSum)) * 1000) / 10 : 0;
 
@@ -73,15 +74,6 @@ const FiledNotificationsStatistics: React.FC<Props> = ({
           <Typography sx={{ fontSize: 50, fontWeight: 'bold' }} color={graphColors.blue}>
             {notificationsAmount.toLocaleString()}
           </Typography>
-          {multirecipientSum > 0 && (
-            <Typography variant="body1" color="text.primary">
-              <Trans
-                ns="statistics"
-                i18nKey="filed.multirecipient_description"
-                values={{ multirecipientSum }}
-              />
-            </Typography>
-          )}
           <Typography color={graphColors.blue}>
             <b>{notificationsPercent.toLocaleString()}%</b> {t('filed.description2')}
           </Typography>
@@ -95,6 +87,24 @@ const FiledNotificationsStatistics: React.FC<Props> = ({
           />
         </Grid>
       </Grid>
+      {multirecipientCount > 0 && (
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          sx={{ mt: { xs: 2, lg: 0 }, px: { xs: 0, lg: 3 } }}
+          data-testid="multirecipientInfo"
+        >
+          <InfoOutlinedIcon color="action" fontSize="small" aria-hidden />
+          <Typography variant="body2" color="text.secondary">
+            <Trans
+              ns="statistics"
+              i18nKey="filed.multirecipient_info"
+              values={{ count: multirecipientCount.toLocaleString() }}
+            />
+          </Typography>
+        </Stack>
+      )}
     </Paper>
   );
 };

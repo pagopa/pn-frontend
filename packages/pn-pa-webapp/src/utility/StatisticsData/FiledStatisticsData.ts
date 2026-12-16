@@ -30,10 +30,7 @@ export class FiledStatisticsData extends StatisticsData {
       count: 0,
       details: [],
     },
-    [NotificationStatus.MULTIRECIPIENT]: {
-      count: 0,
-      details: [],
-    },
+    multirecipientCount: 0,
   };
 
   public getName(): StatisticsDataTypes {
@@ -52,9 +49,19 @@ export class FiledStatisticsData extends StatisticsData {
   parseChunk(chunk: NotificationOverview | DigitalNotificationFocus) {
     // parse only if chunk is a NotificationOverview
     if ('notification_status' in chunk) {
-      const status = chunk.notification_request_status;
+      // multi-recipient notifications have no request status ('-'):
+      // they are refused if notification_status is REFUSED, accepted otherwise
+      const status =
+        chunk.notification_request_status !== '-'
+          ? chunk.notification_request_status
+          : chunk.notification_status === NotificationStatus.REFUSED
+          ? NotificationStatus.REFUSED
+          : NotificationStatus.ACCEPTED;
       const send_date = chunk.notification_send_date;
       const count = +chunk.notifications_count;
+      if (chunk.notification_request_status === '-') {
+        this.data.multirecipientCount += count;
+      }
       this.data[status].count += count;
       const detailsIndex = this.data[status].details.findIndex(
         (item) => item.send_date === send_date
@@ -78,10 +85,7 @@ export class FiledStatisticsData extends StatisticsData {
         count: 0,
         details: [],
       },
-      [NotificationStatus.MULTIRECIPIENT]: {
-        count: 0,
-        details: [],
-      },
+      multirecipientCount: 0,
     };
   }
 }

@@ -58,7 +58,7 @@
     "accepted": "Accettate",
     "description": "Numero di notifiche accettate dalla piattaforma SEND sul totale delle notifiche caricate dall'ente",
     "description2": " del totale delle notifiche caricate su SEND",
-    "multirecipient_description": "di cui <strong>{{multirecipientSum}}</strong> notifiche multidestinatario",
+    "multirecipient_info": "Il totale include <strong>{{count}}</strong> notifiche multidestinatario.",
     "refused": "Scartate",
     "title": "Notifiche dell'ente su SEND"
   },

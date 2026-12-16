@@ -37,24 +37,24 @@ describe('FiledStatisticsData', () => {
     expect(instance.getData()).toStrictEqual(initialDataMock);
   });
 
-  it('counts multi-recipient notifications (status "-") separately', () => {
-    instance.resetData();
-
+  it('counts multi-recipient notifications as accepted or refused based on notification_status', () => {
     const baseRow = rawResponseMock.notificationsOverview[0];
-    const response = {
+    instance.parse({
       ...rawResponseMock,
       notificationsOverview: [
-        { ...baseRow, notification_request_status: 'ACCEPTED' as const, notifications_count: 10 },
-        { ...baseRow, notification_request_status: 'REFUSED' as const, notifications_count: 2 },
-        { ...baseRow, notification_request_status: '-' as const, notifications_count: 5 },
+        { ...baseRow, notification_request_status: '-', notifications_count: 5 },
+        {
+          ...baseRow,
+          notification_request_status: '-',
+          notification_status: NotificationStatus.REFUSED,
+          notifications_count: 2,
+        },
       ],
-    };
-
-    instance.parse(response);
+    });
     const data = instance.getData() as IFiledStatistics;
-
-    expect(data[NotificationStatus.ACCEPTED].count).toBe(10);
+    expect(data[NotificationStatus.ACCEPTED].count).toBe(5);
     expect(data[NotificationStatus.REFUSED].count).toBe(2);
-    expect(data[NotificationStatus.MULTIRECIPIENT].count).toBe(5);
+    expect(data.multirecipientCount).toBe(7);
+    instance.resetData();
   });
 });
