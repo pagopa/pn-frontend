@@ -14,7 +14,6 @@ import {
   appStateActions,
   downloadDocument,
   useErrors,
-  usePageTitle,
 } from '@pagopa-pn/pn-commons';
 import { MIBreadcrumbItem, MIBreadcrumbs, MIPaper } from '@pagopa/mui-italia';
 
@@ -38,8 +37,6 @@ const NotificationTimeline: React.FC = () => {
   const location = useLocation();
   const { hasApiErrors } = useErrors();
   const { t, i18n } = useTranslation(['common', 'notifiche', 'appStatus']);
-  // the page title is used as document title and announced when the page is shown
-  const titleRef = usePageTitle<HTMLHeadingElement>();
   const notification = useAppSelector((state: RootState) => state.notificationState.notification);
   const notificationTimeline = useAppSelector(
     (state: RootState) => state.notificationState.notificationTimeline
@@ -163,7 +160,7 @@ const NotificationTimeline: React.FC = () => {
         <Box sx={{ py: 3, px: { xs: 2, sm: 3 }, display: 'flex', flexDirection: 'column' }} gap={3}>
           {properBreadcrumb}
           <Stack>
-            <Typography variant="h4" component="h1" ref={titleRef}>
+            <Typography variant="h4" component="h1">
               {t('detail.notification-timeline-section.title', { ns: 'notifiche' })}
             </Typography>
             {IS_NEW_TIMELINE_ENABLED ? (

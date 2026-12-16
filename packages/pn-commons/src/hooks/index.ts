@@ -11,4 +11,3 @@ export { useUnload } from './useUnload';
 export { useEventEmitter } from './useEventEmitter';
 export { useSafeDispatch } from './useSafeDispatch';
 export { useDismissToastOnError } from './useDismissToastOnError';
-export { usePageTitle } from './usePageTitle';

@@ -47,6 +47,8 @@ const Notifiche = () => {
   const { mandateId } = useParams();
   const [pageReady, setPageReady] = useState(false);
   const domicileBannerTypeRef = useRef('');
+  const isLoadingStarted = useRef(false);
+  const isFirstLoading = useRef(true);
   const filterNotificationsRef = useRef<{
     filtersApplied: boolean;
     cleanFilters: () => void;
@@ -152,6 +154,9 @@ const Notifiche = () => {
     if (isFirstSearch) {
       dispatch(setFirstSearch(false));
       if (!mandateId) {
+        // the notifications were loaded before opening the page: the next loading is a new search
+        // eslint-disable-next-line functional/immutable-data
+        isFirstLoading.current = false;
         setPageReady(true);
         PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_YOUR_NOTIFICATIONS, {
           notifications,
@@ -165,18 +170,21 @@ const Notifiche = () => {
     fetchNotifications();
   }, [fetchNotifications, mandateId]);
 
-  // Search shown when the page is opened, or last search announced: the result is announced
-  // only when the user changes filters, sorting or page, because when the page is opened
-  // the screen reader already reads the page title and the two messages would overlap
-  const searchKey = JSON.stringify({ filters, sort, page: pagination.page, size: pagination.size });
-  const announcedSearchKey = useRef(searchKey);
-
-  // Announce every time loading goes from true -> false after a new search
+  // Announce every time loading goes from true -> false, except for the first loading: when the
+  // page is opened screen readers already announce its title and the two messages would overlap
   useEffect(() => {
     if (loading) {
+      // eslint-disable-next-line functional/immutable-data
+      isLoadingStarted.current = true;
       return;
     }
-    if (searchKey === announcedSearchKey.current) {
+    // loading is false also when the page is rendered for the first time, before the API call
+    if (!isLoadingStarted.current) {
+      return;
+    }
+    if (isFirstLoading.current) {
+      // eslint-disable-next-line functional/immutable-data
+      isFirstLoading.current = false;
       return;
     }
 
@@ -186,10 +194,6 @@ const Notifiche = () => {
         : t('filters.loading_completed_no_results');
 
     const timeoutId = setTimeout(() => {
-      // the search is saved only when the message is published: if the timeout is cleared
-      // because the search changed again, the new result is still announced
-      // eslint-disable-next-line functional/immutable-data
-      announcedSearchKey.current = searchKey;
       publishEvent({ message: msg });
     }, 800);
 

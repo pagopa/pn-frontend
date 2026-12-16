@@ -24,7 +24,7 @@ export function LoadingOverlay() {
         to the element that had it before.
       */}
       <Box
-        role="progressbar"
+        role="status"
         aria-label={getLocalizedOrDefaultLabel('common', 'loading', 'Caricamento in corso')}
         sx={{
           position: 'absolute',

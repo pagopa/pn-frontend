@@ -11,6 +11,7 @@ import {
   AppResponseError,
   AppResponseMessage,
   Layout,
+  PageTitleAnnouncer,
   PnDialog,
   PnDialogActions,
   ResponseEventDispatcher,
@@ -264,6 +265,7 @@ const ActualApp = () => {
 
   return (
     <>
+      <PageTitleAnnouncer />
       <ResponseEventDispatcher />
       <Layout
         showHeader

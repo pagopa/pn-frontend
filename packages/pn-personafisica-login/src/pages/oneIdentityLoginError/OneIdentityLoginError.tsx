@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Stack, Typography } from '@mui/material';
-import { usePageTitle } from '@pagopa-pn/pn-commons';
 import { IllusMIError, MIButton } from '@pagopa/mui-italia';
 
 import OneIdentityLayout from '../../components/OneIdentity/OneIdentityLayout';
@@ -23,8 +22,6 @@ const KNOWN_ERROR_CODES: Array<string> = [
 const OneIdentityLoginError: React.FC = () => {
   const { t } = useTranslation(['login', 'common']);
   const navigate = useNavigate();
-  // the page title is used as document title and announced when the page is shown
-  const titleRef = usePageTitle<HTMLHeadingElement>();
 
   const [searchParams] = useSearchParams();
   const error = searchParams.get('error');
@@ -65,7 +62,7 @@ const OneIdentityLoginError: React.FC = () => {
       >
         <IllusMIError size={56} />
         <Stack spacing={1}>
-          <Typography id="title" variant="h4" component="h1" ref={titleRef}>
+          <Typography id="title" variant="h4" component="h1">
             {t('one-identity-login-error.title')}
           </Typography>
           <Typography id="message" variant="body1" color="text.secondary">

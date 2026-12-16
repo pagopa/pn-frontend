@@ -23,13 +23,13 @@ describe('LoadingOverlay Component', () => {
     // render component
     const result = render(<LoadingOverlay />, setLoadingState(true));
     // only one loading indicator for screen readers, with a name
-    const spinners = result.getAllByRole('progressbar');
+    const spinners = result.getAllByRole('status');
     expect(spinners).toHaveLength(1);
     expect(spinners[0]).toHaveAccessibleName('Caricamento in corso');
   });
 
   it('gives the focus to the loading indicator, not to an element without a name', () => {
     const result = render(<LoadingOverlay />, setLoadingState(true));
-    expect(result.getByRole('progressbar')).toHaveFocus();
+    expect(result.getByRole('status')).toHaveFocus();
   });
 });

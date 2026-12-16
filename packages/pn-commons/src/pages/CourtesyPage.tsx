@@ -1,9 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 import { Box, Typography } from '@mui/material';
 import { MIButton } from '@pagopa/mui-italia';
-
-import { usePageTitle } from '../hooks/usePageTitle';
 
 type Props = {
   icon?: React.ReactNode;
@@ -14,9 +12,14 @@ type Props = {
 };
 
 const CourtesyPage: React.FC<Props> = ({ icon, title, subtitle, onClick, onClickLabel }) => {
-  // the courtesy page replaces the content of the page without a navigation (e.g. after a
-  // form is sent): its title is the title of the page, announced when it is shown
-  const titleRef = usePageTitle<HTMLHeadingElement>({ replacesPage: true });
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  // The courtesy page replaces the content of the page without a navigation (e.g. after a form is
+  // sent) and the button that had the focus is removed: the focus moves to the title, so it is
+  // announced by screen readers
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
 
   return (
     <Box
@@ -35,6 +38,8 @@ const CourtesyPage: React.FC<Props> = ({ icon, title, subtitle, onClick, onClick
       <Box sx={{ svg: { height: '64px' } }}>{icon}</Box>
       <Typography
         ref={titleRef}
+        tabIndex={-1}
+        sx={{ outline: 0 }}
         component="h1"
         mt={4}
         mb={1}
