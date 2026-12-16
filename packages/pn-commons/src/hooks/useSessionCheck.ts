@@ -33,7 +33,11 @@ export const useSessionCheck = (timer: number, sessionExpiredCbk: () => void) =>
 };
 
 // exp in seconds (from JWT standard)
-export const isJwtExpired = (exp: number) => {
+// a missing or invalid exp is considered expired
+export const isJwtExpired = (exp?: number) => {
+  if (exp === undefined || exp === null || !Number.isFinite(exp) || exp <= 0) {
+    return true;
+  }
   const now = new Date();
   const expireAt = new Date(0);
   expireAt.setUTCSeconds(exp);
