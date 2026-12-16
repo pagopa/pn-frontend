@@ -10,15 +10,37 @@ describe('OneIdentity api tests', () => {
   });
 
   describe('getIdps', () => {
-    it('returns list of IDPs on success', async () => {
-      vi.spyOn(global, 'fetch').mockResolvedValueOnce({
-        json: () => Promise.resolve(IDPS_MOCK),
-      } as Response);
+    const mockFetch = (friendlyNamesResponse: Partial<Response> | Error) =>
+      vi.spyOn(global, 'fetch').mockImplementation((url) => {
+        if (String(url).endsWith('/idps')) {
+          return Promise.resolve({ json: () => Promise.resolve(IDPS_MOCK) } as Response);
+        }
+        return friendlyNamesResponse instanceof Error
+          ? Promise.reject(friendlyNamesResponse)
+          : Promise.resolve(friendlyNamesResponse as Response);
+      });
+
+    it('returns list of IDPs with friendly names from the CDN', async () => {
+      mockFetch({
+        ok: true,
+        json: () => Promise.resolve({ [IDPS_MOCK[0].entityID]: 'Fake IDP Name' }),
+      });
 
       const res = await OneIdentityApi.getIdps();
 
       expect(fetch).toHaveBeenCalledWith('https://uat.oneid.pagopa.it/idps');
-      expect(res).toStrictEqual(IDPS_MOCK);
+      expect(fetch).toHaveBeenCalledWith(
+        'https://assets.uat.oneid.pagopa.it/assets/idpFriendlyNameList.json'
+      );
+      expect(res).toStrictEqual([{ ...IDPS_MOCK[0], friendlyName: 'Fake IDP Name' }]);
+    });
+
+    it('keeps original friendly names when the CDN list is not available', async () => {
+      mockFetch(new Error('network error'));
+      expect(await OneIdentityApi.getIdps()).toStrictEqual(IDPS_MOCK);
+
+      mockFetch({ ok: false });
+      expect(await OneIdentityApi.getIdps()).toStrictEqual(IDPS_MOCK);
     });
   });
 
