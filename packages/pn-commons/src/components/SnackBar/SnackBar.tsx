@@ -84,7 +84,8 @@ const SnackBar: React.FC<Props> = ({
 
   const getWidth = (): string => {
     if (isMobile) {
-      return 'calc(100vw - 5%)';
+      // leave 5% of space on both sides
+      return 'calc(100vw - 10%)';
     }
 
     return showTechnicalData ? '650px' : '376px';
