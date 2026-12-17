@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import SavingsOutlinedIcon from '@mui/icons-material/SavingsOutlined';
 import { Box } from '@mui/material';
 import { appStorage } from '@pagopa-pn/pn-commons';
-import { Banner, type BannerCTA } from '@pagopa/mui-italia';
+import { type BannerCTA, MIBanner } from '@pagopa/mui-italia';
 
 import { ChannelType, ContactOperation, ContactSource } from '../../models/contacts';
 import * as routes from '../../navigation/routes.const';
@@ -128,7 +128,7 @@ const DomicileBanner: React.FC<Props> = ({ source, onBannerResolved, my = 4 }) =
 
   return open && domicileBannerData ? (
     <Box my={my}>
-      <Banner
+      <MIBanner
         variant="tertiary"
         color="info"
         title={t(`domicile-banner.${domicileBannerData.message}-title`)}

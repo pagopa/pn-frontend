@@ -197,7 +197,7 @@ const EmailSmsContactWizard: React.FC = () => {
 
   return (
     <Stack useFlexGap data-testid="emailSmsContactWizard">
-      <Typography fontSize="22px" fontWeight={700} mb={{ xs: 2, lg: 3 }}>
+      <Typography component="h2" fontSize="22px" fontWeight={700} mb={{ xs: 2, lg: 3 }}>
         {t('legal-contacts.sercq-send-wizard.step_3.title')}
       </Typography>
 

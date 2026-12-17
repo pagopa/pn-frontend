@@ -1003,10 +1003,10 @@
   resolved "https://registry.yarnpkg.com/@floating-ui/utils/-/utils-0.2.10.tgz#a2a1e3812d14525f725d011a73eceb41fef5bc1c"
   integrity sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==
 
-"@fontsource/dm-mono@^4.5.10":
-  version "4.5.10"
-  resolved "https://registry.yarnpkg.com/@fontsource/dm-mono/-/dm-mono-4.5.10.tgz#2d033549b4fe75ab8e26c5e74081f1ba5aa65519"
-  integrity sha512-cVd0L+tz1PrrNyClnpeJvRtVdvtB69L9PJ4sBm3t2ZCcbzKCa3MmW9duljKeRxTfQh3YTZpevnD14uWumRJYzA==
+"@fontsource/dm-mono@^5.3.0":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/dm-mono/-/dm-mono-5.3.1.tgz#f830f1c101431c5afd94e176bcda0f3d8ddfe632"
+  integrity sha512-yoXra+9ITIeHYnFfAxL99LyS3kbDsELwTDeO4V4S9NejRdZotGggEz40tr/a6zg0CO/pvLqw1FoySRgicng6Wg==
 
 "@fontsource/titillium-web@^4.5.9":
   version "4.5.9"
@@ -1994,12 +1994,12 @@
     rxjs "7.8.2"
     tslib "2.8.1"
 
-"@pagopa/mui-italia@2.8.2":
-  version "2.8.2"
-  resolved "https://registry.yarnpkg.com/@pagopa/mui-italia/-/mui-italia-2.8.2.tgz#972912a4ca005d50ed483dfb9956d0133a172b4e"
-  integrity sha512-6Dt4WQKNlnc3khGYLapTrSAacICwxqo72oVRI7vplE4cobtf/xK2H1j6OfIgdN6ekekjILAD8oPM3c1qYJOGQg==
+"@pagopa/mui-italia@2.9.0-RC.4":
+  version "2.9.0-RC.4"
+  resolved "https://registry.yarnpkg.com/@pagopa/mui-italia/-/mui-italia-2.9.0-RC.4.tgz#20035e570ceffafeb0fd1ab50b84cf873a4dda15"
+  integrity sha512-xFL86HIfOfKaTSFoW1ISvBwgN+q6PLDjy6OdUAyFINHRdg3/l9iUV1OD/TLHXZ72FJxuL0drTk0iEcnKy6Tx+Q==
   dependencies:
-    "@fontsource/dm-mono" "^4.5.10"
+    "@fontsource/dm-mono" "^5.3.0"
     "@fontsource/titillium-web" "^4.5.9"
     clsx "^1.2.1"
     fp-ts "^2.12.3"
