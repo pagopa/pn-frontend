@@ -6,9 +6,26 @@ import { getConfiguration } from '../../services/configuration.service';
 export const OneIdentityApi = {
   getIdps: async (): Promise<Array<IDP>> => {
     const { ONE_IDENTITY_BASE_URL } = getConfiguration();
-    const response = await fetch(`${ONE_IDENTITY_BASE_URL}/idps`);
+    const [response, friendlyNames] = await Promise.all([
+      fetch(`${ONE_IDENTITY_BASE_URL}/idps`),
+      OneIdentityApi.getIdpFriendlyNames(),
+    ]);
+    const idps = (await response.json()) as Array<IDP>;
 
-    return response.json() as Promise<Array<IDP>>;
+    return idps.map((idp) => ({
+      ...idp,
+      friendlyName: friendlyNames[idp.entityID] ?? idp.entityID,
+    }));
+  },
+  getIdpFriendlyNames: async (): Promise<Record<string, string>> => {
+    const { ONE_IDENTITY_CDN_URL } = getConfiguration();
+    const response = await fetch(`${ONE_IDENTITY_CDN_URL}/assets/idpFriendlyNameList.json`);
+
+    if (!response.ok) {
+      throw new Error('Error during IDP friendly names fetch');
+    }
+
+    return response.json() as Promise<Record<string, string>>;
   },
   authorize: async ({
     entityId,
