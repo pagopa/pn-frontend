@@ -6,7 +6,7 @@ import { defineConfig as defineVitestConfig } from 'vitest/config';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import react from '@vitejs/plugin-react';
 
-import { getLocalHttpsOptions } from '../../bin/local-https.mjs';
+import { getLocalHttpsConfig } from '../../bin/local-https.mjs';
 
 const vitestConfig = defineVitestConfig({
   test: {
@@ -32,13 +32,11 @@ const vitestConfig = defineVitestConfig({
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
-  const host = env.HOST?.trim() || 'localhost';
-
-  const shouldConfigureHttps = command === 'serve' && mode !== 'test';
-
-  const https = shouldConfigureHttps ? getLocalHttpsOptions(host) : undefined;
-
-  const useBasicSslFallback = shouldConfigureHttps && !https;
+  const { host, https, useBasicSslFallback } = getLocalHttpsConfig({
+    command,
+    mode,
+    host: env.HOST,
+  });
 
   return mergeConfig(vitestConfig, {
     base: '/auth/',
@@ -67,7 +65,6 @@ export default defineConfig(({ command, mode }) => {
       open: true,
       proxy: {
         '/mock-mixpanel': {
-          target: env.HOST, // Fake target
           bypass: (_: IncomingMessage, res: ServerResponse) => {
             res.statusCode = 200;
             res.setHeader('Content-Type', 'text/plain');
