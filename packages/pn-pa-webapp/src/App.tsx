@@ -30,6 +30,7 @@ import {
   errorFactoryManager,
   initLocalization,
   initLocalizationExists,
+  performLogout,
   useMultiEvent,
   useTracking,
 } from '@pagopa-pn/pn-commons';
@@ -187,13 +188,6 @@ const ActualApp = () => {
       },
     ];
 
-    const communicationMenuItems: Array<SideMenuItem> = [
-      {
-        label: t('menu.campaigns'),
-        route: routes.CAMPAIGNS,
-      },
-    ];
-
     if (IS_STATISTICS_ENABLED) {
       // eslint-disable-next-line functional/immutable-data
       notificationMenuItems.push({
@@ -201,6 +195,14 @@ const ActualApp = () => {
         route: routes.STATISTICHE,
       });
     }
+    
+    const communicationMenuItems: Array<SideMenuItem> = [
+      {
+        label: t('menu.campaigns'),
+        route: routes.CAMPAIGNS,
+      },
+    ];
+
     const basicMenuItems: Array<SideMenuItem> = [
       {
         label: t('menu.notifications-send'),
@@ -208,6 +210,7 @@ const ActualApp = () => {
         route: routes.DASHBOARD,
         children: notificationMenuItems,
         notSelectable: notificationMenuItems.length > 0,
+        additionalRoutes: [routes.STATISTICHE],
       },
       {
         label: t('menu.communications'),
@@ -322,12 +325,17 @@ const ActualApp = () => {
       ),
   });
 
-  const performLogout = async () => {
-    await dispatch(apiLogout(loggedUser.sessionToken));
-    dispatch(resetState());
-    goToSelfcareLogout(isSupportUser);
-    setOpenModal(false);
-  };
+  const confirmLogout = () =>
+    performLogout({
+      sessionToken: loggedUser.sessionToken,
+      exp: loggedUser.desired_exp,
+      callLogoutApi: (token) => dispatch(apiLogout(token)),
+      onLogoutCompleted: () => {
+        dispatch(resetState());
+        goToSelfcareLogout(isSupportUser);
+        setOpenModal(false);
+      },
+    });
 
   return (
     <>
@@ -369,7 +377,7 @@ const ActualApp = () => {
             <MIButton id="cancelButton" variant="outlined" onClick={() => setOpenModal(false)}>
               {t('button.annulla')}
             </MIButton>
-            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={confirmLogout}>
               {t('header.logout')}
             </MIButton>
           </PnDialogActions>
