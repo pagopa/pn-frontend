@@ -151,6 +151,19 @@ describe('CodeModal Component', () => {
     expect(errorAlert).toHaveTextContent('mocked-errorMessage');
   });
 
+  it('clears the code rejected via updateError, so a new one can be entered', async () => {
+    const ref = React.createRef<ModalHandle>();
+    render(<CodeModalWrapper refError={ref} open codeLength={5} />);
+    const textbox = screen.getByRole('textbox', { name: 'mocked-section-title' });
+
+    await userEvent.type(textbox, '01234');
+    act(() => ref.current?.updateError({ title: 'mocked-errorTitle', content: '' }, true));
+    expect(textbox).toHaveValue('');
+
+    await userEvent.type(textbox, '56789');
+    expect(textbox).toHaveValue('56789');
+  });
+
   it('shows error in case of empty or incomplete code', async () => {
     // render component
     render(<CodeModalWrapper open codeLength={5} />);

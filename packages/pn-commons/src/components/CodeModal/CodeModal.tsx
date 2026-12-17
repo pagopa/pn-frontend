@@ -156,6 +156,9 @@ const CodeModal = forwardRef<ModalHandle, Props>(
     };
 
     const updateError = useCallback((error: ErrorMessage, codeNotValid: boolean) => {
+      if (codeNotValid) {
+        setCode('');
+      }
       setInternalError({
         internalHasError: codeNotValid,
         internalErrorTitle: error.title,
