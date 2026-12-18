@@ -13,6 +13,8 @@ export type PnTableHeaderCellProps<T> = {
   columnId: keyof T;
   children: ReactChild | ReactFragment;
   sortable?: boolean;
+  /** Hides the label visually, keeping it available to screen readers */
+  hideLabel?: boolean;
 };
 
 const PnTableHeaderCell = <T,>({
@@ -21,9 +23,18 @@ const PnTableHeaderCell = <T,>({
   cellProps,
   handleClick,
   sortable,
+  hideLabel,
   columnId,
   children,
 }: PnTableHeaderCellProps<T>) => {
+  const label = hideLabel ? (
+    <Box component="span" sx={{ ...visuallyHidden }}>
+      {children}
+    </Box>
+  ) : (
+    children
+  );
+
   const sortHandler = (property: keyof T) => () => {
     if (sort && handleClick) {
       const isAsc = sort.orderBy === property && sort.order === 'asc';
@@ -57,7 +68,7 @@ const PnTableHeaderCell = <T,>({
             },
           }}
         >
-          {children}
+          {label}
           {sort.orderBy === columnId && (
             <Box component="span" sx={{ ...visuallyHidden }}>
               {sort.order === 'desc' ? 'sorted descending' : 'sorted ascending'}
@@ -65,7 +76,7 @@ const PnTableHeaderCell = <T,>({
           )}
         </TableSortLabel>
       ) : (
-        children
+        label
       )}
     </TableCell>
   );
