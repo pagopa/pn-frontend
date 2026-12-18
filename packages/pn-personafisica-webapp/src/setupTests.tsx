@@ -2,7 +2,7 @@
 import { ReactNode } from 'react';
 import { vi } from 'vitest';
 
-import { Configuration } from '@pagopa-pn/pn-commons';
+import { Configuration, resetLogoutLock } from '@pagopa-pn/pn-commons';
 import '@testing-library/jest-dom';
 
 import { initAxiosClients } from './api/apiClients';
@@ -94,4 +94,9 @@ beforeAll(() => {
       init: () => {},
     },
   }));
+});
+
+// the logout procedure runs only once per page (it ends with a full page redirect): reset it before each test
+beforeEach(() => {
+  resetLogoutLock();
 });
