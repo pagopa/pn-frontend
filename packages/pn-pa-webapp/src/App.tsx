@@ -20,6 +20,7 @@ import {
   ConsentUser,
   Layout,
   LoadingOverlay,
+  PageTitleAnnouncer,
   PnDialog,
   PnDialogActions,
   ResponseEventDispatcher,
@@ -339,6 +340,7 @@ const ActualApp = () => {
 
   return (
     <>
+      <PageTitleAnnouncer />
       <ResponseEventDispatcher />
       <Layout
         showHeader={!isPrivacyPage}

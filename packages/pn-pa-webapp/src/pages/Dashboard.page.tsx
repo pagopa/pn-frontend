@@ -65,6 +65,8 @@ const Dashboard = () => {
 
   const { IS_MANUAL_SEND_ENABLED } = getConfiguration();
 
+  const isLoadingStarted = useRef(false);
+  const isFirstLoading = useRef(true);
   const filterNotificationsRef = useRef<{ filtersApplied: boolean; cleanFilters: () => void }>({
     filtersApplied: false,
     cleanFilters: () => void 0,
@@ -180,9 +182,21 @@ const Dashboard = () => {
     };
   }, [handleTimeoutError]);
 
-  // Announce every time loading goes from true -> false
+  // Announce every time loading goes from true -> false, except for the first loading: when the
+  // page is opened screen readers already announce its title and the two messages would overlap
   useEffect(() => {
     if (loading) {
+      // eslint-disable-next-line functional/immutable-data
+      isLoadingStarted.current = true;
+      return;
+    }
+    // loading is false also when the page is rendered for the first time, before the API call
+    if (!isLoadingStarted.current) {
+      return;
+    }
+    if (isFirstLoading.current) {
+      // eslint-disable-next-line functional/immutable-data
+      isFirstLoading.current = false;
       return;
     }
 

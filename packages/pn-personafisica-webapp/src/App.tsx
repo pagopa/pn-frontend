@@ -19,6 +19,7 @@ import {
   AppResponseError,
   AppResponseMessage,
   Layout,
+  PageTitleAnnouncer,
   PnDialog,
   PnDialogActions,
   ResponseEventDispatcher,
@@ -316,6 +317,7 @@ const App = () => {
 
   return (
     <>
+      <PageTitleAnnouncer />
       <ResponseEventDispatcher />
       <Layout
         showHeader={showHeader}

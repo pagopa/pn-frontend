@@ -98,4 +98,5 @@ export { default as TitleBox } from './TitleBox';
 
 export { default as A11yMessageAnnouncer } from './A11yMessageAnnouncer';
 export type { A11yMessage } from './A11yMessageAnnouncer';
+export { default as PageTitleAnnouncer } from './PageTitleAnnouncer';
 export type { AppNotAccessibleReason } from './AppNotAccessible';

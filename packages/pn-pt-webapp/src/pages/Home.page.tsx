@@ -7,7 +7,9 @@ const Home: React.FC = () => {
 
   return (
     <Box p={3} data-testid="homePage">
-      <Typography variant="h4">{t('home.title')}</Typography>
+      <Typography variant="h4" component="h1">
+        {t('home.title')}
+      </Typography>
     </Box>
   );
 };

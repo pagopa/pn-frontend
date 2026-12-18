@@ -40,7 +40,7 @@ const FeedbackPage: FC<FeedbackPageProps> = ({ outcome, title, description, acti
     <Box sx={{ minHeight: '350px', height: '100%', display: 'flex' }}>
       <Box sx={{ margin: 'auto', textAlign: 'center', width: '80vw' }}>
         {slots?.headingIcon ?? (outcome === 'success' ? <IllusMICompleted /> : <IllusMIError />)}
-        <Typography variant="h4" color="text.primary" sx={{ mt: 2, mb: 1 }}>
+        <Typography variant="h4" component="h1" color="text.primary" sx={{ mt: 2, mb: 1 }}>
           {title}
         </Typography>
         {getDescription()}
