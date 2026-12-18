@@ -29,7 +29,7 @@ describe('SideMenuListItem', () => {
         onSelect={handleOnSelect}
       />
     );
-    const link = getByRole('button');
+    const link = getByRole('link');
     const svg = link.querySelector('svg');
     expect(svg).toBeInTheDocument();
     const span = link.querySelector('span');
@@ -37,6 +37,49 @@ describe('SideMenuListItem', () => {
     expect(span).toHaveTextContent(sideMenuItems[0].label);
     const badge = queryById(link, `sideMenuItem-${sideMenuItems[0].label}-badge`);
     expect(badge).not.toBeInTheDocument();
+  });
+
+  it('renders a link to the page, marked as current page when selected', () => {
+    const { getByRole, rerender } = render(
+      <SideMenuListItem item={sideMenuItems[0]} handleLinkClick={handleLinkClick} />
+    );
+    const link = getByRole('link', { name: sideMenuItems[0].label });
+    expect(link).toHaveAttribute('href', sideMenuItems[0].route);
+    expect(link).not.toHaveAttribute('aria-current');
+    rerender(
+      <SideMenuListItem item={sideMenuItems[0]} handleLinkClick={handleLinkClick} selected />
+    );
+    expect(getByRole('link', { name: sideMenuItems[0].label })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+  });
+
+  it('renders a button if the item has no page', () => {
+    const { getByRole, queryByRole } = render(
+      <SideMenuListItem
+        item={{ ...sideMenuItems[0], route: '' }}
+        handleLinkClick={handleLinkClick}
+        onSelect={handleOnSelect}
+      />
+    );
+    expect(queryByRole('link')).not.toBeInTheDocument();
+    fireEvent.click(getByRole('button'));
+    expect(handleLinkClick).toBeCalledTimes(1);
+  });
+
+  it('lets the browser open the link in a new tab with ctrl/cmd click', () => {
+    const { getByRole } = render(
+      <SideMenuListItem
+        item={sideMenuItems[0]}
+        handleLinkClick={handleLinkClick}
+        onSelect={handleOnSelect}
+      />
+    );
+    fireEvent.click(getByRole('link'), { ctrlKey: true });
+    fireEvent.click(getByRole('link'), { metaKey: true });
+    expect(handleLinkClick).toBeCalledTimes(0);
+    expect(handleOnSelect).toBeCalledTimes(0);
   });
 
   it('clicks side menu list item', async () => {
@@ -47,7 +90,7 @@ describe('SideMenuListItem', () => {
         onSelect={handleOnSelect}
       />
     );
-    const link = getByRole('button');
+    const link = getByRole('link');
     fireEvent.click(link!);
     await waitFor(() => {
       expect(handleLinkClick).toBeCalledTimes(1);
@@ -65,13 +108,16 @@ describe('SideMenuListItem', () => {
         goOutside
       />
     );
-    const link = getByRole('button');
+    const link = getByRole('link');
+    // the link itself opens the page in a new tab
+    expect(link).toHaveAttribute('href', sideMenuItems[0].route);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     fireEvent.click(link!);
     await waitFor(() => {
       expect(handleLinkClick).toBeCalledTimes(0);
       expect(handleOnSelect).toBeCalledTimes(1);
-      expect(mockOpenFn).toBeCalledTimes(1);
-      expect(mockOpenFn).toBeCalledWith(sideMenuItems[0].route);
+      expect(mockOpenFn).toBeCalledTimes(0);
     });
   });
 
@@ -83,7 +129,7 @@ describe('SideMenuListItem', () => {
         onSelect={handleOnSelect}
       />
     );
-    const link = getByRole('button');
+    const link = getByRole('link');
     const badge = getById(link, `sideMenuItem-${sideMenuItems[0].label}-badge`);
     expect(badge).toBeInTheDocument();
   });
@@ -96,7 +142,7 @@ describe('SideMenuListItem', () => {
         onSelect={handleOnSelect}
       />
     );
-    const link = getByRole('button');
+    const link = getByRole('link');
     const badge = within(link).getByTestId('notifications');
     expect(badge).toBeInTheDocument();
     expect(badge).toHaveTextContent('10');
@@ -110,7 +156,7 @@ describe('SideMenuListItem', () => {
         onSelect={handleOnSelect}
       />
     );
-    const link = getByRole('button');
+    const link = getByRole('link');
     const dot = within(link).getByTestId('new-notification-badge');
     expect(dot).toBeInTheDocument();
     expect(dot).toHaveAttribute('aria-label', 'menu.new-notifications');
@@ -124,7 +170,7 @@ describe('SideMenuListItem', () => {
         onSelect={handleOnSelect}
       />
     );
-    const link = getByRole('button');
+    const link = getByRole('link');
     const dot = within(link).queryByTestId('new-notification-badge');
     expect(dot).not.toBeInTheDocument();
   });
