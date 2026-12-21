@@ -11,11 +11,13 @@ describe('HowItWorksContactWizard', () => {
   const setShowPecWizard = vi.fn();
 
   it('render components', async () => {
-    const { getByText, getByTestId } = render(
+    const { getByRole, getByTestId } = render(
       <HowItWorksContactWizard goToNextStep={goToNextStep} setShowPecWizard={setShowPecWizard} />
     );
 
-    expect(getByText('legal-contacts.sercq-send-wizard.step_1.title')).toBeInTheDocument();
+    expect(
+      getByRole('heading', { level: 2, name: 'legal-contacts.sercq-send-wizard.step_1.title' })
+    ).toBeInTheDocument();
     expect(getByTestId('sercq-send-info-list')).toBeInTheDocument();
     const continueButton = getByTestId('continueButton');
     expect(continueButton).toBeInTheDocument();

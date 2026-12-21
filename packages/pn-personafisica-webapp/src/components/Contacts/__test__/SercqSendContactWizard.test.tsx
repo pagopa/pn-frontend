@@ -37,7 +37,7 @@ describe('SercqSendContactWizard', () => {
     const initialAddresses = digitalAddresses.filter(
       (addr) => addr.addressType === AddressType.COURTESY
     );
-    const { container, getByTestId, getByText, getAllByRole } = render(
+    const { container, getByRole, getByTestId, getByText, getAllByRole } = render(
       <SercqSendContactWizard goToStep={goToStep} showIOStep />,
       {
         preloadedState: {
@@ -48,7 +48,7 @@ describe('SercqSendContactWizard', () => {
       }
     );
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 2, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.content`)).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.digital-domicile`)).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.send`)).toBeInTheDocument();

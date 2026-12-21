@@ -31,12 +31,13 @@ describe('DomicileBanner component', () => {
   });
 
   it('renders the component - no SERCQ SEND enabled', () => {
-    const { container, getByTestId, getByText, testStore, router } = render(
+    const { container, getByTestId, getByText, queryByRole, testStore, router } = render(
       <DomicileBanner source={ContactSource.HOME_NOTIFICHE} />
     );
     const dialog = getByTestId('addDomicileBanner');
     expect(dialog).toBeInTheDocument();
     expect(container).toHaveTextContent('domicile-banner.no-sercq-send-title');
+    expect(queryByRole('heading')).not.toBeInTheDocument();
     expect(container).toHaveTextContent('domicile-banner.no-sercq-send-description');
     const closeButton = getByTestId('CloseIcon');
     expect(closeButton).toBeInTheDocument();

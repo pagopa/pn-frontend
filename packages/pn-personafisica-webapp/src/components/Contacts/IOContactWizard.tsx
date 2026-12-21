@@ -128,7 +128,7 @@ const IOContactWizard: React.FC<Props> = ({ goToNextStep }) => {
   return (
     <>
       <Stack useFlexGap spacing={2} data-testid="ioContactWizard">
-        <Typography fontSize="22px" fontWeight={700}>
+        <Typography component="h2" fontSize="22px" fontWeight={700}>
           {t('legal-contacts.sercq-send-wizard.step_2.title')}
         </Typography>
 

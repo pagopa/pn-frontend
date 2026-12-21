@@ -6,7 +6,7 @@ describe('OnboardingCourtesyWizard', () => {
   const labelPrefix = 'onboarding.courtesy';
 
   it('renders the wizard title and starts from the IO step', () => {
-    const { getByText, getByTestId } = render(<OnboardingCourtesyWizard />, {
+    const { getByText, getByRole, getByTestId } = render(<OnboardingCourtesyWizard />, {
       preloadedState: {
         contactsState: {
           digitalAddresses: [],
@@ -14,7 +14,7 @@ describe('OnboardingCourtesyWizard', () => {
       },
     });
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 1, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.step-1-label`)).toBeInTheDocument();
     expect(getByTestId('io-step')).toBeInTheDocument();
   });
@@ -95,7 +95,7 @@ describe('OnboardingCourtesyWizard', () => {
   });
 
   it('reaches the success step after completing both wizard steps', async () => {
-    const { getByRole, getByText, getByTestId } = render(<OnboardingCourtesyWizard />, {
+    const { getByRole, getByTestId } = render(<OnboardingCourtesyWizard />, {
       preloadedState: {
         contactsState: {
           digitalAddresses: [
@@ -125,7 +125,9 @@ describe('OnboardingCourtesyWizard', () => {
     });
 
     await waitFor(() => {
-      expect(getByText(`${labelPrefix}.success-title`)).toBeInTheDocument();
+      expect(
+        getByRole('heading', { level: 1, name: `${labelPrefix}.success-title` })
+      ).toBeInTheDocument();
     });
   });
 });

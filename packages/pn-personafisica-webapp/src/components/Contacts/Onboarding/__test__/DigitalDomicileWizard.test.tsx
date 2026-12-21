@@ -30,7 +30,7 @@ describe('DigitalDomicileWizard', () => {
   });
 
   it('shows the SEND CTA when no PEC activation state exists', () => {
-    const { getByText, getByRole, queryByText } = render(<DigitalDomicileWizard />, {
+    const { getByRole, queryByText } = render(<DigitalDomicileWizard />, {
       preloadedState: {
         contactsState: {
           digitalAddresses: [],
@@ -38,7 +38,7 @@ describe('DigitalDomicileWizard', () => {
       },
     });
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 1, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByRole('button', { name: `${labelPrefix}.choice.cta` })).toBeInTheDocument();
     expect(getByRole('button', { name: `${labelPrefix}.choice.pec.cta` })).toBeInTheDocument();
 
@@ -235,20 +235,23 @@ describe('DigitalDomicileWizard', () => {
     mock.onPut('/bff/v2/tos-privacy', acceptTosSercqSendBodyMock).reply(200);
     mock.onPost('/bff/v1/addresses/LEGAL/default/SERCQ_SEND').reply(204);
 
-    const { getByRole, getByTestId, getByText, findByText } = render(<DigitalDomicileWizard />, {
-      preloadedState: {
-        contactsState: {
-          digitalAddresses: [
-            {
-              addressType: AddressType.COURTESY,
-              senderId: 'default',
-              channelType: ChannelType.EMAIL,
-              value: mockEmail,
-            },
-          ],
+    const { getByRole, getByTestId, getByText, findByText, findByRole } = render(
+      <DigitalDomicileWizard />,
+      {
+        preloadedState: {
+          contactsState: {
+            digitalAddresses: [
+              {
+                addressType: AddressType.COURTESY,
+                senderId: 'default',
+                channelType: ChannelType.EMAIL,
+                value: mockEmail,
+              },
+            ],
+          },
         },
-      },
-    });
+      }
+    );
 
     await act(async () => {
       fireEvent.click(getByRole('button', { name: `${labelPrefix}.choice.cta` }));
@@ -293,7 +296,9 @@ describe('DigitalDomicileWizard', () => {
       });
     });
 
-    expect(await findByText(`${labelPrefix}.feedback.send.title`)).toBeInTheDocument();
+    expect(
+      await findByRole('heading', { level: 1, name: `${labelPrefix}.feedback.send.title` })
+    ).toBeInTheDocument();
     expect(await findByText(`${labelPrefix}.feedback.send.content`)).toBeInTheDocument();
   });
 
