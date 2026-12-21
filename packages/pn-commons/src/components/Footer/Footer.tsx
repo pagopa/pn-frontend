@@ -73,10 +73,12 @@ const Footer: React.FC<Props> = ({
       languages={languagesFlat}
       currentLangCode={currentLangCode}
       onLanguageChanged={changeLanguageHandler}
-      productsTitle={getLocalizedOrDefaultLabel(
+      langSwitchAriaLabel={getLocalizedOrDefaultLabel(
         'common',
-        'footer.products-title'
+        'footer.select-language',
+        'Seleziona lingua'
       )}
+      productsTitle={getLocalizedOrDefaultLabel('common', 'footer.products-title')}
     />
   );
 };
