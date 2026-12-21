@@ -13,7 +13,7 @@ import {
   NotificationCostDetailsStatus,
   formatEurocentToCurrency,
 } from '@pagopa-pn/pn-commons';
-import { Banner } from '@pagopa/mui-italia';
+import { MIBanner } from '@pagopa/mui-italia';
 
 import { ChannelType, ContactOperation, ContactSource } from '../../models/contacts';
 import * as routes from '../../navigation/routes.const';
@@ -169,7 +169,7 @@ export const NotificationCostBanner: React.FC<Props> = ({
 
   return (
     <Box my={4}>
-      <Banner
+      <MIBanner
         data-testid="notificationCostBanner"
         variant="tertiary"
         color="info"
