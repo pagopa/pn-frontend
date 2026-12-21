@@ -179,6 +179,7 @@ const DelegationsOfTheCompany = () => {
       label: t('deleghe.table.menu-aria-label'),
       tableConfiguration: {
         cellProps: { width: '5%' },
+        hideLabel: true,
       },
       cardConfiguration: {
         isCardHeader: true,
@@ -444,7 +445,7 @@ const DelegationsOfTheCompany = () => {
                   key={column.id.toString()}
                   columnId={column.id}
                   sortable={column.tableConfiguration.sortable}
-                  hideLabel={column.id === 'menu'}
+                  hideLabel={column.tableConfiguration.hideLabel}
                 >
                   {column.label}
                 </SmartHeaderCell>

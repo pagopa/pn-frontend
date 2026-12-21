@@ -69,6 +69,7 @@ const Delegators = () => {
       id: 'menu',
       label: t('deleghe.table.menu-aria-label'),
       cellProps: { width: '5%' },
+      hideLabel: true,
     },
   ];
 
@@ -97,7 +98,7 @@ const Delegators = () => {
                   sort={sortDelegators}
                   columnId={column.id}
                   sortable={column.sortable}
-                  hideLabel={column.id === 'menu'}
+                  hideLabel={column.hideLabel}
                   handleClick={handleChangeSorting}
                   testId="delegatorsTable.header.cell"
                 >
