@@ -3,7 +3,7 @@ import { Email } from '@mui/icons-material';
 import { loggedUser, productsList } from '../../../__mocks__/User.mock';
 import SideMenu from '../../../components/SideMenu/SideMenu';
 import { SideMenuItem } from '../../../models/SideMenuItem';
-import { render } from '../../../test-utils';
+import { fireEvent, render } from '../../../test-utils';
 import Layout from '../Layout';
 
 const menuItems: Array<SideMenuItem> = [
@@ -63,12 +63,8 @@ describe('Layout Component', () => {
         <div>Mocked Child</div>
       </Layout>
     );
-    const main = getByRole('main');
-    expect(main).toHaveAttribute('id', 'main-content');
-    // TODO A2-5309: enable after the mui-italia release that adds MISkipLink
-    // const skipLink = getByRole('link', { name: 'Vai al contenuto principale' });
-    // expect(skipLink).toHaveAttribute('href', '#main-content');
-    // fireEvent.click(skipLink);
-    // expect(main).toHaveFocus();
+    const skipLink = getByRole('link', { name: 'Vai al contenuto principale' });
+    fireEvent.click(skipLink);
+    expect(getByRole('main')).toHaveFocus();
   });
 });

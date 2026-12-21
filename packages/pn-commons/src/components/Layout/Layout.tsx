@@ -2,11 +2,9 @@ import { ErrorInfo, ReactNode } from 'react';
 
 import { Stack } from '@mui/material';
 import { Box, BoxOwnProps, StackProps } from '@mui/system';
-import { JwtUser, PartyEntity, ProductEntity, UserAction } from '@pagopa/mui-italia';
+import { JwtUser, MISkipLink, PartyEntity, ProductEntity, UserAction } from '@pagopa/mui-italia';
 
-// TODO A2-5309: enable after the mui-italia release that adds MISkipLink
-// import { MISkipLink } from '@pagopa/mui-italia';
-// import { getLocalizedOrDefaultLabel } from '../../utility/localization.utility';
+import { getLocalizedOrDefaultLabel } from '../../utility/localization.utility';
 import ErrorBoundary from '../ErrorBoundary';
 import Footer from '../Footer/Footer';
 import Header from '../Header/Header';
@@ -114,16 +112,14 @@ const Layout: React.FC<Props> = ({
       }} // 100vh per sticky footer
     >
       <>
-        {/* TODO A2-5309: enable after the mui-italia release that adds MISkipLink.
-            First focusable element of the page: it moves the focus to the main content */}
-        {/* <MISkipLink
-          targetId="main-content"
+        {/* first focusable element of the page: it moves the focus to the main content */}
+        <MISkipLink
           label={getLocalizedOrDefaultLabel(
             'common',
             'header.skip-to-main-content',
             'Vai al contenuto principale'
           )}
-        /> */}
+        />
         {showHeader && (
           <Header
             onExitAction={onExitAction}
@@ -159,8 +155,6 @@ const Layout: React.FC<Props> = ({
           <Box
             sx={{ flexGrow: 1, flexBasis: { xs: 1, lg: 'auto' }, position: 'relative' }}
             component="main"
-            // target of the "skip to main content" link
-            id="main-content"
             {...slotsProps?.main}
           >
             <ErrorBoundary eventTrackingCallback={eventTrackingCallbackAppCrash}>
