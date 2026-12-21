@@ -85,9 +85,6 @@ const SideMenuListItem = ({
     if (goOutside) {
       // the link itself opens the page in a new tab
       item.action?.();
-      if (!isLink) {
-        window.open(item.route);
-      }
       return;
     }
     if (isLink) {
@@ -97,11 +94,19 @@ const SideMenuListItem = ({
     handleLinkClick(item);
   };
 
+  const handleAuxClick = (event: MouseEvent<HTMLElement>) => {
+    // the middle click opens the external link in a new tab without firing the click event
+    if (isLink && goOutside && event.button === 1) {
+      item.action?.();
+    }
+  };
+
   return (
     <ListItemButton
       id={`side-item-${item.label}`}
       selected={selected}
       onClick={handleClick}
+      onAuxClick={handleAuxClick}
       {...linkProps}
       sx={style}
       data-testid={`sideMenuItem-${item.label}`}

@@ -68,6 +68,18 @@ describe('SideMenuListItem', () => {
     expect(handleLinkClick).toBeCalledTimes(1);
   });
 
+  it('renders a button if the item is not selectable', () => {
+    const { getByRole, queryByRole } = render(
+      <SideMenuListItem
+        item={{ ...sideMenuItems[0], notSelectable: true }}
+        handleLinkClick={handleLinkClick}
+        onSelect={handleOnSelect}
+      />
+    );
+    expect(queryByRole('link')).not.toBeInTheDocument();
+    expect(getByRole('button')).not.toHaveAttribute('href');
+  });
+
   it('lets the browser open the link in a new tab with ctrl/cmd click', () => {
     const { getByRole } = render(
       <SideMenuListItem
@@ -119,6 +131,40 @@ describe('SideMenuListItem', () => {
       expect(handleOnSelect).toBeCalledTimes(1);
       expect(mockOpenFn).toBeCalledTimes(0);
     });
+  });
+
+  it('calls the action of the outside link on middle click', () => {
+    const action = vi.fn();
+    const { getByRole } = render(
+      <SideMenuListItem
+        item={{ ...sideMenuItems[0], action }}
+        handleLinkClick={handleLinkClick}
+        onSelect={handleOnSelect}
+        goOutside
+      />
+    );
+    const link = getByRole('link');
+    fireEvent(link, new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    expect(action).toBeCalledTimes(1);
+    // the right click only opens the context menu
+    fireEvent(link, new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    expect(action).toBeCalledTimes(1);
+    expect(handleLinkClick).toBeCalledTimes(0);
+  });
+
+  it('does not open a blank tab for an outside item without page', () => {
+    const action = vi.fn();
+    const { getByRole } = render(
+      <SideMenuListItem
+        item={{ ...sideMenuItems[0], route: '', action }}
+        handleLinkClick={handleLinkClick}
+        onSelect={handleOnSelect}
+        goOutside
+      />
+    );
+    fireEvent.click(getByRole('button'));
+    expect(action).toBeCalledTimes(1);
+    expect(mockOpenFn).toBeCalledTimes(0);
   });
 
   it('renders link with badge', () => {

@@ -6,7 +6,7 @@ import { fireEvent, render, waitFor, within } from '../../../test-utils';
 import SideMenuList from '../SideMenuList';
 
 function getMenuItems(container: HTMLElement) {
-  return Array.from(container.querySelectorAll<HTMLElement>('.MuiListItemButton-root'));
+  return within(container).queryAllByTestId(/^sideMenuItem-/);
 }
 
 async function testMenuItem(
