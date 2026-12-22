@@ -152,6 +152,20 @@ describe('SideMenuListItem', () => {
     expect(handleLinkClick).toBeCalledTimes(0);
   });
 
+  it('does nothing on middle click of an internal link', () => {
+    const action = vi.fn();
+    const { getByRole } = render(
+      <SideMenuListItem
+        item={{ ...sideMenuItems[0], action }}
+        handleLinkClick={handleLinkClick}
+        onSelect={handleOnSelect}
+      />
+    );
+    fireEvent(getByRole('link'), new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    expect(action).toBeCalledTimes(0);
+    expect(handleLinkClick).toBeCalledTimes(0);
+  });
+
   it('does not open a blank tab for an outside item without page', () => {
     const action = vi.fn();
     const { getByRole } = render(
