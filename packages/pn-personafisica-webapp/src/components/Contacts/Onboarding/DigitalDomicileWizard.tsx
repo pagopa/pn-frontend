@@ -537,7 +537,7 @@ const DigitalDomicileWizard: React.FC = () => {
   return (
     <PnWizard
       title={
-        <Typography fontSize="24px" fontWeight={700}>
+        <Typography component="h1" fontSize="24px" fontWeight={700}>
           {t('onboarding.digital-domicile.title')}
         </Typography>
       }
@@ -565,6 +565,7 @@ const DigitalDomicileWizard: React.FC = () => {
         }),
         feedback: {
           title: feedbackTitle,
+          titleComponent: 'h1',
           content: feedbackContent,
           buttonText: t('button.understand', { ns: 'common' }),
           onClick: goToNotifications,

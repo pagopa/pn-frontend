@@ -70,7 +70,7 @@ const DigitalContactManagement: React.FC = () => {
   return (
     <PnWizard
       title={
-        <Typography fontSize="28px" fontWeight={700}>
+        <Typography component="h1" fontSize="28px" fontWeight={700}>
           {title}
         </Typography>
       }
@@ -91,6 +91,7 @@ const DigitalContactManagement: React.FC = () => {
         },
         feedback: {
           title: t(`legal-contacts.sercq-send-wizard.feedback.title-transfer`),
+          titleComponent: 'h1',
           buttonText: t('legal-contacts.sercq-send-wizard.feedback.go-to-contacts'),
           onClick: () => navigate(RECAPITI),
         },

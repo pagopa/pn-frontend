@@ -89,6 +89,7 @@ const TppLanding: React.FC = () => {
             <Stack direction="column" padding={3} spacing={3} sx={{ flex: { md: 1 } }}>
               <Typography
                 variant="h5"
+                component="h1"
                 fontWeight={700}
                 data-testid="tppLandingTitle"
                 whiteSpace="pre-line"
@@ -118,7 +119,7 @@ const TppLanding: React.FC = () => {
           sx={{ maxWidth: { md: '900px' }, mx: { md: 'auto' }, width: { md: '100%' } }}
           data-testid="faqSection"
         >
-          <Typography variant="h6" fontWeight={700} mb={2} data-testid="faqTitle">
+          <Typography variant="h6" component="h2" fontWeight={700} mb={2} data-testid="faqTitle">
             {t('faq.title')}
           </Typography>
 

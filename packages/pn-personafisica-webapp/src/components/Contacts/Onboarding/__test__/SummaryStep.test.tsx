@@ -8,11 +8,11 @@ describe('SummaryStep', () => {
   const mockPec = 'test@pec.mock.pagopa.it';
 
   it('renders the SEND summary with email, IO and info alert', () => {
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId, getByRole } = render(
       <SummaryStep mode="send" email={mockEmail} io={IOAllowedValues.ENABLED} />
     );
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 2, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.legal-title-sercq`)).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.courtesy-title`)).toBeInTheDocument();
 

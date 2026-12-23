@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { disableConsoleLogging, fireEvent, render } from '../../../test-utils';
+import { disableConsoleLogging, fireEvent, render, within } from '../../../test-utils';
 import PnWizard from '../PnWizard';
 import PnWizardStep from '../PnWizardStep';
 
@@ -148,7 +148,7 @@ describe('PnWizard Component', () => {
     expect(getByText('Below step content')).toBeInTheDocument();
   });
 
-  it('should render feedback step', () => {
+  it('should render feedback step - custom h1 title', () => {
     const { getByTestId } = render(
       <PnWizard
         activeStep={2}
@@ -157,6 +157,7 @@ describe('PnWizard Component', () => {
         slotsProps={{
           feedback: {
             title: 'Custom title',
+            titleComponent: 'h1',
             content: 'Custom content',
             buttonText: 'Custom button text',
             onClick: vi.fn(),
@@ -170,7 +171,9 @@ describe('PnWizard Component', () => {
 
     const feedbackStep = getByTestId('wizard-feedback-step');
     expect(feedbackStep).toBeInTheDocument();
-    expect(feedbackStep).toHaveTextContent('Custom title');
+    expect(
+      within(feedbackStep).getByRole('heading', { level: 1, name: 'Custom title' })
+    ).toBeInTheDocument();
     expect(feedbackStep).toHaveTextContent('Custom content');
     expect(feedbackStep).toHaveTextContent('Custom button text');
   });
@@ -187,7 +190,7 @@ describe('PnWizard Component', () => {
     expect(feedbackStep).not.toBeInTheDocument();
   });
 
-  it('should render custom feedback step', () => {
+  it('should render custom feedback step - default h4 title', () => {
     const customFeedbackFn = vi.fn();
 
     const { getByTestId } = render(
@@ -211,8 +214,9 @@ describe('PnWizard Component', () => {
     const feedbackStep = getByTestId('wizard-feedback-step');
     expect(feedbackStep).toBeInTheDocument();
 
-    const title = getByTestId('wizard-feedback-title');
-    expect(title).toHaveTextContent('Custom title');
+    expect(
+      within(feedbackStep).getByRole('heading', { level: 4, name: 'Custom title' })
+    ).toBeInTheDocument();
     const button = getByTestId('wizard-feedback-button');
     expect(button).toHaveTextContent('Custom button text');
     fireEvent.click(button);
