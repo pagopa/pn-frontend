@@ -209,6 +209,24 @@ describe('App', () => {
     expect(assignFn).toHaveBeenCalledWith(DASHBOARD(userResponse.organization.id, 'it'));
   });
 
+  it('opens SelfCare assistance page for logged users', async () => {
+    vi.stubGlobal('location', { href: '' });
+    apiMock.onGet(PRODUCTS_URL).reply(200, productsDTO);
+    await act(async () => render(<App />, { preloadedState: loggedState() }));
+    fireEvent.click(screen.getAllByRole('button', { name: /^Assistenza$/i })[0]);
+    const { SELFCARE_BASE_URL, SELFCARE_SEND_PROD_ID } = getConfiguration();
+    expect(window.location.href).toContain(
+      `${SELFCARE_BASE_URL}/assistenza?productId=${SELFCARE_SEND_PROD_ID}`
+    );
+  });
+
+  it('opens mailto for assistance when user is not logged', async () => {
+    vi.stubGlobal('location', { href: '' });
+    await act(async () => render(<App />));
+    fireEvent.click(screen.getAllByRole('button', { name: /^Assistenza$/i })[0]);
+    expect(window.location.href).toBe(`mailto:${getConfiguration().PAGOPA_HELP_EMAIL}`);
+  });
+
   it('shows the products of the institution in the products switch', async () => {
     apiMock.onGet(PRODUCTS_URL).reply(200, productsDTO);
     const assignFn = vi.fn();

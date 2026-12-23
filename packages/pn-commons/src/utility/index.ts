@@ -51,6 +51,7 @@ export { filtersApplied, getValidValue, sortArray } from './genericFunctions.uti
 export { formatIun, INFORMAL_IUN_regex, IUN_regex, LEGAL_IUN_regex } from './iun.utility';
 export { lazyRetry } from './lazyRetry.utility';
 export { initLocalization, initLocalizationExists } from './localization.utility';
+export { performLogout, resetLogoutLock } from './logout.utility';
 export {
   koError,
   superProperty,

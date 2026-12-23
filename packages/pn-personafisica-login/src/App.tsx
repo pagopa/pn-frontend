@@ -22,14 +22,14 @@ const App = () => {
     callback: () => console.log(`v${APP_VERSION}`),
   });
 
-  const { t, i18n } = useTranslation(['common']);
+  const { i18n } = useTranslation(['common']);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     if (!isInitialized) {
       setIsInitialized(true);
       // init localization
-      initLocalization((namespace, path, data) => t(path, { ns: namespace, ...data }));
+      initLocalization((namespace, path, data) => i18n.t(path, { ns: namespace, ...data }));
       initLocalizationExists((namespace, path) => i18n.exists(path, { ns: namespace }));
     }
   }, [isInitialized]);

@@ -14,8 +14,10 @@ import {
   ResponseEventDispatcher,
   SideMenu,
   SideMenuItem,
+  addParamToUrl,
   initLocalization,
   initLocalizationExists,
+  performLogout,
 } from '@pagopa-pn/pn-commons';
 import { MIButton, PartyEntity } from '@pagopa/mui-italia';
 
@@ -26,18 +28,19 @@ import * as routes from './navigation/routes.const';
 import { apiLogout, getProductsOfInstitution } from './redux/auth/actions';
 import { authSelectors, resetState } from './redux/auth/reducers';
 import { useAppDispatch, useAppSelector } from './redux/hooks';
+import { RootState } from './redux/store';
 import { getConfiguration } from './services/configuration.service';
 import { getProductsList, selfcareMenuItems } from './utility/menu.utility';
 
 const App = () => {
-  const { t, i18n } = useTranslation(['common']);
+  const { i18n } = useTranslation(['common']);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     if (!isInitialized) {
       setIsInitialized(true);
       // init localization
-      initLocalization((namespace, path, data) => t(path, { ns: namespace, ...data }));
+      initLocalization((namespace, path, data) => i18n.t(path, { ns: namespace, ...data }));
       initLocalizationExists((namespace, path) => i18n.exists(path, { ns: namespace }));
     }
   }, [isInitialized]);
@@ -56,7 +59,9 @@ const ActualApp = () => {
     SERCQ_SERVICE_STATEMENT_LINK,
     PAGOPA_HELP_EMAIL,
     SELFCARE_SEND_PROD_ID,
+    SELFCARE_BASE_URL,
   } = getConfiguration();
+  const lastError = useAppSelector((state: RootState) => state.appState.lastError);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
   const { sessionToken, organization } = loggedUser;
@@ -113,8 +118,13 @@ const ActualApp = () => {
   }, [sessionToken, organization.id]);
 
   const handleAssistanceClick = () => {
+    const url = addParamToUrl(
+      `${SELFCARE_BASE_URL}/assistenza?productId=${productId}`,
+      'data',
+      JSON.stringify(lastError)
+    );
     /* eslint-disable-next-line functional/immutable-data */
-    window.location.href = `mailto:${PAGOPA_HELP_EMAIL}`;
+    window.location.href = sessionToken ? url : `mailto:${PAGOPA_HELP_EMAIL}`;
   };
 
   const changeLanguageHandler = async (langCode: string) => {
@@ -125,12 +135,17 @@ const ActualApp = () => {
     setIsLogoutModalOpen(true);
   };
 
-  const performLogout = async () => {
-    await dispatch(apiLogout(sessionToken));
-    dispatch(resetState());
-    goToSelfcareLogout();
-    setIsLogoutModalOpen(false);
-  };
+  const confirmLogout = () =>
+    performLogout({
+      sessionToken,
+      exp: loggedUser.desired_exp,
+      callLogoutApi: (token) => dispatch(apiLogout(token)),
+      onLogoutCompleted: () => {
+        dispatch(resetState());
+        goToSelfcareLogout();
+        setIsLogoutModalOpen(false);
+      },
+    });
 
   const { pathname } = useLocation();
   const rootPath = pathname.split('/')[1] ? `/${pathname.split('/')[1]}` : '/';
@@ -167,7 +182,7 @@ const ActualApp = () => {
             >
               {t('button.annulla')}
             </MIButton>
-            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={confirmLogout}>
               {t('header.logout')}
             </MIButton>
           </PnDialogActions>
