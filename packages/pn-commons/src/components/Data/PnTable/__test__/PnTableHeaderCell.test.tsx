@@ -29,6 +29,37 @@ describe('PnTableHeaderCell', () => {
     expect(sortBtn).not.toBeInTheDocument();
   });
 
+  it('hides the label visually when hideLabel is set', () => {
+    const { getByText } = render(
+      <PnTableHeaderCell columnId={'mock-column-id'} testId="headerCell" hideLabel>
+        mock-column-label
+      </PnTableHeaderCell>
+    );
+    const label = getByText('mock-column-label');
+    expect(label.tagName).toBe('SPAN');
+    expect(label).toHaveStyle({ position: 'absolute', width: '1px', height: '1px' });
+  });
+
+  it('hides the label visually when hideLabel is set on a sortable column', () => {
+    const { getByText, getByRole } = render(
+      <PnTableHeaderCell
+        sort={mockSort}
+        columnId={'mock-column-id'}
+        sortable
+        hideLabel
+        testId="headerCell"
+      >
+        mock-column-label
+      </PnTableHeaderCell>
+    );
+    const label = getByText('mock-column-label');
+    expect(label.tagName).toBe('SPAN');
+    expect(label).toHaveStyle({ position: 'absolute', width: '1px', height: '1px' });
+    const sortBtn = getByRole('button', { name: /mock-column-label/ });
+    expect(sortBtn).toHaveAttribute('data-testid', 'headerCell.sort.mock-column-id');
+    expect(sortBtn).toContainElement(label);
+  });
+
   it('sort', () => {
     const { getByTestId } = render(
       <PnTableHeaderCell
