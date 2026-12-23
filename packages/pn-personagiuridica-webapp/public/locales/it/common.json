@@ -163,7 +163,8 @@
     "product": {
       "notification-platform": "SEND - Servizio Notifiche Digitali",
       "organization-dashboard": "La tua impresa"
-    }
+    },
+    "skip-to-main-content": "Vai al contenuto principale"
   },
   "inactivity": {
     "action": "Mantieni l’accesso",
