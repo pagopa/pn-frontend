@@ -20,6 +20,7 @@ import {
   errorFactoryManager,
   initLocalization,
   initLocalizationExists,
+  performLogout,
   useHasPermissions,
   useMultiEvent,
   useTracking,
@@ -53,17 +54,17 @@ import showLayoutParts from './utility/layout.utility';
 // Cfr. comment in packages/pn-personafisica-webapp/src/App.tsx
 // --------------------
 const App = () => {
-  const { t, i18n } = useTranslation(['common', 'notifiche']);
+  const { i18n } = useTranslation(['common', 'notifiche']);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     if (!isInitialized) {
       setIsInitialized(true);
       // init localization
-      initLocalization((namespace, path, data) => t(path, { ns: namespace, ...data }));
+      initLocalization((namespace, path, data) => i18n.t(path, { ns: namespace, ...data }));
       initLocalizationExists((namespace, path) => i18n.exists(path, { ns: namespace }));
       // eslint-disable-next-line functional/immutable-data
-      errorFactoryManager.factory = new PGAppErrorFactory((path, ns) => t(path, { ns }));
+      errorFactoryManager.factory = new PGAppErrorFactory((path, ns) => i18n.t(path, { ns }));
     }
   }, [isInitialized]);
 
@@ -255,12 +256,17 @@ const ActualApp = () => {
     });
   };
 
-  const performLogout = async () => {
-    await dispatch(apiLogout(loggedUser.sessionToken));
-    dispatch(resetState());
-    goToLoginPortal();
-    setOpenModal(false);
-  };
+  const confirmLogout = () =>
+    performLogout({
+      sessionToken: loggedUser.sessionToken,
+      exp: loggedUser.desired_exp,
+      callLogoutApi: (token) => dispatch(apiLogout(token)),
+      onLogoutCompleted: () => {
+        dispatch(resetState());
+        goToLoginPortal();
+        setOpenModal(false);
+      },
+    });
 
   return (
     <>
@@ -292,7 +298,7 @@ const ActualApp = () => {
             <MIButton id="cancelButton" variant="outlined" onClick={() => setOpenModal(false)}>
               {t('button.annulla')}
             </MIButton>
-            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={confirmLogout}>
               {t('header.logout')}
             </MIButton>
           </PnDialogActions>

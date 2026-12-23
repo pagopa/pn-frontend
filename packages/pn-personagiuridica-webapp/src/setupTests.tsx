@@ -5,7 +5,7 @@
 import { ReactNode } from 'react';
 import { vi } from 'vitest';
 
-import { Configuration } from '@pagopa-pn/pn-commons';
+import { Configuration, resetLogoutLock } from '@pagopa-pn/pn-commons';
 import '@testing-library/jest-dom';
 
 import { initAxiosClients } from './api/apiClients';
@@ -28,6 +28,13 @@ console.warn = (...args) => {
 
 export const mockLanguageConfig = {
   current: 'it',
+};
+
+const mockedT = (str: string, options?: { defaultValue: any }) => {
+  if (Array.isArray(options?.defaultValue)) {
+    return [str];
+  }
+  return str;
 };
 
 beforeAll(async () => {
@@ -73,15 +80,11 @@ beforeAll(async () => {
   vi.mock('react-i18next', () => ({
     // this mock makes sure any components using the translate hook can use it without a warning being shown
     useTranslation: () => ({
-      t: (str: string, options?: { defaultValue: any }) => {
-        if (Array.isArray(options?.defaultValue)) {
-          return [str];
-        }
-        return str;
-      },
+      t: mockedT,
       i18n: {
         language: mockLanguageConfig.current,
         changeLanguage: () => new Promise(() => {}),
+        t: mockedT,
       },
     }),
     Trans: (props: { i18nKey: string; components?: Array<ReactNode> }) => (
@@ -94,4 +97,9 @@ beforeAll(async () => {
       init: () => {},
     },
   }));
+});
+
+// the logout procedure runs only once per page (it ends with a full page redirect): reset it before each test
+beforeEach(() => {
+  resetLogoutLock();
 });
