@@ -1,3 +1,4 @@
+import { TFunction } from 'i18next';
 import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -27,13 +28,10 @@ const HowItWorksContactWizard: React.FC<Props> = ({ goToNextStep, setShowPecWiza
   const { defaultPECAddress } = useAppSelector(contactsSelectors.selectAddresses);
   const { IS_DOD_ENABLED } = getConfiguration();
 
-  const sercqSendInfoList: Array<{ title: string; description: string }> = t(
-    'legal-contacts.sercq-send-wizard.step_1.info-list',
-    {
-      returnObjects: true,
-      defaultValue: [],
-    }
-  );
+  const sercqSendInfoList = t('legal-contacts.sercq-send-wizard.step_1.info-list', {
+    returnObjects: true,
+    defaultValue: [],
+  }) as Array<{ title: string; description: string }>;
 
   return (
     <Box data-testid="sercqSendContactWizard">
@@ -70,7 +68,7 @@ const HowItWorksContactWizard: React.FC<Props> = ({ goToNextStep, setShowPecWiza
                       <Trans
                         i18nKey={item.description}
                         ns="recapiti"
-                        t={(s: string) => s}
+                        t={((s: string) => s) as TFunction}
                         components={[
                           <MIButton
                             variant="text"
