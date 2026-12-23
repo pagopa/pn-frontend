@@ -18,7 +18,7 @@ describe('DigitalContactManagement', () => {
   });
 
   it('render the component when PEC is enabled', () => {
-    const { container } = render(<DigitalContactManagement />, {
+    const { container, getByRole } = render(<DigitalContactManagement />, {
       preloadedState: {
         contactsState: {
           digitalAddresses,
@@ -30,7 +30,7 @@ describe('DigitalContactManagement', () => {
       (addr) => addr.addressType === AddressType.LEGAL && addr.senderId === 'default'
     )!.value;
 
-    expect(container).toHaveTextContent(`${lblPrefix}.title`);
+    expect(getByRole('heading', { level: 1, name: `${lblPrefix}.title` })).toBeInTheDocument();
     expect(container).toHaveTextContent(pecValue);
 
     expect(container).toHaveTextContent('status.active');

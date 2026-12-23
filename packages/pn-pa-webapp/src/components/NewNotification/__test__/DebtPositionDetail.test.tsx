@@ -37,6 +37,9 @@ describe('DebtPositionDetail Component', () => {
       );
 
       const paymentChoiceBox = await waitFor(() => getByTestId('debtPositionDetailForm'));
+      expect(
+        within(paymentChoiceBox).getByRole('heading', { level: 2, name: 'title' })
+      ).toBeInTheDocument();
       expect(paymentChoiceBox).toHaveTextContent('back-to-debt-position');
       expect(paymentChoiceBox).toHaveTextContent('notification-fee.title');
       await testRadio(paymentChoiceBox, 'notificationFeePolicy', [

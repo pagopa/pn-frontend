@@ -16,7 +16,7 @@ const sercqSendDefault = digitalAddressesSercq.find(
 
 describe('NotificationCostBanner component', () => {
   it('deliveryOutcome null - dd domicile not active - can manage contacts', () => {
-    const { container, getByTestId, getByText, testStore, router } = render(
+    const { container, getByTestId, getByText, queryByRole, testStore, router } = render(
       <NotificationCostBanner deliveryOutcome={null} canManageContacts={true} />,
       {
         preloadedState: {
@@ -29,6 +29,7 @@ describe('NotificationCostBanner component', () => {
     expect(banner).toBeInTheDocument();
 
     expect(container).toHaveTextContent('notification-cost-banner.viewed.title');
+    expect(queryByRole('heading')).not.toBeInTheDocument();
     expect(container).toHaveTextContent('notification-cost-banner.viewed.message');
     expect(container).toHaveTextContent('notification-cost-banner.enable-sercq.message.default');
 

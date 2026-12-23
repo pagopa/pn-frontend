@@ -100,6 +100,9 @@ describe('PaymentMethods Component', () => {
     // First recipient - debt position PAGOPA
     const firstRecipientPaymentBox = getByTestId(`${newNotification.recipients[0].taxId}-payments`);
     expect(firstRecipientPaymentBox).toBeInTheDocument();
+    expect(
+      within(firstRecipientPaymentBox).getByRole('heading', { level: 2, name: /payment-models/ })
+    ).toBeInTheDocument();
 
     const pagoPaBoxes1 = getAllByTestId(
       `${newNotification.recipients[0].taxId}-pagopa-payment-box`

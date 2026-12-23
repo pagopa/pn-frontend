@@ -175,7 +175,12 @@ const PecContactWizard: React.FC<Props> = ({
     <>
       <PnWizard
         title={
-          <Typography fontSize="28px" fontWeight={700} data-testid="pec-wizard-title">
+          <Typography
+            component="h1"
+            fontSize="28px"
+            fontWeight={700}
+            data-testid="pec-wizard-title"
+          >
             {t(`legal-contacts.pec-contact-wizard.title${isTransferring ? '-transfer' : ''}`)}
           </Typography>
         }
@@ -202,6 +207,7 @@ const PecContactWizard: React.FC<Props> = ({
           },
           feedback: {
             title: t(feedbackTitleLabel),
+            titleComponent: 'h1',
             content: t(feedbackContentLabel),
             buttonText: t('button.understand', { ns: 'common' }),
             onClick: handleCloseFeedbackStep,
@@ -218,7 +224,7 @@ const PecContactWizard: React.FC<Props> = ({
         }}
       >
         <PnWizardStep>
-          <Typography fontSize="22px" fontWeight={700} mb={{ xs: 2, lg: 3 }}>
+          <Typography component="h2" fontSize="22px" fontWeight={700} mb={{ xs: 2, lg: 3 }}>
             {t('legal-contacts.pec-contact-wizard.content-title')}
           </Typography>
 

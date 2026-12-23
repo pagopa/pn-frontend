@@ -31,7 +31,7 @@ describe('PecStep', () => {
 
     const { getByText, getByLabelText, getByRole } = render(<PecStep {...props} />);
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 2, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.description`)).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.label-choose-address`)).toBeInTheDocument();
     expect(getByLabelText(`${labelPrefix}.input-label`)).toBeInTheDocument();
@@ -86,7 +86,7 @@ describe('PecStep', () => {
   it('renders the PEC pending content when the PEC is in activation and value is not available', () => {
     const props = createProps();
 
-    const { getByText, queryByRole, queryByText } = render(
+    const { getByText, getByRole, queryByRole, queryByText } = render(
       <PecStep
         {...props}
         pec={{
@@ -97,7 +97,9 @@ describe('PecStep', () => {
       />
     );
 
-    expect(getByText(`${labelPrefix}.pending.title`)).toBeInTheDocument();
+    expect(
+      getByRole('heading', { level: 2, name: `${labelPrefix}.pending.title` })
+    ).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.pending.description`)).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.pending.badge`)).toBeInTheDocument();
 

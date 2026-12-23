@@ -38,7 +38,7 @@ describe('EmailStep', () => {
 
     const { getByText, getByLabelText, getByRole, queryByRole } = render(<EmailStep {...props} />);
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 2, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.description`)).toBeInTheDocument();
     expect(getByLabelText(`${labelPrefix}.input-label`)).toBeInTheDocument();
     expect(getByRole('button', { name: `${labelPrefix}.verify-cta` })).toBeInTheDocument();
@@ -158,7 +158,9 @@ describe('EmailStep', () => {
       <EmailStep {...props} value={mockEmail} alreadySet />
     );
 
-    expect(getByText(`${labelPrefix}.title-existing`)).toBeInTheDocument();
+    expect(
+      getByRole('heading', { level: 2, name: `${labelPrefix}.title-existing` })
+    ).toBeInTheDocument();
     expect(getByText(mockEmail)).toBeInTheDocument();
     const editButton = getByRole('button', {
       name: 'button.modifica',
