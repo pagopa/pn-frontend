@@ -3,7 +3,7 @@ import { Email } from '@mui/icons-material';
 import { loggedUser, productsList } from '../../../__mocks__/User.mock';
 import SideMenu from '../../../components/SideMenu/SideMenu';
 import { SideMenuItem } from '../../../models/SideMenuItem';
-import { render } from '../../../test-utils';
+import { fireEvent, render } from '../../../test-utils';
 import Layout from '../Layout';
 
 const menuItems: Array<SideMenuItem> = [
@@ -49,5 +49,22 @@ describe('Layout Component', () => {
     // check for layout children
     const mockedChildren = getByTestId('mockedChild');
     expect(mockedChildren).toHaveTextContent(/Mocked Child/i);
+  });
+
+  it('the main content can be reached by the "skip to main content" link', () => {
+    const { getByRole } = render(
+      <Layout
+        currentLanguage={'it'}
+        productsList={productsList}
+        loggedUser={loggedUser}
+        accessibilityLink="link-test"
+        sercqServiceStatementLink="sercq-service-statement-link.it"
+      >
+        <div>Mocked Child</div>
+      </Layout>
+    );
+    const skipLink = getByRole('link', { name: 'Vai al contenuto principale' });
+    fireEvent.click(skipLink);
+    expect(getByRole('main')).toHaveFocus();
   });
 });
