@@ -126,6 +126,57 @@ describe('Footer Component', () => {
     });
   });
 
+  it('announces the language change', async () => {
+    const onLanguageChanged = vi.fn();
+    const { getByRole, rerender } = render(
+      <Footer
+        loggedUser={true}
+        currentLanguage="it"
+        onLanguageChanged={onLanguageChanged}
+        accessibilityLink={accessibilityLink}
+        sercqServiceStatementLink={sercqServiceStatementLink}
+      />
+    );
+    const status = getByRole('status');
+    expect(status).toBeEmptyDOMElement();
+    // select a language - we assume that the languages array has at least a length of 2
+    const languageCode = Object.keys(LANGUAGES)[1] as LangCode;
+    fireEvent.click(getByRole('button'));
+    fireEvent.click(screen.getByRole('presentation').querySelectorAll('ul li')[1]);
+    expect(onLanguageChanged).toHaveBeenCalledWith(languageCode);
+    // nothing is announced until the page is in the new language
+    expect(status).toBeEmptyDOMElement();
+    // simulate rerendering due to language change
+    rerender(
+      <Footer
+        loggedUser={true}
+        currentLanguage={languageCode}
+        onLanguageChanged={onLanguageChanged}
+        accessibilityLink={accessibilityLink}
+        sercqServiceStatementLink={sercqServiceStatementLink}
+      />
+    );
+    const languageLabel = (LANGUAGES[languageCode] as LangLabels)[languageCode];
+    await waitFor(() => {
+      expect(status).toHaveTextContent(`Lingua cambiata: ${languageLabel}`);
+    });
+  });
+
+  it('does not announce anything if the language is not changed', () => {
+    const { getByRole } = render(
+      <Footer
+        loggedUser={true}
+        currentLanguage="it"
+        accessibilityLink={accessibilityLink}
+        sercqServiceStatementLink={sercqServiceStatementLink}
+      />
+    );
+    // select the current language
+    fireEvent.click(getByRole('button'));
+    fireEvent.click(screen.getByRole('presentation').querySelectorAll('ul li')[0]);
+    expect(getByRole('status')).toBeEmptyDOMElement();
+  });
+
   it('check language when sessionStorage is initially set', async () => {
     // we assume that the languages array has at least a length of 4
     const languageCode = Object.keys(LANGUAGES)[3] as keyof Languages;
