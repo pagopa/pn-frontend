@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Box } from '@mui/material';
 import {
   APP_VERSION,
+  PageTitleAnnouncer,
   initLocalization,
   initLocalizationExists,
   useMultiEvent,
@@ -36,6 +37,7 @@ const App = () => {
 
   return isInitialized ? (
     <>
+      <PageTitleAnnouncer />
       <Router />
       <Box onClick={clickVersion} sx={{ height: '5px', background: 'white' }}></Box>
     </>

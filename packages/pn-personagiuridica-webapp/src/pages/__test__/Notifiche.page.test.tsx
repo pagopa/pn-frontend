@@ -2,6 +2,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { vi } from 'vitest';
 
 import {
+  A11yMessageAnnouncer,
   AppResponseMessage,
   ResponseEventDispatcher,
   formatDate,
@@ -41,6 +42,12 @@ describe('Notifiche Page ', () => {
   const notificationsDelegatedPath = `/bff/v1/notifications/received/delegated?startDate=${encodeURIComponent(
     formatToTimezoneString(tenYearsAgo)
   )}&endDate=${encodeURIComponent(formatToTimezoneString(today))}&size=10`;
+
+  // the result of a search is announced 800ms after the end of the loading
+  const waitForAnnouncement = () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    });
 
   beforeAll(() => {
     mock = new MockAdapter(apiClient);
@@ -134,6 +141,27 @@ describe('Notifiche Page ', () => {
       expect(mock.history.get[2].url).toContain('/bff/v1/notifications/received');
     });
     expect(result.container).not.toHaveTextContent(/empty-state.filtered/);
+  });
+
+  it('announces the result of a new search, not the one shown when the page is opened', async () => {
+    mock.onGet(/notifications/).reply(200, notificationsDTO);
+    await act(async () => {
+      result = render(
+        <>
+          <A11yMessageAnnouncer />
+          <Notifiche />
+        </>
+      );
+    });
+    await waitForAnnouncement();
+    expect(screen.queryByText(/filters.loading_completed/)).not.toBeInTheDocument();
+
+    // change size
+    fireEvent.click(result.getByTestId('itemsPerPageSelector').querySelector('button')!);
+    fireEvent.click(screen.getAllByRole('menuitem')[1]);
+    await waitFor(() => expect(mock.history.get).toHaveLength(2));
+    await waitForAnnouncement();
+    expect(screen.getByText(/filters.loading_completed_with_results/)).toBeInTheDocument();
   });
 
   it('change pagination', async () => {

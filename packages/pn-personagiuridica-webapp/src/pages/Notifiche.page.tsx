@@ -52,6 +52,8 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
   const { t } = useTranslation(['notifiche']);
   const [pageReady, setPageReady] = useState(false);
   const domicileBannerTypeRef = useRef('');
+  const isLoadingStarted = useRef(false);
+  const isFirstLoading = useRef(true);
   const filterNotificationsRef = useRef<{
     filtersApplied: boolean;
     cleanFilters: () => void;
@@ -232,9 +234,21 @@ const Notifiche = ({ isDelegatedPage = false }: Props) => {
     fetchNotifications();
   }, [fetchNotifications, isDelegatedPage, filters, dispatch, storedIsDelegatedPage]);
 
-  // Announce every time loading goes from true -> false
+  // Announce every time loading goes from true -> false, except for the first loading: when the
+  // page is opened screen readers already announce its title and the two messages would overlap
   useEffect(() => {
     if (loading) {
+      // eslint-disable-next-line functional/immutable-data
+      isLoadingStarted.current = true;
+      return;
+    }
+    // loading is false also when the page is rendered for the first time, before the API call
+    if (!isLoadingStarted.current) {
+      return;
+    }
+    if (isFirstLoading.current) {
+      // eslint-disable-next-line functional/immutable-data
+      isFirstLoading.current = false;
       return;
     }
 

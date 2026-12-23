@@ -89,6 +89,7 @@ const TppLanding: React.FC = () => {
             <Stack direction="column" padding={3} spacing={3} sx={{ flex: { md: 1 } }}>
               <Typography
                 variant="h5"
+                component="h1"
                 fontWeight={700}
                 data-testid="tppLandingTitle"
                 whiteSpace="pre-line"

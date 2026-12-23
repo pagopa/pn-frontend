@@ -110,6 +110,7 @@ const PnWizard: React.FC<Props> = ({
           <Typography
             data-testid="wizard-feedback-title"
             variant="h4"
+            component="h1"
             color="text.primary"
             sx={{ mt: 4, mb: 1, mx: '0px auto' }}
           >
@@ -150,7 +151,13 @@ const PnWizard: React.FC<Props> = ({
         >
           {getLocalizedOrDefaultLabel('common', 'button.exit', 'Esci')}
         </ExitButton>
-        <Box sx={{ mt: 2, mb: 3 }} data-testid="wizard-title">
+        <Box
+          // the wizard title is the main title of the page (level 1 heading)
+          role="heading"
+          aria-level={1}
+          sx={{ mt: 2, mb: 3 }}
+          data-testid="wizard-title"
+        >
           {title}
         </Box>
 

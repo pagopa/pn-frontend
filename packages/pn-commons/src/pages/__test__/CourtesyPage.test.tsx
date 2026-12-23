@@ -20,6 +20,12 @@ describe('test CourtesyPage component', () => {
     expect(container).toHaveTextContent(/test subtitle/i);
   });
 
+  it('renders the title as the main heading of the page and announces it', () => {
+    const { getByRole } = render(<CourtesyPage title="Delega creata" />);
+    // the page is replaced without a navigation: the focus moves to its title
+    expect(getByRole('heading', { level: 1, name: 'Delega creata' })).toHaveFocus();
+  });
+
   it('clicks on the action button', () => {
     const { getByText } = render(
       <CourtesyPage

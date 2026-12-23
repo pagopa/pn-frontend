@@ -47,6 +47,8 @@ const Notifiche = () => {
   const { mandateId } = useParams();
   const [pageReady, setPageReady] = useState(false);
   const domicileBannerTypeRef = useRef('');
+  const isLoadingStarted = useRef(false);
+  const isFirstLoading = useRef(true);
   const filterNotificationsRef = useRef<{
     filtersApplied: boolean;
     cleanFilters: () => void;
@@ -152,6 +154,9 @@ const Notifiche = () => {
     if (isFirstSearch) {
       dispatch(setFirstSearch(false));
       if (!mandateId) {
+        // the notifications were loaded before opening the page: the next loading is a new search
+        // eslint-disable-next-line functional/immutable-data
+        isFirstLoading.current = false;
         setPageReady(true);
         PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_YOUR_NOTIFICATIONS, {
           notifications,
@@ -165,9 +170,21 @@ const Notifiche = () => {
     fetchNotifications();
   }, [fetchNotifications, mandateId]);
 
-  // Announce every time loading goes from true -> false
+  // Announce every time loading goes from true -> false, except for the first loading: when the
+  // page is opened screen readers already announce its title and the two messages would overlap
   useEffect(() => {
     if (loading) {
+      // eslint-disable-next-line functional/immutable-data
+      isLoadingStarted.current = true;
+      return;
+    }
+    // loading is false also when the page is rendered for the first time, before the API call
+    if (!isLoadingStarted.current) {
+      return;
+    }
+    if (isFirstLoading.current) {
+      // eslint-disable-next-line functional/immutable-data
+      isFirstLoading.current = false;
       return;
     }
 
