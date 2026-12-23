@@ -1,3 +1,4 @@
+import { TFunction } from 'i18next';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -36,15 +37,13 @@ const IOContactWizard: React.FC<Props> = ({ goToNextStep }) => {
   const { defaultAPPIOAddress, legalAddresses } = useAppSelector(contactsSelectors.selectAddresses);
   const isMobile = useIsMobile('sm');
 
-  const isIOEnabled = useMemo(
-    () => defaultAPPIOAddress && defaultAPPIOAddress.value === IOAllowedValues.ENABLED,
-    []
-  );
+  const isIOEnabled = useMemo(() => defaultAPPIOAddress?.value === IOAllowedValues.ENABLED, []);
 
-  const sercqSendIoList: Array<string> = t('legal-contacts.sercq-send-wizard.step_2.io-list', {
+  const sercqSendIoList = t('legal-contacts.sercq-send-wizard.step_2.io-list', {
+    returnObjects: true,
     defaultValue: [],
     ns: 'recapiti',
-  });
+  }) as Array<string>;
 
   const handleConfirmIOActivation = () => {
     PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_ADD_SERCQ_SEND_CONNECT_IO_UX_CONVERSION);
@@ -158,7 +157,7 @@ const IOContactWizard: React.FC<Props> = ({ goToNextStep }) => {
             <ListItem key={index} sx={{ display: 'list-item' }} disablePadding>
               <ListItemText disableTypography>
                 <Typography variant="body2" fontSize="16px">
-                  <Trans i18nKey={item} t={(s: string) => s} />
+                  <Trans i18nKey={item} t={((s: string) => s) as TFunction} />
                 </Typography>
               </ListItemText>
             </ListItem>
