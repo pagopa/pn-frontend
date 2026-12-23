@@ -29,6 +29,7 @@ import {
   errorFactoryManager,
   initLocalization,
   initLocalizationExists,
+  performLogout,
   useMultiEvent,
   useTracking,
 } from '@pagopa-pn/pn-commons';
@@ -50,7 +51,6 @@ import { getConfiguration } from './services/configuration.service';
 import { PFAppErrorFactory } from './utility/AppError/PFAppErrorFactory';
 import PFEventStrategyFactory from './utility/MixpanelUtils/PFEventStrategyFactory';
 import showLayoutParts from './utility/layout.utility';
-import './utility/onetrust';
 
 // TODO: get products list from be (?)
 const productsList: Array<ProductEntity> = [
@@ -273,13 +273,18 @@ const App = () => {
     });
   };
 
-  const performLogout = async () => {
-    await dispatch(apiLogout(loggedUser.sessionToken));
-    dispatch(resetUserState());
-    dispatch(resetGeneralState());
-    goToLoginPortal();
-    setOpenModal(false);
-  };
+  const confirmLogout = () =>
+    performLogout({
+      sessionToken: loggedUser.sessionToken,
+      exp: loggedUser.exp,
+      callLogoutApi: (token) => dispatch(apiLogout(token)),
+      onLogoutCompleted: () => {
+        dispatch(resetUserState());
+        dispatch(resetGeneralState());
+        goToLoginPortal();
+        setOpenModal(false);
+      },
+    });
 
   useEffect(() => {
     if (sessionToken !== '') {
@@ -339,7 +344,7 @@ const App = () => {
             <MIButton id="cancelButton" variant="outlined" onClick={() => setOpenModal(false)}>
               {t('button.annulla')}
             </MIButton>
-            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={confirmLogout}>
               {t('header.logout')}
             </MIButton>
           </PnDialogActions>

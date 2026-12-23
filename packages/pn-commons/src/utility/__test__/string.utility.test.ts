@@ -45,45 +45,45 @@ describe('dataRegex.name', () => {
   const valid = [
     'Nome Cognome',
     "Nome D'Apostrofo",
-    'Müller',         // tedesco: umlaut
-    'François',       // francese: cedilla
-    'Šimun',          // ceco: háček
-    'Maša',           // rumeno/slavo: Š
-    'José',           // spagnolo: accento acuto
-    'O\'Brien',       // irlandese: apostrofo
-    'Smith-Jones',    // trattino
-    'Name123',        // cifre
-    'St. John',       // punto
-    'Nome, Cognome', // virgola
-    'name,cognome',   // virgola senza spazio
-    'Łukasz',         // polacco: Ł
-    'Ångström',       // svedese: Å
-    'Ñoño',           // spagnolo: tilde
-    'Žan',            // sloveno: Ž
-    'Αλέξης',         // greco
-    'Иван',           // cirillico
+    'Nomeü Cognomeü',
+    'Nomeç Cognomeç',
+    'Šnome',
+    'Nomeša',
+    'Nomé',
+    "D'Esempio",
+    'Nome-Cognome',
+    'Nome123',
+    'Nom. Cognome',
+    'Nome, Cognome',
+    'nome,cognome',
+    'Łnome',
+    'Ånome',
+    'Ñnomeñ',
+    'Žnome',
+    'Δοκιμή',
+    'Тест',
   ];
 
   const invalid = [
-    'Nome@Cognome',    // @
-    'Name<script>',   // <
-    'Test/Name',      // /
-    'Hello\\World',   // \
-    'Name=Value',     // =
-    'Name!',          // !
-    'Name?',          // ?
-    'Name#tag',       // #
-    'Name$',          // $
-    'Name%20',        // %
-    '(Nome)',        // parentesi
-    '[test]',         // parentesi quadre
-    '{name}',         // parentesi graffe
-    'name_test',      // underscore
-    'name;cognome',   // punto e virgola
-    'name:cognome',   // due punti
-    'name|cognome',   // pipe
-    'name~cognome',   // tilde
-    'name`cognome',   // backtick
+    'Nome@Cognome',
+    'Nome<script>',
+    'Nome/Cognome',
+    'Nome\\Cognome',
+    'Nome=Valore',
+    'Nome!',
+    'Nome?',
+    'Nome#tag',
+    'Nome$',
+    'Nome%20',
+    '(Nome)',
+    '[nome]',
+    '{nome}',
+    'nome_cognome',
+    'nome;cognome',
+    'nome:cognome',
+    'nome|cognome',
+    'nome~cognome',
+    'nome`cognome',
   ];
 
   it.each(valid)('accetta "%s"', (name) => {
@@ -92,5 +92,19 @@ describe('dataRegex.name', () => {
 
   it.each(invalid)('rifiuta "%s"', (name) => {
     expect(dataRegex.name.test(name)).toBe(false);
+  });
+});
+
+describe('dataRegex.physicalAddress', () => {
+  const valid = ["Via dell'Esempio 12/B", 'Piazza Fittizia Ò 3°', 'Località Prova, km 1.5', ''];
+
+  const invalid = ['Via Fittizia d’Esempio', '12–14', 'Via Fittizia\t5', 'Strada Fittizia€'];
+
+  it.each(valid)('accetta "%s"', (address) => {
+    expect(dataRegex.physicalAddress.test(address)).toBe(true);
+  });
+
+  it.each(invalid)('rifiuta "%s"', (address) => {
+    expect(dataRegex.physicalAddress.test(address)).toBe(false);
   });
 });

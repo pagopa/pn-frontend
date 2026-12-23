@@ -20,6 +20,7 @@ import {
   errorFactoryManager,
   initLocalization,
   initLocalizationExists,
+  performLogout,
   useHasPermissions,
   useMultiEvent,
   useTracking,
@@ -46,7 +47,6 @@ import { PGAppErrorFactory } from './utility/AppError/PGAppErrorFactory';
 import PGEventStrategyFactory from './utility/MixpanelUtils/PGEventStrategyFactory';
 import { mapUserToRole } from './utility/MixpanelUtils/mappers/superPropertyMappers';
 import showLayoutParts from './utility/layout.utility';
-import './utility/onetrust';
 
 // Cfr. PN-6096
 // --------------------
@@ -256,12 +256,17 @@ const ActualApp = () => {
     });
   };
 
-  const performLogout = async () => {
-    await dispatch(apiLogout(loggedUser.sessionToken));
-    dispatch(resetState());
-    goToLoginPortal();
-    setOpenModal(false);
-  };
+  const confirmLogout = () =>
+    performLogout({
+      sessionToken: loggedUser.sessionToken,
+      exp: loggedUser.desired_exp,
+      callLogoutApi: (token) => dispatch(apiLogout(token)),
+      onLogoutCompleted: () => {
+        dispatch(resetState());
+        goToLoginPortal();
+        setOpenModal(false);
+      },
+    });
 
   return (
     <>
@@ -293,7 +298,7 @@ const ActualApp = () => {
             <MIButton id="cancelButton" variant="outlined" onClick={() => setOpenModal(false)}>
               {t('button.annulla')}
             </MIButton>
-            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={confirmLogout}>
               {t('header.logout')}
             </MIButton>
           </PnDialogActions>
