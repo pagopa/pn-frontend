@@ -1992,10 +1992,10 @@
     rxjs "7.8.2"
     tslib "2.8.1"
 
-"@pagopa/mui-italia@2.9.0":
-  version "2.9.0"
-  resolved "https://registry.yarnpkg.com/@pagopa/mui-italia/-/mui-italia-2.9.0.tgz#f24b4ea9c2a10a25c60033d886503e964bc814dc"
-  integrity sha512-dFPgW7jrv3SyE5PUxcYlGgPvDcXJmAHv3PYIIqEmoD6LMl3h6eYWUN7Y/hVezpJ9yUDnabyEQWtouS+VidWlNQ==
+"@pagopa/mui-italia@2.9.1-RC.0":
+  version "2.9.1-RC.0"
+  resolved "https://registry.yarnpkg.com/@pagopa/mui-italia/-/mui-italia-2.9.1-RC.0.tgz#25766accce5d67cc9ceea97c090f5b1acadd231c"
+  integrity sha512-ELUi1OzdbpthzGSFBvcNYtbovvcJn3u3URB5a8wlY5LFls3C1+AnOG3wn28dlzGInyUnKzMHDzaYPv5k4QGOZw==
   dependencies:
     "@fontsource/dm-mono" "^5.3.0"
     "@fontsource/titillium-web" "^4.5.9"

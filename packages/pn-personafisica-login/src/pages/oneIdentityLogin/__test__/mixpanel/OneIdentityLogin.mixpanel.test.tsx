@@ -15,7 +15,7 @@ import OneIdentityLogin from '../../OneIdentityLogin';
 
 vi.mock('../../../../api/OneIdentity/OneIdentity.api', () => ({
   OneIdentityApi: {
-    getIdps: vi.fn().mockResolvedValue([]),
+    getIdps: vi.fn().mockResolvedValue({ idps: [] }),
     authorize: vi.fn().mockResolvedValue({ location: 'https://example.com' }),
   },
 }));
@@ -50,7 +50,7 @@ describe('One Identity Login page - Mixpanel events', () => {
   });
 
   it('fires SEND_IDP_SELECTED when a SPID IDP is selected', async () => {
-    vi.mocked(OneIdentityApi.getIdps).mockResolvedValue(IDPS_MOCK);
+    vi.mocked(OneIdentityApi.getIdps).mockResolvedValue({ idps: IDPS_MOCK });
     const { container } = await act(async () => render(<OneIdentityLogin />));
 
     fireEvent.click(container.querySelector('#spidButton')!);
@@ -71,7 +71,7 @@ describe('One Identity Login page - Mixpanel events', () => {
   });
 
   it('fires SEND_IDP_NOT_AVAILABLE when an unavailable SPID IDP is selected', async () => {
-    vi.mocked(OneIdentityApi.getIdps).mockResolvedValue([{ ...IDPS_MOCK[0], active: false }]);
+    vi.mocked(OneIdentityApi.getIdps).mockResolvedValue({ idps: [{ ...IDPS_MOCK[0], active: false }] });
     const { container } = await act(async () => render(<OneIdentityLogin />));
 
     fireEvent.click(container.querySelector('#spidButton')!);

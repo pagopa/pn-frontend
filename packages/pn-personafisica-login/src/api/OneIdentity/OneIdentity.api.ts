@@ -4,11 +4,29 @@ import { OidcAuthorizeParams, OidcAuthorizeResponse } from '../../models/OneIden
 import { getConfiguration } from '../../services/configuration.service';
 
 export const OneIdentityApi = {
-  getIdps: async (): Promise<Array<IDP>> => {
-    const { ONE_IDENTITY_BASE_URL } = getConfiguration();
-    const response = await fetch(`${ONE_IDENTITY_BASE_URL}/idps`);
+  getIdps: async (): Promise<{ idps: Array<IDP>; displayNames?: Record<string, string> }> => {
+    const { ONE_IDENTITY_BASE_URL, ONE_IDENTITY_CDN_URL } = getConfiguration();
+    const [idps, displayNames] = await Promise.all([
+      fetch(`${ONE_IDENTITY_BASE_URL}/idps`).then((response) => {
+        if (!response.ok) {
+          throw new Error('Error fetching IDPs');
+        }
+        return response.json();
+      }),
+      fetch(`${ONE_IDENTITY_CDN_URL}/assets/idpFriendlyNameList.json`)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return response.json();
+        })
+        .catch(() => {
+          console.warn('Error fetching IDP display names');
+          return undefined;
+        }),
+    ]);
 
-    return response.json() as Promise<Array<IDP>>;
+    return { idps, displayNames };
   },
   authorize: async ({
     entityId,
