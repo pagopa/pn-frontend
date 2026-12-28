@@ -5,7 +5,7 @@ describe('SectionHeading component', () => {
   it('renders the provided children', () => {
     const testText = 'Test Heading Text';
     render(<SectionHeading>{testText}</SectionHeading>);
-    const headingElement = screen.getByText(testText);
+    const headingElement = screen.getByRole('heading', { level: 2, name: testText });
     expect(headingElement).toBeInTheDocument();
   });
 

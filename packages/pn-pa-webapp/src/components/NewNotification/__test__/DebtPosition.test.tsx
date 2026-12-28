@@ -3,7 +3,7 @@ import { vi } from 'vitest';
 import { testRadio } from '@pagopa-pn/pn-commons/src/test-utils';
 
 import { newNotification } from '../../../__mocks__/NewNotification.mock';
-import { fireEvent, render, waitFor } from '../../../__test__/test-utils';
+import { fireEvent, render, waitFor, within } from '../../../__test__/test-utils';
 import { PaymentModel } from '../../../models/NewNotification';
 import DebtPosition from '../DebtPosition';
 
@@ -40,7 +40,9 @@ describe('DebtPosition Component', () => {
     );
     // we wait that the component is correctly rendered
     const paymentChoiceBox = await waitFor(() => getByTestId('payments-type-choice'));
-    expect(paymentChoiceBox).toHaveTextContent('debt-position');
+    expect(
+      within(paymentChoiceBox).getByRole('heading', { level: 2, name: 'debt-position' })
+    ).toBeInTheDocument();
     expect(paymentChoiceBox).toHaveTextContent('which-type-of-payments');
     await testRadio(paymentChoiceBox, 'paymentModel', [
       'radios.pago-pa',

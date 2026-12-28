@@ -208,7 +208,7 @@ const SercqSendContactWizard: React.FC<Props> = ({ goToStep, showIOStep }) => {
 
   return (
     <Box data-testid="sercqSendContactWizard">
-      <Typography variant="h6" fontWeight={700} mb={1}>
+      <Typography component="h2" variant="h6" fontWeight={700} mb={1}>
         {t('legal-contacts.sercq-send-wizard.step_4.title')}
       </Typography>
       <Typography variant="body2" fontSize="14px" mb={2}>

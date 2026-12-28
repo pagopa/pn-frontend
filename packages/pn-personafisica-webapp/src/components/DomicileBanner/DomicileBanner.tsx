@@ -6,7 +6,7 @@ import NotificationsActiveRoundedIcon from '@mui/icons-material/NotificationsAct
 import SavingsOutlinedIcon from '@mui/icons-material/SavingsOutlined';
 import { Box } from '@mui/material';
 import { EventAction, appStorage } from '@pagopa-pn/pn-commons';
-import { Banner, BannerCTA } from '@pagopa/mui-italia';
+import { BannerCTA, MIBanner } from '@pagopa/mui-italia';
 
 import { PFEventsType } from '../../models/PFEventsType';
 import {
@@ -164,7 +164,7 @@ const DomicileBanner: React.FC<Props> = ({ source, my = 4 }) => {
 
   return open && domicileBannerData ? (
     <Box my={my}>
-      <Banner
+      <MIBanner
         variant="tertiary"
         color="info"
         title={t(`domicile-banner.${domicileBannerData.message}-title`)}

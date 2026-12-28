@@ -135,7 +135,7 @@ const PaymentMethods: React.FC<Props> = ({ notification, formik, hasFieldError }
             elevation={0}
             data-testid={`${recipient.taxId}-payments`}
           >
-            <Typography variant="h6" fontWeight={700}>
+            <Typography component="h2" variant="h6" fontWeight={700}>
               {t('payment-models')} {recipient.firstName} {recipient.lastName}
             </Typography>
 

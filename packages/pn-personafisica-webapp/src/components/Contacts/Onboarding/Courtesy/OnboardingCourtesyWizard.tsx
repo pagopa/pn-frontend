@@ -186,7 +186,7 @@ const OnboardingCourtesyWizard: React.FC = () => {
   return (
     <PnWizard
       title={
-        <Typography fontSize="28px" fontWeight={700}>
+        <Typography component="h1" fontSize="28px" fontWeight={700}>
           {t('onboarding.courtesy.title')}
         </Typography>
       }
@@ -207,6 +207,7 @@ const OnboardingCourtesyWizard: React.FC = () => {
         },
         feedback: {
           title: t('onboarding.courtesy.success-title'),
+          titleComponent: 'h1',
           content: t('onboarding.courtesy.success-description'),
           buttonText: t('button.understand', { ns: 'common' }),
           onClick: goToNotifications,

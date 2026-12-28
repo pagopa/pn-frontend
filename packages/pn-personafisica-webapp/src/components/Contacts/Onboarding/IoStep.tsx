@@ -168,7 +168,7 @@ const IoStep: React.FC<Props> = ({ value, selectedOnboardingFlow, onChange, onCo
     <>
       <Stack data-testid="io-step">
         <Box sx={{ p: 2, bgcolor: 'background.paper' }}>
-          <Typography fontSize="18px" fontWeight={700} mb={1}>
+          <Typography component="h2" fontSize="18px" fontWeight={700} mb={1}>
             {title}
           </Typography>
 

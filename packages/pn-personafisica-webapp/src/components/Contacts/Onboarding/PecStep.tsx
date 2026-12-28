@@ -489,7 +489,7 @@ const PecStep: React.FC<Props> = ({
   return (
     <>
       <Stack data-testid="pec-step">
-        <Typography fontSize="18px" fontWeight={700} mb={1}>
+        <Typography component="h2" fontSize="18px" fontWeight={700} mb={1}>
           {t(
             shouldShowPendingHeader
               ? 'onboarding.digital-domicile.pec.pending.title'

@@ -24,7 +24,7 @@ describe('TppLanding page', () => {
   });
 
   it('should renders page with valid params', () => {
-    const { getByTestId } = render(<TppLanding />, {
+    const { getByRole, getByTestId } = render(<TppLanding />, {
       route: `${routes.TPP_LANDING}?${AppRouteParams.RETRIEVAL_ID}=${mockRetrievalId}`,
     });
 
@@ -34,7 +34,7 @@ describe('TppLanding page', () => {
     const illustration = getByTestId('tppLandingIllustration');
     expect(illustration).toBeInTheDocument();
 
-    const title = getByTestId('tppLandingTitle');
+    const title = getByRole('heading', { level: 1, name: /title/ });
     expect(title).toBeInTheDocument();
     expect(title).toHaveTextContent(/title/);
 
@@ -49,7 +49,7 @@ describe('TppLanding page', () => {
     const faqSection = getByTestId('faqSection');
     expect(faqSection).toBeInTheDocument();
 
-    const faqTitle = getByTestId('faqTitle');
+    const faqTitle = getByRole('heading', { level: 2, name: /faq.title/ });
     expect(faqTitle).toBeInTheDocument();
     expect(faqTitle).toHaveTextContent(/faq.title/);
   });

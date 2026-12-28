@@ -1,3 +1,4 @@
+import { TFunction } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -28,13 +29,10 @@ const HowItWorksContactWizard: React.FC<Props> = ({ goToNextStep, setShowPecWiza
   const { defaultPECAddress, addresses } = useAppSelector(contactsSelectors.selectAddresses);
   const { IS_DOD_ENABLED } = getConfiguration();
 
-  const sercqSendInfoList: Array<{ title: string; description: string }> = t(
-    'legal-contacts.sercq-send-wizard.step_1.info-list',
-    {
-      returnObjects: true,
-      defaultValue: [],
-    }
-  );
+  const sercqSendInfoList = t('legal-contacts.sercq-send-wizard.step_1.info-list', {
+    returnObjects: true,
+    defaultValue: [],
+  }) as Array<{ title: string; description: string }>;
 
   const handleShowDeliveredDialog = () => {
     PFEventStrategyFactory.triggerEvent(PFEventsType.SEND_ADD_SERCQ_SEND_POP_UP);
@@ -66,7 +64,7 @@ const HowItWorksContactWizard: React.FC<Props> = ({ goToNextStep, setShowPecWiza
 
   return (
     <Box data-testid="sercqSendContactWizard">
-      <Typography fontSize="22px" fontWeight={700} mb={2}>
+      <Typography component="h2" fontSize="22px" fontWeight={700} mb={2}>
         {t('legal-contacts.sercq-send-wizard.step_1.title')}
       </Typography>
 
@@ -99,7 +97,7 @@ const HowItWorksContactWizard: React.FC<Props> = ({ goToNextStep, setShowPecWiza
                       <Trans
                         i18nKey={item.description}
                         ns="recapiti"
-                        t={(s: string) => s}
+                        t={((s: string) => s) as TFunction}
                         components={[
                           <MIButton
                             variant="text"

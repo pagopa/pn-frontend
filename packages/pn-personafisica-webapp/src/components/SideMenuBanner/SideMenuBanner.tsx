@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import { Banner } from '@pagopa/mui-italia';
+import { MIBanner } from '@pagopa/mui-italia';
 
 import { getConfiguration } from '../../services/configuration.service';
 
@@ -10,7 +10,7 @@ const SideMenuBanner: React.FC = () => {
   const { FEEDBACK_SURVEY_URL } = getConfiguration();
 
   return (
-    <Banner
+    <MIBanner
       variant="tertiary"
       color="info"
       icon={<EditOutlinedIcon fontSize="small" />}

@@ -24,7 +24,7 @@ describe('DomicileBanner component', () => {
   });
 
   it('renders the component - no SERCQ SEND enabled', () => {
-    const { container, getByTestId, getByText, testStore, router } = render(
+    const { container, getByTestId, getByText, queryByRole, testStore, router } = render(
       <DomicileBanner source={ContactSource.HOME_NOTIFICHE} onBannerResolved={onBannerResolved} />
     );
     const dialog = getByTestId('addDomicileBanner');
@@ -32,6 +32,7 @@ describe('DomicileBanner component', () => {
     expect(onBannerResolved).toHaveBeenCalledWith(ChannelType.SERCQ_SEND);
 
     expect(container).toHaveTextContent('domicile-banner.no-sercq-send-title');
+    expect(queryByRole('heading')).not.toBeInTheDocument();
     expect(container).toHaveTextContent('domicile-banner.no-sercq-send-description');
     const closeButton = getByTestId('CloseIcon');
     expect(closeButton).toBeInTheDocument();

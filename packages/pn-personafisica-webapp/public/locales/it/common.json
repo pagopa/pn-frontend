@@ -179,7 +179,8 @@
     "login": "Accedi",
     "logout": "Esci",
     "logout-message": "Confermi di voler uscire da SEND?",
-    "pago-pa-link": "Sito di PagoPA S.p.A."
+    "pago-pa-link": "Sito di PagoPA S.p.A.",
+    "skip-to-main-content": "Vai al contenuto principale"
   },
   "inactivity": {
     "action": "Mantieni l’accesso",

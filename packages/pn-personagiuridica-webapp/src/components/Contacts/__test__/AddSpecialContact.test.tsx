@@ -87,14 +87,14 @@ describe('test AddSpecialContact', () => {
   it('render component', async () => {
     mock.onGet('/bff/v1/pa-list').reply(200, parties);
     // render component
-    const { container, getByTestId, getByText, queryByTestId } = render(
+    const { container, getByRole, getByTestId, getByText, queryByTestId } = render(
       <AddSpecialContactWrapper handleSpecialContactAdded={handleContactAddedMock} />,
       {
         preloadedState: { contactsState: { digitalAddresses, parties: [] } },
       }
     );
 
-    const title = getByText('special-contacts.add-title');
+    const title = getByRole('heading', { level: 2, name: 'special-contacts.add-title' });
     expect(title).toBeInTheDocument();
     const description = getByText('special-contacts.contact-to-add-description');
     expect(description).toBeInTheDocument();

@@ -118,7 +118,7 @@ const DigitalContactActivation: React.FC<Props> = ({ isTransferring = false, onG
   return (
     <PnWizard
       title={
-        <Typography fontSize="28px" fontWeight={700}>
+        <Typography component="h1" fontSize="28px" fontWeight={700}>
           {t(`legal-contacts.sercq-send-wizard.title${isTransferring ? '-transfer' : ''}`)}
         </Typography>
       }
@@ -132,6 +132,7 @@ const DigitalContactActivation: React.FC<Props> = ({ isTransferring = false, onG
       slotsProps={{
         feedback: {
           title: t(feedbackTitleLabel),
+          titleComponent: 'h1',
           content: t(feedbackContentLabel),
           buttonText: t('button.understand', { ns: 'common' }),
           onClick: () => navigate(NOTIFICHE),

@@ -3,8 +3,10 @@ import TitleBox from '../TitleBox';
 
 describe('test TitleBox component', () => {
   it('renders the full component', () => {
-    const { container } = render(<TitleBox title={'Test title'} subTitle={'Test subtitle'} />);
-    expect(container).toHaveTextContent(/test title/i);
+    const { container, getByRole } = render(
+      <TitleBox title={'Test title'} subTitle={'Test subtitle'} />
+    );
+    expect(getByRole('heading', { level: 1, name: /test title/i })).toBeInTheDocument();
     expect(container).toHaveTextContent(/test subtitle/i);
   });
 });

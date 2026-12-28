@@ -70,7 +70,7 @@ const SummaryStep: React.FC<Props> = ({ mode, email, pec, io }) => {
 
   return (
     <Stack data-testid="summary-step">
-      <Typography fontSize="18px" fontWeight={700} mb={1}>
+      <Typography component="h2" fontSize="18px" fontWeight={700} mb={1}>
         {t('onboarding.digital-domicile.summary.title')}
       </Typography>
 

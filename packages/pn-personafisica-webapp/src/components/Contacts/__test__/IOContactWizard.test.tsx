@@ -24,9 +24,14 @@ describe('IOContactWizard', () => {
   });
 
   it('render component', () => {
-    const { getByText, getByTestId } = render(<IOContactWizard goToNextStep={goToNextStep} />);
+    const { getByText, getByTestId, getByRole } = render(
+      <IOContactWizard goToNextStep={goToNextStep} />
+    );
 
-    const title = getByText('legal-contacts.sercq-send-wizard.step_2.title');
+    const title = getByRole('heading', {
+      level: 2,
+      name: 'legal-contacts.sercq-send-wizard.step_2.title',
+    });
     expect(title).toBeInTheDocument();
     const content = getByText('legal-contacts.sercq-send-wizard.step_2.content');
     expect(content).toBeInTheDocument();

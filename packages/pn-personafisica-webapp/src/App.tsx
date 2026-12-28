@@ -29,6 +29,7 @@ import {
   errorFactoryManager,
   initLocalization,
   initLocalizationExists,
+  performLogout,
   useMultiEvent,
   useTracking,
 } from '@pagopa-pn/pn-commons';
@@ -272,13 +273,18 @@ const App = () => {
     });
   };
 
-  const performLogout = async () => {
-    await dispatch(apiLogout(loggedUser.sessionToken));
-    dispatch(resetUserState());
-    dispatch(resetGeneralState());
-    goToLoginPortal();
-    setOpenModal(false);
-  };
+  const confirmLogout = () =>
+    performLogout({
+      sessionToken: loggedUser.sessionToken,
+      exp: loggedUser.exp,
+      callLogoutApi: (token) => dispatch(apiLogout(token)),
+      onLogoutCompleted: () => {
+        dispatch(resetUserState());
+        dispatch(resetGeneralState());
+        goToLoginPortal();
+        setOpenModal(false);
+      },
+    });
 
   useEffect(() => {
     if (sessionToken !== '') {
@@ -291,10 +297,10 @@ const App = () => {
     if (!isInitialized) {
       setIsInitialized(true);
       // init localization
-      initLocalization((namespace, path, data) => t(path, { ns: namespace, ...data }));
+      initLocalization((namespace, path, data) => i18n.t(path, { ns: namespace, ...data }));
       initLocalizationExists((namespace, path) => i18n.exists(path, { ns: namespace }));
       // eslint-disable-next-line functional/immutable-data
-      errorFactoryManager.factory = new PFAppErrorFactory((path, ns) => t(path, { ns }));
+      errorFactoryManager.factory = new PFAppErrorFactory((path, ns) => i18n.t(path, { ns }));
     }
   }, [isInitialized]);
 
@@ -338,7 +344,7 @@ const App = () => {
             <MIButton id="cancelButton" variant="outlined" onClick={() => setOpenModal(false)}>
               {t('button.annulla')}
             </MIButton>
-            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={confirmLogout}>
               {t('header.logout')}
             </MIButton>
           </PnDialogActions>

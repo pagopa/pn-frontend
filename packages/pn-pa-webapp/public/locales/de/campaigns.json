@@ -28,6 +28,7 @@
         "all": "Alle",
         "delivered": "Zugestellt",
         "not-available": "Ergebnis nicht verfügbar",
+        "paid": "Bezahlt",
         "viewed": "Gelesen"
       },
       "remove-filters": "Filter entfernen",

@@ -146,7 +146,7 @@ export const AppStatusRender: React.FC<Props> = ({
               data-testid="appStatus-lastCheck"
               id="appStatusLastCheck"
             >
-              <Typography component="h2" variant="caption" sx={{ mt: 2, color: 'text.secondary' }}>
+              <Typography component="p" variant="caption" sx={{ mt: 2, color: 'text.secondary' }}>
                 {lastCheckLegend}
               </Typography>
             </Stack>

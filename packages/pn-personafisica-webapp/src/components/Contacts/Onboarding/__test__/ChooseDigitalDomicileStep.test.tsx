@@ -18,7 +18,7 @@ describe('ChooseDigitalDomicileStep', () => {
       />
     );
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 2, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.description`)).toBeInTheDocument();
 
     expect(getByRole('button', { name: `${labelPrefix}.cta` })).toBeInTheDocument();
@@ -38,7 +38,7 @@ describe('ChooseDigitalDomicileStep', () => {
     const onSelectSend = vi.fn();
     const onSelectPec = vi.fn();
 
-    const { getByText, queryByRole } = render(
+    const { getByText, getByRole, queryByRole } = render(
       <ChooseDigitalDomicileStep
         onSelectSend={onSelectSend}
         onSelectPec={onSelectPec}
@@ -46,7 +46,9 @@ describe('ChooseDigitalDomicileStep', () => {
       />
     );
 
-    expect(getByText(`${labelPrefix}.pec-activating.title`)).toBeInTheDocument();
+    expect(
+      getByRole('heading', { level: 2, name: `${labelPrefix}.pec-activating.title` })
+    ).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.pec-activating.description`)).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.pec-activating.badge`)).toBeInTheDocument();
 

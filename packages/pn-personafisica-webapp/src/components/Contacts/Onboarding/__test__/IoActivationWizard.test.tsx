@@ -24,15 +24,18 @@ describe('IoActivationWizard', () => {
   });
 
   it('renders the IO activation wizard without stepper and global wizard actions', () => {
-    const { getByText, getByTestId, queryByTestId, queryByRole } = render(<IoActivationWizard />, {
-      preloadedState: {
-        contactsState: {
-          digitalAddresses: [],
+    const { getByText, getByRole, getByTestId, queryByTestId, queryByRole } = render(
+      <IoActivationWizard />,
+      {
+        preloadedState: {
+          contactsState: {
+            digitalAddresses: [],
+          },
         },
-      },
-    });
+      }
+    );
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 1, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${ioStepPrefix}.title`)).toBeInTheDocument();
     expect(getByText(`${ioStepPrefix}.description`)).toBeInTheDocument();
 
@@ -47,7 +50,7 @@ describe('IoActivationWizard', () => {
       result: 'OK',
     });
 
-    const { getByRole, findByText } = render(<IoActivationWizard />, {
+    const { getByRole, findByRole, findByText } = render(<IoActivationWizard />, {
       preloadedState: {
         contactsState: {
           digitalAddresses: [
@@ -74,7 +77,9 @@ describe('IoActivationWizard', () => {
       });
     });
 
-    expect(await findByText(`${labelPrefix}.feedback.title`)).toBeInTheDocument();
+    expect(
+      await findByRole('heading', { level: 1, name: `${labelPrefix}.feedback.title` })
+    ).toBeInTheDocument();
     expect(await findByText(`${labelPrefix}.feedback.content`)).toBeInTheDocument();
   });
 });

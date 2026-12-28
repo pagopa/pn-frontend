@@ -280,7 +280,7 @@ const EmailStep: React.FC<Props> = ({ value, alreadySet, onChange, onVerified })
   return (
     <>
       <Stack data-testid="email-step">
-        <Typography fontSize="18px" fontWeight={700} mb={1}>
+        <Typography component="h2" fontSize="18px" fontWeight={700} mb={1}>
           {title}
         </Typography>
 

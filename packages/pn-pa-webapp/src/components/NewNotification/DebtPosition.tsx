@@ -104,7 +104,7 @@ const DebtPosition: React.FC<Props> = ({
             elevation={0}
             data-testid="payments-type-choice"
           >
-            <Typography variant="h6" fontWeight={700}>
+            <Typography component="h2" variant="h6" fontWeight={700}>
               {recipients.length === 1
                 ? t('debt-position')
                 : t('debt-position-of', {

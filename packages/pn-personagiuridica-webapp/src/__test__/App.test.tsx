@@ -282,8 +282,18 @@ describe('App', () => {
 
     const clearSpy = vi.spyOn(Storage.prototype, 'clear');
 
+    // the logout api is called only if the session token is not expired
+    const desired_exp = Math.floor(Date.now() / 1000) + 3600;
     await act(async () => {
-      result = render(<Component />, { preloadedState: reduxInitialState });
+      result = render(<Component />, {
+        preloadedState: {
+          ...reduxInitialState,
+          userState: {
+            ...reduxInitialState.userState,
+            user: { ...reduxInitialState.userState.user, desired_exp },
+          },
+        },
+      });
     });
 
     const header = result.container.querySelector('header');

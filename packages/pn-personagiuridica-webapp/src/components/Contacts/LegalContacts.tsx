@@ -36,14 +36,11 @@ const EmptyLegalContacts = () => {
   const isMobile = useIsMobile();
 
   const infoIcons = [IllusMIDesktop, IllusMISavingMoney, IllusMIEmailValidation];
-  const sercqSendInfoList: Array<{ title: string; description: string }> = t(
-    'legal-contacts.sercq-send-info-list',
-    {
-      returnObjects: true,
-      defaultValue: [],
-      ns: 'recapiti',
-    }
-  );
+  const sercqSendInfoList = t('legal-contacts.sercq-send-info-list', {
+    returnObjects: true,
+    defaultValue: [],
+    ns: 'recapiti',
+  }) as Array<{ title: string; description: string }>;
 
   return (
     <>
@@ -107,8 +104,9 @@ const LegalContacts = () => {
   const hasPecActive = defaultPECAddress?.value && defaultPECAddress.pecValid === true;
   const hasSercqSendActive = !!defaultSERCQ_SENDAddress;
   const isActive = hasPecActive || (hasSercqSendActive && !isValidatingPec);
-  const showSpecialContactsSection =
-    specialAddresses.filter((addr) => addr.addressType === AddressType.LEGAL).length > 0;
+  const showSpecialContactsSection = specialAddresses.some(
+    (addr) => addr.addressType === AddressType.LEGAL
+  );
 
   const channelType =
     hasSercqSendActive && !isValidatingPec ? ChannelType.SERCQ_SEND : ChannelType.PEC;

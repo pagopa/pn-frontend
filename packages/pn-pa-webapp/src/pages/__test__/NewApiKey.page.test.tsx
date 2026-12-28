@@ -40,6 +40,12 @@ describe('NewApiKey component', () => {
     const form = result.getByTestId('new-api-key-form');
     testFormElements(form, 'name', 'form-placeholder-name');
     testFormElements(form, 'groups', 'form-placeholder-groups');
+    expect(
+      within(form).getByRole('heading', { level: 3, name: 'new-api-key.form-label-name' })
+    ).toBeInTheDocument();
+    expect(
+      within(form).getByRole('heading', { level: 3, name: 'new-api-key.form-label-groups' })
+    ).toBeInTheDocument();
     const submitButton = within(form).getByTestId('submit-new-api-key');
     expect(submitButton).toBeDisabled();
     expect(mock.history.get).toHaveLength(1);

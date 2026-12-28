@@ -15,7 +15,7 @@ import {
   NotificationCostDetailsStatus,
   formatEurocentToCurrency,
 } from '@pagopa-pn/pn-commons';
-import { Banner } from '@pagopa/mui-italia';
+import { MIBanner } from '@pagopa/mui-italia';
 
 import { PFEventsType } from '../../models/PFEventsType';
 import {
@@ -205,7 +205,7 @@ export const NotificationCostBanner: React.FC<Props> = ({
 
   return (
     <Box my={my}>
-      <Banner
+      <MIBanner
         data-testid="notificationCostBanner"
         variant="tertiary"
         color="info"

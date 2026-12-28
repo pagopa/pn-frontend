@@ -17,6 +17,7 @@ import {
   addParamToUrl,
   initLocalization,
   initLocalizationExists,
+  performLogout,
 } from '@pagopa-pn/pn-commons';
 import { MIButton, PartyEntity } from '@pagopa/mui-italia';
 
@@ -32,14 +33,14 @@ import { getConfiguration } from './services/configuration.service';
 import { getProductsList, selfcareMenuItems } from './utility/menu.utility';
 
 const App = () => {
-  const { t, i18n } = useTranslation(['common']);
+  const { i18n } = useTranslation(['common']);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     if (!isInitialized) {
       setIsInitialized(true);
       // init localization
-      initLocalization((namespace, path, data) => t(path, { ns: namespace, ...data }));
+      initLocalization((namespace, path, data) => i18n.t(path, { ns: namespace, ...data }));
       initLocalizationExists((namespace, path) => i18n.exists(path, { ns: namespace }));
     }
   }, [isInitialized]);
@@ -134,12 +135,17 @@ const ActualApp = () => {
     setIsLogoutModalOpen(true);
   };
 
-  const performLogout = async () => {
-    await dispatch(apiLogout(sessionToken));
-    dispatch(resetState());
-    goToSelfcareLogout();
-    setIsLogoutModalOpen(false);
-  };
+  const confirmLogout = () =>
+    performLogout({
+      sessionToken,
+      exp: loggedUser.desired_exp,
+      callLogoutApi: (token) => dispatch(apiLogout(token)),
+      onLogoutCompleted: () => {
+        dispatch(resetState());
+        goToSelfcareLogout();
+        setIsLogoutModalOpen(false);
+      },
+    });
 
   const { pathname } = useLocation();
   const rootPath = pathname.split('/')[1] ? `/${pathname.split('/')[1]}` : '/';
@@ -176,7 +182,7 @@ const ActualApp = () => {
             >
               {t('button.annulla')}
             </MIButton>
-            <MIButton data-testid="confirm-button" variant="contained" onClick={performLogout}>
+            <MIButton data-testid="confirm-button" variant="contained" onClick={confirmLogout}>
               {t('header.logout')}
             </MIButton>
           </PnDialogActions>

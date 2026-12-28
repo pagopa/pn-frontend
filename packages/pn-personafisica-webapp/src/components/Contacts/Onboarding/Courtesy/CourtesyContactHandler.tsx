@@ -157,7 +157,7 @@ const CourtesyContactHandler: React.FC<Props> = ({
   if (mode === 'edit') {
     return (
       <Stack>
-        <Typography fontSize="18px" fontWeight={700} sx={{ mb: 1 }}>
+        <Typography component="h2" fontSize="18px" fontWeight={700} sx={{ mb: 1 }}>
           {labels.edit.alreadyPresentTitle}
         </Typography>
 
