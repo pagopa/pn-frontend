@@ -188,7 +188,7 @@ describe('SessionGuard Component', () => {
       expect(result.router.state.location.search).toBe(
         '?utm_source=ioapp&utm_medium=app&utm_campaign=visita_send'
       );
-      expect(result.router.state.location.hash).toBe(`#fimsToken=${fimsToken}`);
+      expect(result.router.state.location.hash).toBe('');
     });
   });
 
@@ -211,7 +211,7 @@ describe('SessionGuard Component', () => {
       });
     });
 
-    expect(result.router.state.location.hash).toBe(`#fimsToken=${fimsToken}`);
+    expect(result.router.state.location.hash).toBe('');
 
     const logoutComponent = screen.queryByTestId('session-modal');
     expect(logoutComponent).toBeTruthy();
@@ -274,6 +274,47 @@ describe('SessionGuard Component', () => {
       code: 'valid_code',
       state: 'some_state',
     });
+  });
+
+  it.each([
+    { flow: 'SPID', params: 'token=some_token', url: AUTH_TOKEN_EXCHANGE() },
+    { flow: 'FIMS', params: 'fimsToken=some_token', url: FIMS_TOKEN_EXCHANGE() },
+    {
+      flow: 'One Identity',
+      params: 'code=valid_code&state=some_state',
+      url: ONE_IDENTITY_TOKEN_EXCHANGE(),
+    },
+  ])('$flow - removes only the login params from the url', async ({ params, url }) => {
+    mock.onPost(url).reply(200, userResponse);
+    await act(async () => {
+      result = render(<Guard />, {
+        route: `/mocked-route?utm_source=source#${params}&lang=it`,
+      });
+    });
+    expect(mock.history.post).toHaveLength(1);
+    expect(mock.history.post[0].url).toBe(url);
+    expect(result.router.state.location.pathname).toBe('/mocked-route');
+    expect(result.router.state.location.search).toBe('?utm_source=source');
+    expect(result.router.state.location.hash).toBe('#lang=it');
+    expect(result.router.state.historyAction).toBe('REPLACE');
+    expect(screen.queryByText('Mocked Page')).toBeTruthy();
+  });
+
+  it.each([
+    { flow: 'SPID', params: 'token=some_token', url: AUTH_TOKEN_EXCHANGE() },
+    { flow: 'FIMS', params: 'fimsToken=some_token', url: FIMS_TOKEN_EXCHANGE() },
+    {
+      flow: 'One Identity',
+      params: 'code=valid_code&state=some_state',
+      url: ONE_IDENTITY_TOKEN_EXCHANGE(),
+    },
+  ])('$flow - removes the login params before the api replies', async ({ params, url }) => {
+    mock.onPost(url).reply(() => new Promise(() => {}));
+    await act(async () => {
+      result = render(<Guard />, { route: `/#${params}` });
+    });
+    expect(mock.history.post).toHaveLength(1);
+    expect(result.router.state.location.hash).toBe('');
   });
 
   it('One Identity Exchange Token - navigates to aar param when aar is returned', async () => {

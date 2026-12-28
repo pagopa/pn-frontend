@@ -38,6 +38,8 @@ import { AAR_UTM, buildSearchWithUtm } from '../utility/utm.utility';
 import { getOneIdentityLoginSource, goToLoginPortal } from './navigation.utility';
 import * as routes from './routes.const';
 
+const LOGIN_HASH_PARAMS = ['token', 'fimsToken', 'code', 'state'];
+
 const SessionGuard = () => {
   const location = useLocation();
   const dispatch = useAppDispatch();
@@ -117,6 +119,17 @@ const SessionGuard = () => {
     }
   };
 
+  // Remove the login params from the URL before the exchange, so that a page refresh
+  // relies on the existing session instead of trying to exchange them again
+  const removeLoginParams = () => {
+    const params = new URLSearchParams(location.hash.substring(1));
+    LOGIN_HASH_PARAMS.forEach((param) => params.delete(param));
+    navigate(
+      { pathname: location.pathname, search: location.search, hash: params.toString() },
+      { replace: true }
+    );
+  };
+
   const performOneIdentityTokenExchange = async (
     exchangeCodeParams: OneIdentityExchangeCodeBody
   ) => {
@@ -172,10 +185,13 @@ const SessionGuard = () => {
 
   useEffect(() => {
     if (fimsToken) {
+      removeLoginParams();
       void performFimsTokenExchange({ fimsToken });
     } else if (spidToken) {
+      removeLoginParams();
       void performExchangeToken({ spidToken, rapidAccess });
     } else if (code && state) {
+      removeLoginParams();
       void performOneIdentityTokenExchange({ code, state });
     } else if (sessionToken) {
       sessionCheck(exp);
