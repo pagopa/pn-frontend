@@ -23,6 +23,16 @@ const Guard = () => (
   </Routes>
 );
 
+const loginFlows = [
+  { flow: 'SPID', params: 'token=some_token', url: AUTH_TOKEN_EXCHANGE() },
+  { flow: 'FIMS', params: 'fimsToken=some_token', url: FIMS_TOKEN_EXCHANGE() },
+  {
+    flow: 'One Identity',
+    params: 'code=valid_code&state=some_state',
+    url: ONE_IDENTITY_TOKEN_EXCHANGE(),
+  },
+];
+
 describe('SessionGuard Component', () => {
   let mock: MockAdapter;
   let result: RenderResult;
@@ -276,15 +286,7 @@ describe('SessionGuard Component', () => {
     });
   });
 
-  it.each([
-    { flow: 'SPID', params: 'token=some_token', url: AUTH_TOKEN_EXCHANGE() },
-    { flow: 'FIMS', params: 'fimsToken=some_token', url: FIMS_TOKEN_EXCHANGE() },
-    {
-      flow: 'One Identity',
-      params: 'code=valid_code&state=some_state',
-      url: ONE_IDENTITY_TOKEN_EXCHANGE(),
-    },
-  ])('$flow - removes only the login params from the url', async ({ params, url }) => {
+  it.each(loginFlows)('$flow - removes only the login params from the url', async ({ params, url }) => {
     mock.onPost(url).reply(200, userResponse);
     await act(async () => {
       result = render(<Guard />, {
@@ -300,15 +302,7 @@ describe('SessionGuard Component', () => {
     expect(screen.queryByText('Mocked Page')).toBeTruthy();
   });
 
-  it.each([
-    { flow: 'SPID', params: 'token=some_token', url: AUTH_TOKEN_EXCHANGE() },
-    { flow: 'FIMS', params: 'fimsToken=some_token', url: FIMS_TOKEN_EXCHANGE() },
-    {
-      flow: 'One Identity',
-      params: 'code=valid_code&state=some_state',
-      url: ONE_IDENTITY_TOKEN_EXCHANGE(),
-    },
-  ])('$flow - removes the login params before the api replies', async ({ params, url }) => {
+  it.each(loginFlows)('$flow - removes the login params before the api replies', async ({ params, url }) => {
     mock.onPost(url).reply(() => new Promise(() => {}));
     await act(async () => {
       result = render(<Guard />, { route: `/#${params}` });
@@ -316,6 +310,32 @@ describe('SessionGuard Component', () => {
     expect(mock.history.post).toHaveLength(1);
     expect(result.router.state.location.hash).toBe('');
   });
+
+  // expected behavior: the login params in the url take priority over the existing session
+  it.each(loginFlows)(
+    '$flow - user already logged in, replaces the session with the new login',
+    async ({ params, url }) => {
+      const newUser = {
+        ...userResponse,
+        sessionToken: 'new-session-token',
+        uid: 'b7d2461e-2e7a-4310-9cf9-42ef69d80e80',
+        name: 'Nuovo Utente',
+      };
+      mock.onPost(url).reply(200, newUser);
+      await act(async () => {
+        result = render(<Guard />, {
+          preloadedState: { userState: { user: userResponse } },
+          route: `/#${params}`,
+        });
+      });
+      expect(mock.history.post).toHaveLength(1);
+      expect(mock.history.post[0].url).toBe(url);
+      expect(result.testStore.getState().userState.user).toStrictEqual(newUser);
+      expect(JSON.parse(sessionStorage.getItem('user')!)).toStrictEqual(newUser);
+      expect(screen.queryByText('Generic Page')).toBeTruthy();
+      expect(mockOpenFn).not.toHaveBeenCalled();
+    }
+  );
 
   it('One Identity Exchange Token - navigates to aar param when aar is returned', async () => {
     mock.onPost(ONE_IDENTITY_TOKEN_EXCHANGE()).reply(200, { ...userResponse, aar: 'mock-aar-value' });
