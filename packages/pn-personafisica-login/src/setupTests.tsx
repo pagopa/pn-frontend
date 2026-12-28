@@ -23,6 +23,13 @@ console.warn = (...args) => {
   originalWarn(...args);
 };
 
+const mockedT = (str: string, options?: { defaultValue: any }) => {
+  if (Array.isArray(options?.defaultValue)) {
+    return [str];
+  }
+  return str;
+};
+
 beforeAll(async () => {
   Configuration.setForTest<LoginConfiguration>({
     MIXPANEL_TOKEN: 'ba1f5101fe34a61bb125cbfe587780d8',
@@ -52,15 +59,11 @@ beforeAll(async () => {
   vi.mock('react-i18next', () => ({
     // this mock makes sure any components using the translate hook can use it without a warning being shown
     useTranslation: () => ({
-      t: (str: string, options?: { defaultValue: any }) => {
-        if (Array.isArray(options?.defaultValue)) {
-          return [str];
-        }
-        return str;
-      },
+      t: mockedT,
       i18n: {
         language: 'it',
         changeLanguage: () => new Promise(() => {}),
+        t: mockedT,
       },
     }),
     Trans: (props: { i18nKey: string; components?: Array<ReactNode>; children?: ReactNode }) => (

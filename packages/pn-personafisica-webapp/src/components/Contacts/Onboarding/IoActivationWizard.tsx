@@ -65,7 +65,7 @@ const IoActivationWizard: React.FC = () => {
   return (
     <PnWizard
       title={
-        <Typography fontSize="24px" fontWeight={700}>
+        <Typography component="h1" fontSize="24px" fontWeight={700}>
           {t('onboarding.io-activation.title')}
         </Typography>
       }
@@ -89,6 +89,7 @@ const IoActivationWizard: React.FC = () => {
         },
         feedback: {
           title: t('onboarding.io-activation.feedback.title'),
+          titleComponent: 'h1',
           content: t('onboarding.io-activation.feedback.content'),
           buttonText: t('button.understand', { ns: 'common' }),
           onClick: goToNotifications,

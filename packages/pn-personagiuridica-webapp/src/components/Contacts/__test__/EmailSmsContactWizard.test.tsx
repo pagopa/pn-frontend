@@ -24,7 +24,7 @@ describe('EmailSmsContactWizard', () => {
   it('render component', () => {
     const { container, getByRole, getByText } = render(<EmailSmsContactWizard />);
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 2, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.content`)).toBeInTheDocument();
 
     // Email

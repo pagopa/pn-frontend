@@ -2,8 +2,9 @@ import { ErrorInfo, ReactNode } from 'react';
 
 import { Stack } from '@mui/material';
 import { Box, BoxOwnProps, StackProps } from '@mui/system';
-import { JwtUser, PartyEntity, ProductEntity, UserAction } from '@pagopa/mui-italia';
+import { JwtUser, MISkipLink, PartyEntity, ProductEntity, UserAction } from '@pagopa/mui-italia';
 
+import { getLocalizedOrDefaultLabel } from '../../utility/localization.utility';
 import ErrorBoundary from '../ErrorBoundary';
 import Footer from '../Footer/Footer';
 import Header from '../Header/Header';
@@ -111,6 +112,14 @@ const Layout: React.FC<Props> = ({
       }} // 100vh per sticky footer
     >
       <>
+        {/* first focusable element of the page: it moves the focus to the main content */}
+        <MISkipLink
+          label={getLocalizedOrDefaultLabel(
+            'common',
+            'header.skip-to-main-content',
+            'Vai al contenuto principale'
+          )}
+        />
         {showHeader && (
           <Header
             onExitAction={onExitAction}

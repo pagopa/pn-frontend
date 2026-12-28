@@ -104,7 +104,7 @@ describe('CourtesyContactHandler', () => {
     const props = createProps(ChannelType.EMAIL);
     const labelPrefix = 'onboarding.courtesy.email.edit';
 
-    const { getByText } = render(
+    const { getByText, getByRole } = render(
       <CourtesyContactHandler
         {...props}
         mode="edit"
@@ -112,7 +112,7 @@ describe('CourtesyContactHandler', () => {
       />
     );
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 2, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.description`)).toBeInTheDocument();
     expect(getByText(mockEmail)).toBeInTheDocument();
   });

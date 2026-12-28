@@ -11,6 +11,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '../../../test-utils';
 import { formatDateTime } from '../../../utility/date.utility';
 import { LANGUAGE_SESSION_KEY } from '../../../utility/multilanguage.utility';
@@ -87,6 +88,7 @@ describe('AppStatusRender component', () => {
         lastCheckTimestamp: lastCheckTimestampFormatted,
       })}`
     );
+    expect(within(appStatusLastCheck).queryByRole('heading')).not.toBeInTheDocument();
     expect(desktopDonwtimeLogComponent).not.toBeInTheDocument();
     expect(mobileDonwtimeLogComponent).not.toBeInTheDocument();
     expect(customPagination).not.toBeInTheDocument();

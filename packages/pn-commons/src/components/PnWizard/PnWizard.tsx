@@ -41,6 +41,7 @@ type Props = {
     container?: Omit<StackProps, 'children'> & { 'data-testid'?: string };
     feedback?: {
       title: string;
+      titleComponent?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
       content?: ReactNode;
       buttonText: string;
       iconProps?: Partial<IllustrationProps>;
@@ -110,6 +111,7 @@ const PnWizard: React.FC<Props> = ({
           <Typography
             data-testid="wizard-feedback-title"
             variant="h4"
+            component={feedback.titleComponent ?? 'h4'}
             color="text.primary"
             sx={{ mt: 4, mb: 1, mx: '0px auto' }}
           >

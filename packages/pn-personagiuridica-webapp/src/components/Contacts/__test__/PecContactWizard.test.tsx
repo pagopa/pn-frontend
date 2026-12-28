@@ -35,11 +35,16 @@ describe('PecContactWizard', () => {
   const VALID_PEC = 'test@pec.it';
 
   it('renders the component correctly', () => {
-    const { container, getByTestId } = render(
+    const { container, getByRole, getByTestId } = render(
       <PecContactWizard setShowPecWizard={setShowPecWizardMock} />
     );
 
-    expect(getByTestId('pec-wizard-title')).toBeInTheDocument();
+    expect(
+      getByRole('heading', { level: 1, name: 'legal-contacts.pec-contact-wizard.title' })
+    ).toBeInTheDocument();
+    expect(
+      getByRole('heading', { level: 2, name: 'legal-contacts.pec-contact-wizard.content-title' })
+    ).toBeInTheDocument();
     expect(getByTestId('pec-wizard-input')).toBeInTheDocument();
     expect(getByTestId('prev-button')).toBeInTheDocument();
     expect(getByTestId('next-button')).toBeInTheDocument();

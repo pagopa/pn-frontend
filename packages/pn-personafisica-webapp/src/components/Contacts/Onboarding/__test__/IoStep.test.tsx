@@ -45,7 +45,7 @@ describe('IoStep', () => {
 
     const { getByText, getByRole } = render(<IoStep {...props} />);
 
-    expect(getByText(`${labelPrefix}.title`)).toBeInTheDocument();
+    expect(getByRole('heading', { level: 2, name: `${labelPrefix}.title` })).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.description`)).toBeInTheDocument();
     expect(
       getByRole('button', { name: `${labelPrefix}.not-installed.primary-cta` })
@@ -141,11 +141,13 @@ describe('IoStep', () => {
   it('renders the enabled state without the primary CTA', () => {
     const props = createProps();
 
-    const { getByText, queryByRole } = render(
+    const { getByText, getByRole, queryByRole } = render(
       <IoStep {...props} value={IOAllowedValues.ENABLED} />
     );
 
-    expect(getByText(`${labelPrefix}.enabled.title`)).toBeInTheDocument();
+    expect(
+      getByRole('heading', { level: 2, name: `${labelPrefix}.enabled.title` })
+    ).toBeInTheDocument();
     expect(getByText(`${labelPrefix}.description`)).toBeInTheDocument();
     expect(
       queryByRole('button', { name: `${labelPrefix}.enabled.primary-cta` })

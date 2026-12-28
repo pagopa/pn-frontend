@@ -30,6 +30,13 @@ export const mockLanguageConfig = {
   current: 'it',
 };
 
+const mockedT = (str: string, options?: { defaultValue: any }) => {
+  if (Array.isArray(options?.defaultValue)) {
+    return [str];
+  }
+  return str;
+};
+
 beforeAll(async () => {
   Configuration.setForTest<PgConfiguration>({
     API_BASE_URL: 'https://webapi.test.notifichedigitali.it/',
@@ -73,15 +80,11 @@ beforeAll(async () => {
   vi.mock('react-i18next', () => ({
     // this mock makes sure any components using the translate hook can use it without a warning being shown
     useTranslation: () => ({
-      t: (str: string, options?: { defaultValue: any }) => {
-        if (Array.isArray(options?.defaultValue)) {
-          return [str];
-        }
-        return str;
-      },
+      t: mockedT,
       i18n: {
         language: mockLanguageConfig.current,
         changeLanguage: () => new Promise(() => {}),
+        t: mockedT,
       },
     }),
     Trans: (props: { i18nKey: string; components?: Array<ReactNode> }) => (

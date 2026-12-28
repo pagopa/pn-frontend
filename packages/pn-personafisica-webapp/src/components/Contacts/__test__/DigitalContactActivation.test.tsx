@@ -37,8 +37,8 @@ describe('DigitalContactActivation', () => {
   });
 
   it('render component', () => {
-    const { getByText } = render(<DigitalContactActivation />);
-    const title = getByText(`${labelPrefix}.title`);
+    const { getByRole } = render(<DigitalContactActivation />);
+    const title = getByRole('heading', { level: 1, name: `${labelPrefix}.title` });
     expect(title).toBeInTheDocument();
   });
 
@@ -301,7 +301,10 @@ describe('DigitalContactActivation', () => {
       expect(feedbackStep).toBeInTheDocument();
     });
 
-    const feedbackTitle = result.getByTestId('wizard-feedback-title');
+    const feedbackTitle = result.getByRole('heading', {
+      level: 1,
+      name: `${labelPrefix}.feedback.title-sercq_send-activation`,
+    });
     expect(feedbackTitle).toHaveTextContent(`${labelPrefix}.feedback.title-sercq_send-activation`);
 
     const feedbackContent = result.getByTestId('wizard-feedback-content');
