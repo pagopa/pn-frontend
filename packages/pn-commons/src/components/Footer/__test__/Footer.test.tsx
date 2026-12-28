@@ -126,6 +126,19 @@ describe('Footer Component', () => {
     });
   });
 
+  it('the language button name contains its visible label', () => {
+    const { getByRole } = render(
+      <Footer
+        loggedUser={true}
+        currentLanguage="it"
+        accessibilityLink={accessibilityLink}
+        sercqServiceStatementLink={sercqServiceStatementLink}
+      />
+    );
+    // in the tests the label is the default one
+    expect(getByRole('button', { name: 'Seleziona lingua: Italiano' })).toBeInTheDocument();
+  });
+
   it('check language when sessionStorage is initially set', async () => {
     // we assume that the languages array has at least a length of 4
     const languageCode = Object.keys(LANGUAGES)[3] as keyof Languages;
