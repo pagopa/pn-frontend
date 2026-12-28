@@ -32,7 +32,7 @@ vi.mock('../../../services/configuration.service', async () => {
 
 vi.mock('../../../api/OneIdentity/OneIdentity.api', () => ({
   OneIdentityApi: {
-    getIdps: vi.fn().mockResolvedValue([]),
+    getIdps: vi.fn().mockResolvedValue({ idps: [] }),
     authorize: vi.fn(),
   },
 }));
@@ -151,7 +151,7 @@ describe('OneIdentityLogin component', () => {
 
   describe('IDPS fetch', () => {
     beforeEach(() => {
-      vi.mocked(OneIdentityApi.getIdps).mockResolvedValue(IDPS_MOCK);
+      vi.mocked(OneIdentityApi.getIdps).mockResolvedValue({ idps: IDPS_MOCK });
     });
 
     it('calls getIdps on mount', async () => {
@@ -183,6 +183,21 @@ describe('OneIdentityLogin component', () => {
           document.querySelector(`[data-testid="spid-select-${idp.entityID}-logo"]`)
         ).toBeInTheDocument();
       });
+    });
+
+    it('shows IDP display names in dialog when available', async () => {
+      const idp = IDPS_MOCK[0];
+      vi.mocked(OneIdentityApi.getIdps).mockResolvedValue({
+        idps: IDPS_MOCK,
+        displayNames: { [idp.entityID]: 'Fake IDP Name' },
+      });
+      const { container } = render(<OneIdentityLogin />);
+      await waitFor(() => expect(OneIdentityApi.getIdps).toHaveBeenCalled());
+      fireEvent.click(getById(container, 'spidButton'));
+      await waitFor(() => expect(queryById(document.body, 'spidSelect')).toBeInTheDocument());
+      expect(document.getElementById(`spid-select-${idp.entityID}`)).toHaveAccessibleName(
+        'Fake IDP Name'
+      );
     });
 
     it('shows error state on dialog after failed fetch', async () => {

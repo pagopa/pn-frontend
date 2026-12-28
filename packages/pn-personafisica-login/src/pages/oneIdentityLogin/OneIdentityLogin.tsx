@@ -39,10 +39,12 @@ const OneIdentityLogin: React.FC = () => {
   const [authorizingEntityId, setAuthorizingEntityId] = useState<string | null>(null);
   const [idpsState, setIdpsState] = useState<{
     idps: Array<IDP>;
+    displayNames?: Record<string, string>;
     loading: boolean;
     error: boolean;
   }>({
     idps: [],
+    displayNames: undefined,
     loading: true,
     error: false,
   });
@@ -98,13 +100,13 @@ const OneIdentityLogin: React.FC = () => {
     void OneIdentityApi.getIdps()
       .then((response) =>
         setIdpsState({
-          idps: response,
+          ...response,
           loading: false,
           error: false,
         })
       )
       .catch(() => {
-        setIdpsState({ idps: [], loading: false, error: true });
+        setIdpsState({ idps: [], displayNames: undefined, loading: false, error: true });
       });
   };
 
@@ -200,6 +202,7 @@ const OneIdentityLogin: React.FC = () => {
       <MISpidSelectOIDialog
         show={showIdpSelect}
         idps={idpsState.idps}
+        spidDisplayNames={idpsState.displayNames}
         loading={idpsState.loading}
         error={idpsState.error}
         oneIdentityCdnBaseUrl={ONE_IDENTITY_CDN_URL}

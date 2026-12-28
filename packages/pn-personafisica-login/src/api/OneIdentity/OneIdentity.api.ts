@@ -4,28 +4,29 @@ import { OidcAuthorizeParams, OidcAuthorizeResponse } from '../../models/OneIden
 import { getConfiguration } from '../../services/configuration.service';
 
 export const OneIdentityApi = {
-  getIdps: async (): Promise<Array<IDP>> => {
-    const { ONE_IDENTITY_BASE_URL } = getConfiguration();
-    const [response, friendlyNames] = await Promise.all([
-      fetch(`${ONE_IDENTITY_BASE_URL}/idps`),
-      OneIdentityApi.getIdpFriendlyNames(),
+  getIdps: async (): Promise<{ idps: Array<IDP>; displayNames?: Record<string, string> }> => {
+    const { ONE_IDENTITY_BASE_URL, ONE_IDENTITY_CDN_URL } = getConfiguration();
+    const [idps, displayNames] = await Promise.all([
+      fetch(`${ONE_IDENTITY_BASE_URL}/idps`).then((response) => {
+        if (!response.ok) {
+          throw new Error('Error fetching IDPs');
+        }
+        return response.json();
+      }),
+      fetch(`${ONE_IDENTITY_CDN_URL}/assets/idpFriendlyNameList.json`)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return response.json();
+        })
+        .catch(() => {
+          console.warn('Error fetching IDP display names');
+          return undefined;
+        }),
     ]);
-    const idps = (await response.json()) as Array<IDP>;
 
-    return idps.map((idp) => ({
-      ...idp,
-      friendlyName: friendlyNames[idp.entityID] ?? idp.entityID,
-    }));
-  },
-  getIdpFriendlyNames: async (): Promise<Record<string, string>> => {
-    const { ONE_IDENTITY_CDN_URL } = getConfiguration();
-    const response = await fetch(`${ONE_IDENTITY_CDN_URL}/assets/idpFriendlyNameList.json`);
-
-    if (!response.ok) {
-      throw new Error('Error during IDP friendly names fetch');
-    }
-
-    return response.json() as Promise<Record<string, string>>;
+    return { idps, displayNames };
   },
   authorize: async ({
     entityId,

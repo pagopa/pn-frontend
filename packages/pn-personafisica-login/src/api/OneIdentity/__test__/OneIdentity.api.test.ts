@@ -5,51 +5,89 @@ import { OidcAuthorizeResponse } from '../../../models/OneIdentity';
 import { OneIdentityApi } from '../OneIdentity.api';
 
 describe('OneIdentity api tests', () => {
+  const fetchMock = vi.fn<typeof fetch>();
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
   afterEach(() => {
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
   describe('getIdps', () => {
-    const mockFetch = (friendlyNamesResponse: Partial<Response> | Error) =>
-      vi.spyOn(global, 'fetch').mockImplementation((url) => {
-        if (String(url).endsWith('/idps')) {
-          return Promise.resolve({ json: () => Promise.resolve(IDPS_MOCK) } as Response);
-        }
-        return friendlyNamesResponse instanceof Error
-          ? Promise.reject(friendlyNamesResponse)
-          : Promise.resolve(friendlyNamesResponse as Response);
+    const displayNames = { [IDPS_MOCK[0].entityID]: 'Fake IDP Name' };
+
+    const okResponse = (body: unknown) =>
+      ({ ok: true, json: () => Promise.resolve(body) }) as Response;
+
+    const mockFetch = ({
+      idps = okResponse(IDPS_MOCK),
+      displayNames: displayNamesResponse = okResponse(displayNames),
+    }: {
+      idps?: Partial<Response> | Error;
+      displayNames?: Partial<Response> | Error;
+    }) =>
+      fetchMock.mockImplementation((url) => {
+        const response = String(url).endsWith('/idps') ? idps : displayNamesResponse;
+        return response instanceof Error
+          ? Promise.reject(response)
+          : Promise.resolve(response as Response);
       });
 
-    it('returns list of IDPs with friendly names from the CDN', async () => {
-      mockFetch({
-        ok: true,
-        json: () => Promise.resolve({ [IDPS_MOCK[0].entityID]: 'Fake IDP Name' }),
-      });
+    it('returns IDPs and display names', async () => {
+      mockFetch({});
 
       const res = await OneIdentityApi.getIdps();
 
-      expect(fetch).toHaveBeenCalledWith('https://uat.oneid.pagopa.it/idps');
-      expect(fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith('https://uat.oneid.pagopa.it/idps');
+      expect(fetchMock).toHaveBeenCalledWith(
         'https://assets.uat.oneid.pagopa.it/assets/idpFriendlyNameList.json'
       );
-      expect(res).toStrictEqual([{ ...IDPS_MOCK[0], friendlyName: 'Fake IDP Name' }]);
+      expect(res).toStrictEqual({ idps: IDPS_MOCK, displayNames });
     });
 
-    it('uses entityID when the IDP is missing from the friendly name list', async () => {
-      mockFetch({ ok: true, json: () => Promise.resolve({}) });
+    it('returns IDPs without display names when the display name list responds with an error', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      mockFetch({ displayNames: { ok: false, status: 404 } });
 
       const res = await OneIdentityApi.getIdps();
 
-      expect(res).toStrictEqual([{ ...IDPS_MOCK[0], friendlyName: IDPS_MOCK[0].entityID }]);
+      expect(res).toStrictEqual({ idps: IDPS_MOCK, displayNames: undefined });
+      expect(warnSpy).toHaveBeenCalledWith('Error fetching IDP display names');
     });
 
-    it('throws when the friendly name list is not available', async () => {
-      mockFetch({ ok: false });
-      await expect(OneIdentityApi.getIdps()).rejects.toThrow(
-        'Error during IDP friendly names fetch'
-      );
+    it('returns IDPs without display names when the display name list fetch fails', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      mockFetch({ displayNames: new Error('network error') });
 
-      mockFetch(new Error('network error'));
+      const res = await OneIdentityApi.getIdps();
+
+      expect(res).toStrictEqual({ idps: IDPS_MOCK, displayNames: undefined });
+      expect(warnSpy).toHaveBeenCalledWith('Error fetching IDP display names');
+    });
+
+    it('returns IDPs without display names when the display name list is not valid JSON', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      mockFetch({
+        displayNames: { ok: true, json: () => Promise.reject(new SyntaxError('Unexpected token')) },
+      });
+
+      const res = await OneIdentityApi.getIdps();
+
+      expect(res).toStrictEqual({ idps: IDPS_MOCK, displayNames: undefined });
+      expect(warnSpy).toHaveBeenCalledWith('Error fetching IDP display names');
+    });
+
+    it('throws when the IDPs response is not ok', async () => {
+      mockFetch({ idps: { ok: false } });
+      await expect(OneIdentityApi.getIdps()).rejects.toThrow('Error fetching IDPs');
+    });
+
+    it('throws when the IDPs fetch fails', async () => {
+      mockFetch({ idps: new Error('network error') });
       await expect(OneIdentityApi.getIdps()).rejects.toThrow('network error');
     });
   });
@@ -60,34 +98,34 @@ describe('OneIdentity api tests', () => {
     };
 
     it('calls the correct URL with entityId only', async () => {
-      vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockResponse),
       } as Response);
 
       const res = await OneIdentityApi.authorize({ entityId: 'spid-idp-test' });
 
-      expect(fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         'https://mock-api-base-url/oidc/authorize?idp=spid-idp-test'
       );
       expect(res).toStrictEqual(mockResponse);
     });
 
     it('appends aar param when provided', async () => {
-      vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockResponse),
       } as Response);
 
       await OneIdentityApi.authorize({ entityId: 'spid-idp-test', aar: 'aar-token-123' });
 
-      expect(fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         'https://mock-api-base-url/oidc/authorize?idp=spid-idp-test&aar=aar-token-123'
       );
     });
 
     it('appends retrievalId param when aar is not provided', async () => {
-      vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockResponse),
       } as Response);
@@ -97,13 +135,13 @@ describe('OneIdentity api tests', () => {
         retrievalId: 'retrieval-id-456',
       });
 
-      expect(fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         'https://mock-api-base-url/oidc/authorize?idp=spid-idp-test&retrievalId=retrieval-id-456'
       );
     });
 
     it('throws when response is not ok', async () => {
-      vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
       } as Response);
 
