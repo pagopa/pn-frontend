@@ -72,11 +72,15 @@ export const communicationOutcomeOptions = [
     label: 'detail.communications.outcomes.all',
   },
   {
+    id: 'delivered',
+    label: 'detail.communications.outcomes.delivered',
+  },
+  {
     id: 'viewed',
     label: 'detail.communications.outcomes.viewed',
   },
   {
-    id: 'delivered',
-    label: 'detail.communications.outcomes.delivered',
+    id: 'paid',
+    label: 'detail.communications.outcomes.paid',
   },
 ];

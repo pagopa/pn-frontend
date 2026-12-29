@@ -38,6 +38,7 @@ interface GetCampaignCommunicationsParams {
   status?: Array<InformalNotificationStatusV1>;
   viewed?: boolean;
   delivered?: boolean;
+  paid?: boolean;
   page: number;
   size: number;
   nextPagesKey?: string;
@@ -115,6 +116,7 @@ export const getCampaignCommunications = createAsyncThunk(
         params.status,
         params.viewed,
         params.delivered,
+        params.paid,
         params.size,
         params.nextPagesKey
       );

@@ -248,39 +248,55 @@ describe('Campaign redux state tests', () => {
     });
   });
 
-  it('Should reset communications pagination preserving filters and page size', () => {
-    const stateWithCommunications = campaignSlice.reducer(
-      undefined,
-      getCampaignCommunications.fulfilled(
-        { resultsPage: [], moreResult: true, nextPagesKey: ['key-1'] },
-        '',
-        {
-          campaignId: campaign.campaignId,
-          page: 1,
-          size: 20,
-          iunMatch: 'ABCD-EFGH-IJKL-123456-M-1',
-          status: [InformalNotificationStatusV1.Processing],
-          viewed: true,
-        }
-      )
-    );
-
-    const state = campaignSlice.reducer(stateWithCommunications, resetCommunicationsPagination());
-
-    expect(state.communicationFilters).toEqual({
-      recipientId: '',
-      iunMatch: 'ABCD-EFGH-IJKL-123456-M-1',
-      status: [InformalNotificationStatusV1.Processing],
+  it.each([
+    {
+      outcome: 'delivered',
+      filters: { viewed: false, delivered: true, paid: false },
+    },
+    {
       outcome: 'viewed',
-    });
+      filters: { viewed: true, paid: false },
+    },
+    {
+      outcome: 'paid',
+      filters: { paid: true },
+    },
+  ])(
+    'Should reset communications pagination preserving $outcome filter and page size',
+    ({ outcome, filters }) => {
+      const stateWithCommunications = campaignSlice.reducer(
+        undefined,
+        getCampaignCommunications.fulfilled(
+          { resultsPage: [], moreResult: true, nextPagesKey: ['key-1'] },
+          '',
+          {
+            campaignId: campaign.campaignId,
+            page: 1,
+            size: 20,
+            iunMatch: 'ABCD-EFGH-IJKL-123456-M-1',
+            status: [InformalNotificationStatusV1.Processing],
+            ...filters,
+          }
+        )
+      );
 
-    expect(state.communicationsPagination).toEqual({
-      nextPagesKey: [],
-      size: 20,
-      page: 0,
-      moreResult: false,
-    });
-  });
+      const state = campaignSlice.reducer(stateWithCommunications, resetCommunicationsPagination());
+
+      expect(state.communicationFilters).toEqual({
+        recipientId: '',
+        iunMatch: 'ABCD-EFGH-IJKL-123456-M-1',
+        status: [InformalNotificationStatusV1.Processing],
+        outcome,
+      });
+
+      expect(state.communicationsPagination).toEqual({
+        nextPagesKey: [],
+        size: 20,
+        page: 0,
+        moreResult: false,
+      });
+    }
+  );
 
   it('Should set campaign communications when getCampaignCommunications is fulfilled', () => {
     const action = getCampaignCommunications.fulfilled(campaignCommunications, '', {

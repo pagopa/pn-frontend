@@ -71,8 +71,9 @@ const CampaignDetail: React.FC = () => {
         setCommunicationsReady(false);
         const outcomeFilters =
           {
-            viewed: { viewed: true },
-            delivered: { viewed: false, delivered: true },
+            paid: { paid: true },
+            viewed: { viewed: true, paid: false },
+            delivered: { viewed: false, delivered: true, paid: false },
           }[filters.outcome] ?? {};
         const filterParams = {
           recipientId: filters.recipientId || undefined,

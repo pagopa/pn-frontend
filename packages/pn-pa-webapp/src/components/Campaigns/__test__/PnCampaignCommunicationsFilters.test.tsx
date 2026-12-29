@@ -90,6 +90,22 @@ describe('PnCampaignCommunicationsFilters', () => {
     );
   });
 
+  it('renders communication outcome options in the expected order', async () => {
+    renderFilters();
+
+    fireEvent.mouseDown(
+      screen.getByTestId('communicationOutcome').querySelector('[role="combobox"]')!
+    );
+
+    const options = await screen.findAllByRole('option');
+
+    expect(options).toHaveLength(4);
+    expect(options[0]).toHaveTextContent('detail.communications.outcomes.all');
+    expect(options[1]).toHaveTextContent('detail.communications.outcomes.delivered');
+    expect(options[2]).toHaveTextContent('detail.communications.outcomes.viewed');
+    expect(options[3]).toHaveTextContent('detail.communications.outcomes.paid');
+  });
+
   it('shows errors only for touched fields', () => {
     renderFilters(
       createFormik({
