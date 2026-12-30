@@ -537,7 +537,10 @@ describe('NotificationEventsTimeline', () => {
       />
     );
 
-    expect(getByTestId('download-legalfact')).toBeDisabled();
+    const button = getByTestId('download-legalfact');
+
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('tabindex', '-1');
   });
 
   it('renders a status legal fact below the description when the new copy is disabled', () => {
