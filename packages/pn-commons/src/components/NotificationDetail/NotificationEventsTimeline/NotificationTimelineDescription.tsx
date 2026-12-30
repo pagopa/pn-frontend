@@ -32,6 +32,7 @@ const NotificationTimelineEventLegalFact: React.FC<
     legalFact: LegalFactId;
     children?: React.ReactNode;
     dataTestId?: string;
+    inline?: boolean;
   }
 > = ({
   slotProps,
@@ -41,7 +42,41 @@ const NotificationTimelineEventLegalFact: React.FC<
   disableDownloads,
   dataTestId,
   isNewTimelineCopyEnabled,
+  inline = false,
 }) => {
+  if (isNewTimelineCopyEnabled && inline) {
+    return (
+      <Link
+        component="span"
+        role="button"
+        tabIndex={disableDownloads ? -1 : 0}
+        aria-disabled={disableDownloads}
+        onClick={() => {
+          if (!disableDownloads) {
+            clickHandler(legalFact);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (!disableDownloads) {
+              clickHandler(legalFact);
+            }
+          }
+        }}
+        data-testid={dataTestId}
+        sx={{
+          display: 'inline',
+          font: 'inherit',
+          textDecoration: 'underline',
+          cursor: disableDownloads ? 'default' : 'pointer',
+          color: disableDownloads ? 'text.disabled' : 'primary.main',
+        }}
+      >
+        {children}
+      </Link>
+    );
+  }
   const buttonLayout = !isNewTimelineCopyEnabled
     ? {
         fontSize: '14px',
@@ -99,6 +134,7 @@ const NotificationTimelineDescription: React.FC<Props> = ({
       disableDownloads={downloadIsDisabled(inlineLegalFact.event.category)}
       dataTestId={event ? 'download-legalfact-micro' : 'download-legalfact'}
       isNewTimelineCopyEnabled={isNewTimelineCopyEnabled}
+      inline
     />
   ) : (
     <></>

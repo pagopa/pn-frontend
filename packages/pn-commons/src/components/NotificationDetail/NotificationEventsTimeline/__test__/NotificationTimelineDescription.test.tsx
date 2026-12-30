@@ -72,10 +72,66 @@ describe('NotificationTimelineDescription', () => {
     );
 
     const button = getByRole('button');
+    expect(button.tagName).toBe('SPAN');
+    expect(button).toHaveStyle({ display: 'inline' });
+    expect(button).toHaveAttribute('tabindex', '0');
     fireEvent.click(button);
 
     expect(clickHandler).toHaveBeenCalledTimes(1);
     expect(clickHandler).toHaveBeenCalledWith(firstLegalFact);
+  });
+
+  it('activates the inline legal fact using the keyboard', () => {
+    const event = createEvent({
+      legalFactsIds: [firstLegalFact],
+    });
+
+    const { getByRole } = render(
+      <NotificationTimelineDescription
+        description="Puoi scaricare l'<0>attestazione</0>."
+        event={event}
+        clickHandler={clickHandler}
+        isNewTimelineCopyEnabled
+        legalFacts={(event.legalFactsIds ?? []).map((lf) => ({ event, lf }))}
+      />
+    );
+
+    const button = getByRole('button');
+
+    fireEvent.keyDown(button, { key: 'Enter' });
+    fireEvent.keyDown(button, { key: ' ' });
+
+    expect(clickHandler).toHaveBeenCalledTimes(2);
+    expect(clickHandler).toHaveBeenNthCalledWith(1, firstLegalFact);
+    expect(clickHandler).toHaveBeenNthCalledWith(2, firstLegalFact);
+  });
+
+  it('does not activate the inline legal fact when downloads are disabled', () => {
+    const event = createEvent({
+      legalFactsIds: [firstLegalFact],
+    });
+
+    const { getByRole } = render(
+      <NotificationTimelineDescription
+        description="Puoi scaricare l'<0>attestazione</0>."
+        event={event}
+        clickHandler={clickHandler}
+        isNewTimelineCopyEnabled
+        disableDownloads
+        legalFacts={(event.legalFactsIds ?? []).map((lf) => ({ event, lf }))}
+      />
+    );
+
+    const button = getByRole('button');
+
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('tabindex', '-1');
+
+    fireEvent.click(button);
+    fireEvent.keyDown(button, { key: 'Enter' });
+    fireEvent.keyDown(button, { key: ' ' });
+
+    expect(clickHandler).not.toHaveBeenCalled();
   });
 
   it('renders a single legal fact below the description when the new copy is disabled', () => {
