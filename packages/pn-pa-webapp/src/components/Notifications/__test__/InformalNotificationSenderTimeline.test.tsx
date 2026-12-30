@@ -62,6 +62,7 @@ describe('InformalNotificationSenderTimeline Component', () => {
 
     expect(getByText('informal.timeline.outcome.delivered.title')).toBeInTheDocument();
     expect(queryByText('informal.timeline.outcome.viewed.title')).not.toBeInTheDocument();
+    expect(queryByText('informal.timeline.outcome.paid.title')).not.toBeInTheDocument();
   });
 
   it('shows only the viewed outcome when the communication is viewed', () => {
@@ -73,6 +74,41 @@ describe('InformalNotificationSenderTimeline Component', () => {
     );
 
     expect(getByText('informal.timeline.outcome.viewed.title')).toBeInTheDocument();
+    expect(queryByText('informal.timeline.outcome.delivered.title')).not.toBeInTheDocument();
+    expect(queryByText('informal.timeline.outcome.paid.title')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { delivered: true, viewed: true },
+    { delivered: true, viewed: false },
+    { delivered: false, viewed: false },
+  ])(
+    'shows only the paid outcome when paid is true, delivered is $delivered and viewed is $viewed',
+    ({ delivered, viewed }) => {
+      const { getByText, queryByText } = render(
+        <InformalNotificationSenderTimeline
+          statusHistory={notificationStatusHistory}
+          communicationOutcomes={{ delivered, viewed, paid: true }}
+        />
+      );
+
+      expect(getByText('informal.timeline.outcome.paid.title')).toBeInTheDocument();
+      expect(getByText('informal.timeline.outcome.paid.description')).toBeInTheDocument();
+      expect(queryByText('informal.timeline.outcome.viewed.title')).not.toBeInTheDocument();
+      expect(queryByText('informal.timeline.outcome.delivered.title')).not.toBeInTheDocument();
+    }
+  );
+
+  it('does not show any outcome when all outcomes are false', () => {
+    const { queryByText } = render(
+      <InformalNotificationSenderTimeline
+        statusHistory={notificationStatusHistory}
+        communicationOutcomes={{ delivered: false, viewed: false, paid: false }}
+      />
+    );
+
+    expect(queryByText('informal.timeline.outcome.paid.title')).not.toBeInTheDocument();
+    expect(queryByText('informal.timeline.outcome.viewed.title')).not.toBeInTheDocument();
     expect(queryByText('informal.timeline.outcome.delivered.title')).not.toBeInTheDocument();
   });
 });
