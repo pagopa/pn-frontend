@@ -85,7 +85,8 @@ const campaignSlice = createSlice({
     });
 
     builder.addCase(getCampaignCommunications.fulfilled, (state, action) => {
-      const { page, size, iunMatch, recipientId, status, viewed, delivered } = action.meta.arg;
+      const { page, size, iunMatch, recipientId, status, viewed, delivered, paid } =
+        action.meta.arg;
       const hasSizeChanged = state.communicationsPagination.size !== size;
       state.campaignCommunications = action.payload;
       // set pagination
@@ -108,7 +109,9 @@ const campaignSlice = createSlice({
       state.communicationFilters.iunMatch = iunMatch ?? '';
       state.communicationFilters.recipientId = recipientId ?? '';
       state.communicationFilters.status = status ?? [];
-      if (viewed) {
+      if (paid) {
+        state.communicationFilters.outcome = 'paid';
+      } else if (viewed) {
         state.communicationFilters.outcome = 'viewed';
       } else if (delivered) {
         state.communicationFilters.outcome = 'delivered';

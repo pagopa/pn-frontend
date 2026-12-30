@@ -124,7 +124,7 @@ describe('CampaignDetail Page', () => {
     mock.onGet(comunicationsListPath).reply(200, comunicationsList);
 
     await act(async () => {
-      result = result = render(
+      result = render(
         <>
           <ResponseEventDispatcher />
           <AppResponseMessage />
@@ -203,7 +203,7 @@ describe('CampaignDetail Page', () => {
     mock.onGet(comunicationsListPath).reply(500);
 
     await act(async () => {
-      result = result = render(
+      result = render(
         <>
           <ResponseEventDispatcher />
           <AppResponseMessage />
@@ -435,10 +435,23 @@ describe('CampaignDetail Page', () => {
     expect(result.container.querySelector('#page2')).not.toBeInTheDocument();
   });
 
-  it('filters delivered communications excluding viewed ones', async () => {
-    const deliveredCommunicationsListPath =
+  it.each([
+    {
+      outcome: 'delivered',
+      queryParams: 'viewed=false&delivered=true&paid=false',
+    },
+    {
+      outcome: 'viewed',
+      queryParams: 'viewed=true&paid=false',
+    },
+    {
+      outcome: 'paid',
+      queryParams: 'paid=true',
+    },
+  ])('filters $outcome communications', async ({ outcome, queryParams }) => {
+    const filteredCommunicationsListPath =
       `/bff/v1/informal/campaigns/${campaignDetailMock.campaignId}/notifications/sent` +
-      `?startDate=${startParam}&endDate=${endParam}&viewed=false&delivered=true&size=10`;
+      `?startDate=${startParam}&endDate=${endParam}&${queryParams}&size=10`;
 
     mock
       .onGet(`/bff/v1/notifications/informal/campaigns/${campaignDetailMock.campaignId}`)
@@ -446,12 +459,8 @@ describe('CampaignDetail Page', () => {
 
     mock.onGet(comunicationsListPath).reply(200, comunicationsList);
 
-    mock.onGet(deliveredCommunicationsListPath).reply(200, {
-      resultsPage: comunicationsList.resultsPage?.filter(
-        (communication) =>
-          communication.communicationOutcomes?.delivered &&
-          !communication.communicationOutcomes?.viewed
-      ),
+    mock.onGet(filteredCommunicationsListPath).reply(200, {
+      resultsPage: [],
       moreResult: false,
       nextPagesKey: [],
     });
@@ -471,11 +480,11 @@ describe('CampaignDetail Page', () => {
       result.getByTestId('communicationOutcome').querySelector('[role="combobox"]')!
     );
 
-    const deliveredOption = await result.findByRole('option', {
-      name: 'detail.communications.outcomes.delivered',
+    const outcomeOption = await result.findByRole('option', {
+      name: `detail.communications.outcomes.${outcome}`,
     });
 
-    fireEvent.click(deliveredOption);
+    fireEvent.click(outcomeOption);
 
     fireEvent.click(
       result.getByRole('button', {
@@ -487,7 +496,80 @@ describe('CampaignDetail Page', () => {
       expect(mock.history.get).toHaveLength(3);
     });
 
-    expect(mock.history.get[2].url).toBe(deliveredCommunicationsListPath);
+    expect(mock.history.get[2].url).toBe(filteredCommunicationsListPath);
+  });
+
+  it('correctly updates the communication outcome filter across consecutive searches', async () => {
+    const communicationsPath =
+      `/bff/v1/informal/campaigns/${campaignDetailMock.campaignId}/notifications/sent` +
+      `?startDate=${startParam}&endDate=${endParam}`;
+
+    mock
+      .onGet(`/bff/v1/notifications/informal/campaigns/${campaignDetailMock.campaignId}`)
+      .reply(200, campaignDetailMock);
+
+    mock.onGet(/\/notifications\/sent\?/).reply(200, comunicationsList);
+
+    await act(async () => {
+      result = render(<CampaignDetail />, {
+        route: `/campaigns/${campaignDetailMock.campaignId}`,
+        path: '/campaigns/:id',
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.getByTestId('campaignsList')).toBeInTheDocument();
+    });
+
+    expect(mock.history.get).toHaveLength(2);
+    expect(mock.history.get[1].url).toBe(comunicationsListPath);
+
+    const filterByOutcome = async (outcome: string, expectedUrl: string) => {
+      const previousRequests = mock.history.get.length;
+
+      fireEvent.mouseDown(
+        result.getByTestId('communicationOutcome').querySelector('[role="combobox"]')!
+      );
+
+      const listbox = await result.findByRole('listbox');
+
+      const outcomeOption = within(listbox).getByRole('option', {
+        name: `detail.communications.outcomes.${outcome}`,
+      });
+
+      fireEvent.click(outcomeOption);
+
+      const filterButton = result.getByRole('button', {
+        name: 'button.filtra',
+      });
+
+      await waitFor(() => {
+        expect(filterButton).toBeEnabled();
+      });
+
+      fireEvent.click(filterButton);
+
+      await waitFor(() => {
+        expect(mock.history.get).toHaveLength(previousRequests + 1);
+      });
+
+      expect(mock.history.get[previousRequests].url).toBe(expectedUrl);
+
+      await waitFor(() => {
+        expect(result.getByRole('button', { name: 'button.filtra' })).toBeDisabled();
+      });
+    };
+
+    await filterByOutcome('paid', `${communicationsPath}&paid=true&size=10`);
+
+    await filterByOutcome('viewed', `${communicationsPath}&viewed=true&paid=false&size=10`);
+
+    await filterByOutcome(
+      'delivered',
+      `${communicationsPath}&viewed=false&delivered=true&paid=false&size=10`
+    );
+
+    await filterByOutcome('all', comunicationsListPath);
   });
 
   it('shows communications filters errors only after submit and does not apply invalid filters', async () => {

@@ -1,7 +1,12 @@
 import { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { DraftsOutlined, InfoRounded, MarkEmailReadOutlined } from '@mui/icons-material';
+import {
+  DraftsOutlined,
+  EuroOutlined,
+  InfoRounded,
+  MarkEmailReadOutlined,
+} from '@mui/icons-material';
 import { Divider, Stack, SvgIconProps, Typography } from '@mui/material';
 import {
   MailOffRounded,
@@ -81,6 +86,7 @@ const InformalTimelineItemDescription = ({
 
 const InformalNotificationSenderTimeline = ({ statusHistory, communicationOutcomes }: Props) => {
   const { t } = useTranslation('campaigns');
+  const { paid, viewed, delivered } = communicationOutcomes;
 
   const acceptedIndex = statusHistory.findIndex(
     (item) => item.status === InformalNotificationStatusV1.Accepted
@@ -90,7 +96,17 @@ const InformalNotificationSenderTimeline = ({ statusHistory, communicationOutcom
 
   return (
     <MITimeline>
-      {communicationOutcomes.viewed && (
+      {paid && (
+        <MITimelineItem
+          variant="success"
+          icon={EuroOutlined}
+          title={t('informal.timeline.outcome.paid.title')}
+        >
+          {t('informal.timeline.outcome.paid.description')}
+        </MITimelineItem>
+      )}
+
+      {!paid && viewed && (
         <MITimelineItem
           variant="success"
           icon={DraftsOutlined}
@@ -100,7 +116,7 @@ const InformalNotificationSenderTimeline = ({ statusHistory, communicationOutcom
         </MITimelineItem>
       )}
 
-      {!communicationOutcomes.viewed && communicationOutcomes.delivered && (
+      {!paid && !viewed && delivered && (
         <MITimelineItem
           variant="success"
           icon={MarkEmailReadOutlined}

@@ -194,6 +194,10 @@
           "description": "La persona destinataria ha ricevuto la comunicazione.",
           "title": "Consegnata"
         },
+        "paid": {
+          "description": "Il pagamento associato a questa comunicazione è stato eseguito.",
+          "title": "Pagata"
+        },
         "viewed": {
           "description": "La persona destinataria ha letto la comunicazione.",
           "title": "Letta"
