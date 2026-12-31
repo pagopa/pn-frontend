@@ -140,6 +140,15 @@ describe('SideMenu', () => {
     expect(buttons[noChildrenAndNoRouteIdx]).toHaveClass('Mui-selected');
   });
 
+  it('navigates without reloading the page on link click', () => {
+    const { getByRole, router } = render(<SideMenu menuItems={sideMenuItems} />);
+    const link = getByRole('link', { name: sideMenuItems[0].label });
+    // fireEvent returns false when the default action (the page load) is prevented
+    expect(fireEvent.click(link)).toBe(false);
+    expect(router.state.location.pathname).toBe(sideMenuItems[0].route);
+    expect(link).toHaveAttribute('aria-current', 'page');
+  });
+
   it('renders component (mobile)', async () => {
     globalThis.matchMedia = createMatchMedia(800);
     const { getByRole, router } = render(<SideMenu menuItems={sideMenuItems} />);

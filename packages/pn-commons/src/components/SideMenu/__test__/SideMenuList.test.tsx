@@ -5,14 +5,19 @@ import { SideMenuItem } from '../../../models/SideMenuItem';
 import { fireEvent, render, waitFor, within } from '../../../test-utils';
 import SideMenuList from '../SideMenuList';
 
+function getMenuItems(container: HTMLElement) {
+  return within(container).queryAllByTestId(/^sideMenuItem-/);
+}
+
 async function testMenuItem(
   container: HTMLElement,
   expectedLength: number,
   menuItems: Array<SideMenuItem>
 ) {
   expect(container).toBeInTheDocument();
-  const buttons = await within(container).findAllByRole('button');
-  expect(buttons).toHaveLength(expectedLength);
+  // items with a page are links, the others (e.g. sub menu toggles) are buttons
+  await waitFor(() => expect(getMenuItems(container)).toHaveLength(expectedLength));
+  const buttons = getMenuItems(container);
   buttons.forEach((button, i) => {
     const item = button.querySelector('span');
     expect(item).toHaveTextContent(menuItems[i].label);
@@ -55,7 +60,7 @@ describe('SideMenuList', () => {
       />
     );
     const ul = getByTestId('menu-list');
-    const buttons = within(ul).getAllByRole('button');
+    const buttons = getMenuItems(ul);
     const itemWithChildrenIdx = sideMenuItems.findIndex((item) => item.children);
     // open menu
     fireEvent.click(buttons[itemWithChildrenIdx]);
@@ -119,7 +124,7 @@ describe('SideMenuList', () => {
       />
     );
     const ul = getByTestId('menu-list');
-    const buttons = within(ul).getAllByRole('button');
+    const buttons = getMenuItems(ul);
     // open menu
     const itemWithChildrenIdx = sideMenuItems.findIndex((item) => item.children);
     fireEvent.click(buttons[itemWithChildrenIdx]);
