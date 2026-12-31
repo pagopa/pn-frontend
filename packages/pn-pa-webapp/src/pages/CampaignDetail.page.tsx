@@ -3,13 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { Box, Typography } from '@mui/material';
-import { ApiError, EmptyErrorState, TitleBox, useErrors } from '@pagopa-pn/pn-commons';
+import {
+  ApiError,
+  ApiErrorWrapper,
+  EmptyErrorState,
+  TitleBox,
+  useErrors,
+} from '@pagopa-pn/pn-commons';
 import { MIBreadcrumbItem, MIBreadcrumbs } from '@pagopa/mui-italia';
 
 import PnCampaignCommunications from '../components/Campaigns/PnCampaignCommunications';
 import PnCampaignCommunicationsLoading from '../components/Campaigns/PnCampaignCommunicationsLoading';
 import PnCampaignDetailCard from '../components/Campaigns/PnCampaignDetailCard';
 import PnCampaignDetailLoading from '../components/Campaigns/PnCampaignDetailLoading';
+import PnCampaignStatistics from '../components/Campaigns/PnCampaignStatistics';
+import PnCampaignStatisticsLoading from '../components/Campaigns/PnCampaignStatisticsLoading';
 import { CommunicationFilters } from '../models/Campaign';
 import { PAEventsType } from '../models/PAEventsType';
 import * as routes from '../navigation/routes.const';
@@ -17,13 +25,15 @@ import {
   CAMPAIGN_ACTIONS,
   getCampaignCommunications,
   getCampaignDetail,
+  getCampaignStatistics,
 } from '../redux/campaign/actions';
 import {
   initialCommunicationFilters,
   initialCommunicationsPagination,
   resetCampaignCommunications,
+  resetCampaignDetail,
 } from '../redux/campaign/reducers';
-import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { useAppDispatch, useAppSelector, useSafeAppDispatch } from '../redux/hooks';
 import { RootState } from '../redux/store';
 import PAEventStrategyFactory from '../utility/MixpanelUtils/PAEventStrategyFactory';
 
@@ -31,7 +41,11 @@ const CampaignDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const dispatch = useAppDispatch();
+  const safeDispatch = useSafeAppDispatch();
   const campaign = useAppSelector((state: RootState) => state.campaignState.campaignDetail);
+  const { data: campaignStatistics, isLoading: isCampaignStatisticsLoading } = useAppSelector(
+    (state: RootState) => state.campaignState.campaignStatistics
+  );
   const communicationFilters = useAppSelector(
     (state: RootState) => state.campaignState.communicationFilters
   );
@@ -64,6 +78,12 @@ const CampaignDetail: React.FC = () => {
         .finally(() => setDetailReady(true));
     }
   }, [dispatch, id]);
+
+  const fetchCampaignStatistics = useCallback(() => {
+    if (id) {
+      void safeDispatch(getCampaignStatistics, id);
+    }
+  }, [safeDispatch, id]);
 
   const fetchCampaignCommunications = useCallback(
     (page: number, size: number, filters: CommunicationFilters, nextPagesKey?: string) => {
@@ -111,7 +131,12 @@ const CampaignDetail: React.FC = () => {
 
   useEffect(() => {
     fetchCampaignDetail();
-  }, [fetchCampaignDetail]);
+    return () => void dispatch(resetCampaignDetail());
+  }, [dispatch, fetchCampaignDetail]);
+
+  useEffect(() => {
+    fetchCampaignStatistics();
+  }, [fetchCampaignStatistics]);
 
   useEffect(() => {
     if (!id) {
@@ -199,6 +224,30 @@ const CampaignDetail: React.FC = () => {
               .join(' · ')}
           />
         </>
+      )}
+
+      <Typography component="h2" variant="h6" sx={{ mt: 3, mb: 1 }}>
+        {t('detail.statistics.title')}
+      </Typography>
+
+      {isCampaignStatisticsLoading ? (
+        <PnCampaignStatisticsLoading />
+      ) : (
+        <ApiErrorWrapper
+          apiId={CAMPAIGN_ACTIONS.GET_CAMPAIGN_STATISTICS}
+          customErrorComponent={
+            <EmptyErrorState
+              variant="error"
+              title={t('detail.empty-state.generic-error-statistics')}
+              action={{
+                label: t('detail.empty-state.generic-error-cta'),
+                onClick: fetchCampaignStatistics,
+              }}
+            />
+          }
+        >
+          {campaignStatistics && <PnCampaignStatistics statistics={campaignStatistics} />}
+        </ApiErrorWrapper>
       )}
 
       <Typography component="h2" variant="h6" sx={{ mt: 3 }}>

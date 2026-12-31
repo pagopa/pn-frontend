@@ -43,14 +43,31 @@
       "tax-id": "Codice fiscale",
       "title": "Elenco delle comunicazioni"
     },
+    "communications-label": "Comunicazioni",
     "creation-date": "Data di creazione",
     "empty-state": {
       "campaign-title-placeholder": "[Titolo campagna]",
       "generic-error": "Non è stato possibile recuperare i dettagli della campagna.",
       "generic-error-comunications": "Non è stato possibile recuperare l'elenco delle comunicazioni.",
-      "generic-error-cta": "Prova di nuovo"
+      "generic-error-cta": "Prova di nuovo",
+      "generic-error-statistics": "Non è stato possibile recuperare le statistiche della campagna."
     },
     "service-name": "Servizio",
+    "statistics": {
+      "delivered": {
+        "title": "Consegnate",
+        "tooltip": "Le comunicazioni già consegnate alle persone destinatarie."
+      },
+      "sent": {
+        "title": "Inviate",
+        "tooltip": "Le comunicazioni già inviate su almeno uno dei canali scelti."
+      },
+      "title": "Andamento delle comunicazioni",
+      "viewed": {
+        "title": "Lette",
+        "tooltip": "Le comunicazioni già lette su SEND o IO dalle persone destinatarie."
+      }
+    },
     "title": "Dettaglio campagna"
   },
   "informal": {

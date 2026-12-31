@@ -2,11 +2,17 @@ import { PayloadAction, createSlice } from '@reduxjs/toolkit';
 
 import {
   BffCampaignDetailResponseV1,
+  BffCampaignStatisticsResponseV1,
   BffInformalSenderNotificationSearchResponse,
   CampaignSummary,
   InformalNotificationStatusV1,
 } from '../../generated-client/informal-notifications';
-import { getCampaignCommunications, getCampaignDetail, getCampaigns } from './actions';
+import {
+  getCampaignCommunications,
+  getCampaignDetail,
+  getCampaignStatistics,
+  getCampaigns,
+} from './actions';
 
 export const initialCommunicationFilters = {
   recipientId: '',
@@ -25,6 +31,10 @@ export const initialCommunicationsPagination = {
 const initialState = {
   campaigns: [] as Array<CampaignSummary>,
   campaignDetail: {} as BffCampaignDetailResponseV1,
+  campaignStatistics: {
+    data: null as BffCampaignStatisticsResponseV1 | null,
+    isLoading: false,
+  },
   communicationsCampaignId: '',
   campaignCommunications: {} as BffInformalSenderNotificationSearchResponse,
   communicationFilters: initialCommunicationFilters,
@@ -44,6 +54,7 @@ const campaignSlice = createSlice({
   reducers: {
     resetCampaignDetail: (state) => {
       state.campaignDetail = {} as BffCampaignDetailResponseV1;
+      state.campaignStatistics = initialState.campaignStatistics;
     },
     resetCampaignCommunications: (state, action: PayloadAction<string>) => {
       state.communicationsCampaignId = action.payload;
@@ -82,6 +93,29 @@ const campaignSlice = createSlice({
 
     builder.addCase(getCampaignDetail.fulfilled, (state, action) => {
       state.campaignDetail = action.payload;
+    });
+
+    builder.addCase(getCampaignStatistics.pending, (state) => {
+      state.campaignStatistics = {
+        data: null,
+        isLoading: true,
+      };
+    });
+
+    builder.addCase(getCampaignStatistics.fulfilled, (state, action) => {
+      state.campaignStatistics = {
+        data: action.payload,
+        isLoading: false,
+      };
+    });
+
+    builder.addCase(getCampaignStatistics.rejected, (state, action) => {
+      // An aborted request may have already been replaced by a new one
+      if (action.meta.aborted) {
+        return;
+      }
+
+      state.campaignStatistics.isLoading = false;
     });
 
     builder.addCase(getCampaignCommunications.fulfilled, (state, action) => {
