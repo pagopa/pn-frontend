@@ -19,6 +19,7 @@ export interface Column<T> {
   mode?: ValueMode;
   cellProps?: CustomTableCellProps;
   sortable?: boolean;
+  hideLabel?: boolean;
 }
 
 export type Row<T> = T & { id: string };

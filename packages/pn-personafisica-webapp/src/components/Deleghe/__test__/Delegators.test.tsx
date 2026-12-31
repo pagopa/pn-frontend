@@ -18,6 +18,10 @@ describe('Delegators Component', () => {
     });
     const delegatorsTable = getByTestId('delegatorsTable');
     expect(delegatorsTable).toBeInTheDocument();
+    const menuHeader = within(delegatorsTable).getByRole('columnheader', {
+      name: 'deleghe.table.menu-aria-label',
+    });
+    expect(menuHeader).toBeInTheDocument();
     const delegatorsRows = getAllByTestId('delegatorsTable.body.row');
     expect(delegatorsRows).toHaveLength(mandatesByDelegate.length);
     delegatorsRows.forEach((row, index) => {

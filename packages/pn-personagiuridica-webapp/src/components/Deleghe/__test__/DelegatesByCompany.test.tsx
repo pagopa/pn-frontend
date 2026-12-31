@@ -55,6 +55,10 @@ describe('Delegates Component - assuming delegates API works properly', () => {
     expect(container).not.toHaveTextContent(/deleghe.no_delegates/i);
     const table = getByTestId('delegatesTableDesktop');
     expect(table).toBeInTheDocument();
+    const menuHeader = within(table).getByRole('columnheader', {
+      name: 'deleghe.table.menu-aria-label',
+    });
+    expect(menuHeader).toBeInTheDocument();
     const rows = getAllByTestId('delegatesBodyRowDesktop');
     expect(rows).toHaveLength(mandatesByDelegator.length);
     rows.forEach((row, index) => {
